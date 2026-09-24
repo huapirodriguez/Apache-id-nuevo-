@@ -1,0 +1,10 @@
+{
+  "name": "ApacheID Core",
+  "description": "Control avanzado y telemetría de alta exigencia. Sistema de prevención proactiva Agente Centinela y biometría animal Agente Visión.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

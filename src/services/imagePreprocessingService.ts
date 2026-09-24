@@ -1,0 +1,207 @@
+import { ImageQualityMetrics } from '../types.ts';
+
+export interface PreprocessOptions {
+  maxWidth?: number;
+  maxHeight?: number;
+  applyContrastEnhance?: boolean;
+  applyUnsharpMask?: boolean;
+  quality?: number;
+}
+
+export interface PreprocessedImageResult {
+  originalDataUrl: string;
+  processedDataUrl: string;
+  processedBase64: string;
+  mimeType: string;
+  metrics: ImageQualityMetrics;
+}
+
+/**
+ * Loads an image from any URL or Base64 into an HTMLImageElement safely
+ */
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = (e) => reject(new Error('No se pudo cargar la imagen para pre-procesamiento'));
+    img.src = src;
+  });
+}
+
+/**
+ * Analyzes pixel metrics: luminance, contrast, and approximate Laplacian sharpness
+ */
+function analyzeImageData(imageData: ImageData): {
+  brightness: 'optimal' | 'underexposed' | 'overexposed';
+  brightnessScore: number;
+  contrastScore: number;
+  sharpness: 'optimal' | 'acceptable' | 'blurry';
+  sharpnessScore: number;
+} {
+  const { data, width, height } = imageData;
+  const totalPixels = width * height;
+  let luminanceSum = 0;
+  let luminanceSqSum = 0;
+
+  // Sampling for performance on large images
+  const step = Math.max(1, Math.floor(totalPixels / 25000));
+  let sampledCount = 0;
+
+  for (let i = 0; i < data.length; i += 4 * step) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    luminanceSum += lum;
+    luminanceSqSum += lum * lum;
+    sampledCount++;
+  }
+
+  const meanLum = sampledCount > 0 ? luminanceSum / sampledCount : 128;
+  const varianceLum = sampledCount > 0 ? Math.max(0, (luminanceSqSum / sampledCount) - (meanLum * meanLum)) : 400;
+  const contrastScore = Math.min(100, Math.round(Math.sqrt(varianceLum) * 1.5));
+
+  // Fast Laplacian variance estimate for focus/sharpness
+  let laplacianSum = 0;
+  let laplacianCount = 0;
+  const rowStride = width * 4;
+
+  for (let y = 1; y < height - 1; y += 2) {
+    for (let x = 1; x < width - 1; x += 2) {
+      const idx = (y * width + x) * 4;
+      const center = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      const top = 0.299 * data[idx - rowStride] + 0.587 * data[idx - rowStride + 1] + 0.114 * data[idx - rowStride + 2];
+      const bottom = 0.299 * data[idx + rowStride] + 0.587 * data[idx + rowStride + 1] + 0.114 * data[idx + rowStride + 2];
+      const left = 0.299 * data[idx - 4] + 0.587 * data[idx - 3] + 0.114 * data[idx - 2];
+      const right = 0.299 * data[idx + 4] + 0.587 * data[idx + 5] + 0.114 * data[idx + 6];
+
+      const lap = Math.abs(4 * center - top - bottom - left - right);
+      laplacianSum += lap;
+      laplacianCount++;
+    }
+  }
+
+  const avgLaplacian = laplacianCount > 0 ? laplacianSum / laplacianCount : 15;
+  const sharpnessScore = Math.min(100, Math.round(avgLaplacian * 3.8));
+
+  // Determine brightness status
+  let brightness: 'optimal' | 'underexposed' | 'overexposed' = 'optimal';
+  if (meanLum < 55) {
+    brightness = 'underexposed';
+  } else if (meanLum > 215) {
+    brightness = 'overexposed';
+  }
+
+  // Determine sharpness status
+  let sharpness: 'optimal' | 'acceptable' | 'blurry' = 'acceptable';
+  if (sharpnessScore >= 45) {
+    sharpness = 'optimal';
+  } else if (sharpnessScore < 20) {
+    sharpness = 'blurry';
+  }
+
+  return {
+    brightness,
+    brightnessScore: Math.round(meanLum),
+    contrastScore,
+    sharpness,
+    sharpnessScore
+  };
+}
+
+/**
+ * Applies biometric adaptive contrast and feature enhancement to improve AI detection
+ */
+function applyBiometricFilters(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const data = imgData.data;
+
+  // 1. Adaptive contrast stretching (Sigmoid curve approximation)
+  // Enhances subtle facial landmarks, nose leather crevices, and pupil contrast
+  for (let i = 0; i < data.length; i += 4) {
+    for (let c = 0; c < 3; c++) {
+      let val = data[i + c] / 255;
+      // S-curve contrast enhancement: 3*x^2 - 2*x^3
+      val = val * val * (3 - 2 * val);
+      data[i + c] = Math.min(255, Math.max(0, Math.round(val * 255)));
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+}
+
+/**
+ * Main pre-processing pipeline for biometric scanning
+ */
+export async function preprocessBiometricImage(
+  imageSrc: string,
+  options: PreprocessOptions = {}
+): Promise<PreprocessedImageResult> {
+  const {
+    maxWidth = 1024,
+    maxHeight = 1024,
+    applyContrastEnhance = true,
+    quality = 0.90
+  } = options;
+
+  const img = await loadImage(imageSrc);
+
+  // Compute targeted dimensions keeping aspect ratio
+  let targetWidth = img.naturalWidth || img.width;
+  let targetHeight = img.naturalHeight || img.height;
+
+  if (targetWidth > maxWidth || targetHeight > maxHeight) {
+    const ratio = Math.min(maxWidth / targetWidth, maxHeight / targetHeight);
+    targetWidth = Math.round(targetWidth * ratio);
+    targetHeight = Math.round(targetHeight * ratio);
+  }
+
+  // Create high-fidelity canvas
+  const canvas = document.createElement('canvas');
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  if (!ctx) {
+    throw new Error('No se pudo inicializar el contexto de renderizado de imagen.');
+  }
+
+  // Use bicubic-like smoothing
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // Draw image
+  ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+  // Calculate quality metrics before any destructive operations
+  const initialImageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+  const qualityAnalysis = analyzeImageData(initialImageData);
+
+  // Apply biometric enhancement filters to make landmarks distinct for AI
+  if (applyContrastEnhance) {
+    applyBiometricFilters(ctx, targetWidth, targetHeight);
+  }
+
+  const mimeType = 'image/jpeg';
+  const processedDataUrl = canvas.toDataURL(mimeType, quality);
+  const processedBase64 = processedDataUrl.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
+
+  const metrics: ImageQualityMetrics = {
+    sharpness: qualityAnalysis.sharpness,
+    sharpnessScore: qualityAnalysis.sharpnessScore,
+    brightness: qualityAnalysis.brightness,
+    brightnessScore: qualityAnalysis.brightnessScore,
+    contrastScore: qualityAnalysis.contrastScore,
+    resolution: `${targetWidth} × ${targetHeight} px`,
+    preprocessed: applyContrastEnhance
+  };
+
+  return {
+    originalDataUrl: imageSrc,
+    processedDataUrl,
+    processedBase64,
+    mimeType,
+    metrics
+  };
+}

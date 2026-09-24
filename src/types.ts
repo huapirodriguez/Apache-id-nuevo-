@@ -1,0 +1,141 @@
+export interface NormalizedPoint {
+  x: number; // 0 to 100 percentage
+  y: number; // 0 to 100 percentage
+}
+
+export interface BoundingBox {
+  ymin: number;
+  xmin: number;
+  ymax: number;
+  xmax: number;
+}
+
+export interface BiometricLandmarks {
+  face_box?: BoundingBox;
+  left_eye?: NormalizedPoint;
+  right_eye?: NormalizedPoint;
+  nose_tip?: NormalizedPoint;
+  mouth_center?: NormalizedPoint;
+  left_ear_tip?: NormalizedPoint;
+  right_ear_tip?: NormalizedPoint;
+}
+
+export interface ImageQualityMetrics {
+  sharpness: 'optimal' | 'acceptable' | 'blurry';
+  sharpnessScore: number; // 0 - 100
+  brightness: 'optimal' | 'underexposed' | 'overexposed';
+  brightnessScore: number; // 0 - 255
+  contrastScore: number;
+  resolution: string;
+  preprocessed: boolean;
+}
+
+export interface BreedLineageItem {
+  breed: string;
+  percentage: number; // 0 to 100
+  observable_traits?: string;
+}
+
+export interface AnimalBiometricsResult {
+  is_animal?: boolean;
+  detection_status?: string;
+  breed: string;
+  animal_type?: string;
+  is_mixed_breed?: boolean;
+  lineage_breakdown?: BreedLineageItem[];
+  lineage_summary?: string;
+  coat_pattern?: string;
+  rhinarium_analysis?: string;
+  unique_marks: string[];
+  facial_geometry: {
+    symmetry: string;
+    eye_distance: string;
+    snout_profile: string;
+  };
+  landmarks?: BiometricLandmarks;
+  precision_score: number;
+  visual_dna_hash?: string;
+  confidence_rating?: string;
+  timestamp?: string;
+  engine?: string;
+  image_quality?: ImageQualityMetrics;
+}
+
+export interface OrientationData {
+  alpha: number;
+  beta: number;
+  gamma: number;
+}
+
+export type ActiveTab = '2bits' | 'apacheid' | 'recommendations';
+
+export interface SampleSubject {
+  id: string;
+  name: string;
+  breed: string;
+  previewUrl: string;
+}
+
+export interface UserPreferences {
+  primaryInterest: string; // 'canine' | 'feline' | 'field_security' | 'iot_telemetry'
+  categories: string[];
+  alertSensitivity: 'standard' | 'high' | 'ultra';
+  telemetryMode: 'balanced' | 'precision' | 'battery';
+}
+
+export interface UserInteractions {
+  telemetryScans: number;
+  biometricsAnalyses: number;
+  alertsTriggered: number;
+  viewedRecommendations: string[];
+  bookmarkedItems: string[];
+  lastActiveAt: string;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+  role?: string;
+  preferences: UserPreferences;
+  interactions: UserInteractions;
+}
+
+export type RecommendationType = 'article' | 'product' | 'feature';
+
+export interface RecommendationItem {
+  id: string;
+  title: string;
+  type: RecommendationType;
+  category: string;
+  description: string;
+  matchScore: number;
+  matchReason: string;
+  tags: string[];
+  readTimeOrSpecs?: string;
+  actionLabel: string;
+  targetTab?: ActiveTab;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  token?: string;
+  user?: User;
+  error?: string;
+}
+
+export type EventSeverity = 'critical' | 'warning' | 'info' | 'success';
+
+export interface CentinelaEvent {
+  id: string;
+  timestamp: string;
+  severity: EventSeverity;
+  title: string;
+  description: string;
+  telemetry?: {
+    alpha: number;
+    beta: number;
+    gamma: number;
+  };
+}

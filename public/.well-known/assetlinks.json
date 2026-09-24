@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.secondbit.apacheid",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:7D:0F:52:AB:FC:CF:85:47:06:55:A1:CE:3B:BC:97:54:55:DA:7B:8B:11:7B:7E:6D:E9:56:FE:44:A2"
+      ]
+    }
+  }
+]

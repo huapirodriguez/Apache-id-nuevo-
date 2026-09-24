@@ -1,0 +1,56 @@
+[
+  {
+    "id": "usr_operador_nexus",
+    "email": "operador@secondbit.io",
+    "name": "Operador Nexus #01",
+    "passwordHash": "618eaaf81e53c481d992172c47fda686548728d2a2f7739b8eae87afdcebfb1bfedaf316cb429558fec68e4d5d5879db2052a1490b0c83c4752120dc2791f093",
+    "salt": "34e7ce3763b6e4b78ce0028428d30d32",
+    "createdAt": "2026-09-22T07:00:29.414Z",
+    "role": "Operador Certificado Second Bit",
+    "preferences": {
+      "primaryInterest": "feline",
+      "categories": [
+        "biometria",
+        "satelital"
+      ],
+      "alertSensitivity": "high",
+      "telemetryMode": "precision"
+    },
+    "interactions": {
+      "telemetryScans": 4,
+      "biometricsAnalyses": 3,
+      "alertsTriggered": 1,
+      "viewedRecommendations": [],
+      "bookmarkedItems": [
+        "feat-impact-simulation"
+      ],
+      "lastActiveAt": "2026-09-22T07:02:35.658Z"
+    }
+  },
+  {
+    "id": "usr_a62a8d488c1ed863",
+    "email": "test.user@nexus.io",
+    "name": "Agente Test",
+    "passwordHash": "780ce1152faac47783aeda6829a12c2d3f04229e51135e67ba9ac0f9ca3ac462c77dc3dc27ac6ec1df3da517ca6a1c64974a024a9488c3c51e8da0f2ee8a35cd",
+    "salt": "b6a33c7029c14d04e3d7c947cd38571e",
+    "createdAt": "2026-09-22T07:00:29.415Z",
+    "role": "Operador Nexus",
+    "preferences": {
+      "primaryInterest": "canine",
+      "categories": [
+        "biometria",
+        "inercial"
+      ],
+      "alertSensitivity": "standard",
+      "telemetryMode": "balanced"
+    },
+    "interactions": {
+      "telemetryScans": 0,
+      "biometricsAnalyses": 0,
+      "alertsTriggered": 0,
+      "viewedRecommendations": [],
+      "bookmarkedItems": [],
+      "lastActiveAt": "2026-09-22T07:00:31.047Z"
+    }
+  }
+]
