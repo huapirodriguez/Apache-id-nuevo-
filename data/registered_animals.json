@@ -1,0 +1,68 @@
+[
+  {
+    "id": "pet_7a6c04e9aa005900cd1e",
+    "name": "Apache Titan",
+    "ownerId": "usr_445c6677d82a791e",
+    "ownerName": "Nahuel Rodriguez Rodriguez",
+    "ownerEmail": "nahuelrcosta@gmail.com",
+    "customOwnershipHash": "APACHE-OWNER-290560D920009F40",
+    "visualDnaHash": "0x8F4A2B9C7E1D3F05",
+    "breed": "Ovejero Cruza",
+    "isMixedBreed": false,
+    "uniqueMarks": [],
+    "photoUrl": "/assets/images/shepadoodle_dog_1790366061065.jpg",
+    "registeredAt": "2026-09-25T20:20:21.333Z",
+    "signature": "sig_3d413e8f9dfce7f314d3739a"
+  },
+  {
+    "id": "pet_8b2b4efcef2ec44665b4",
+    "name": "Luna",
+    "ownerId": "usr_operador_nexus",
+    "ownerName": "Operador Nexus #01",
+    "ownerEmail": "operador@secondbit.io",
+    "customOwnershipHash": "APACHE-OWNER-66012E0B09E9AE93",
+    "visualDnaHash": "0x4B7C9D2E1A8F0321",
+    "breed": "Golden Retriever",
+    "isMixedBreed": false,
+    "uniqueMarks": [],
+    "photoUrl": "https://images.unsplash.com/photo-1552053831-71594a27632d?w=600",
+    "registeredAt": "2026-09-25T20:13:56.879Z",
+    "notes": "Hembra color dorado claro, muy dócil",
+    "microchipId": "SB-GOLD-998822",
+    "signature": "sig_a69bd206ef36f4a9bae2c790"
+  },
+  {
+    "id": "pet_apache_shepadoodle_01",
+    "name": "Apache",
+    "ownerId": "usr_operador_nexus",
+    "ownerName": "Operador Nexus #01",
+    "ownerEmail": "operador@secondbit.io",
+    "customOwnershipHash": "APACHE-OWNER-7E9B41F0A8C2D3",
+    "visualDnaHash": "0x8F4A2B9C7E1D3F05",
+    "breed": "Ovejero cruza Caniche (Shepadoodle)",
+    "isMixedBreed": true,
+    "lineageSummary": "Mestizo con predominio fenotípico de Pastor Alemán (Ovejero) en estructura craneal y Caniche estándar en pelaje hipoalergénico.",
+    "lineageBreakdown": [
+      {
+        "breed": "Pastor Alemán (Ovejero)",
+        "percentage": 55,
+        "observable_traits": "Estructura craneal mesocéfala y stop moderado"
+      },
+      {
+        "breed": "Caniche Estándar (Poodle)",
+        "percentage": 45,
+        "observable_traits": "Pelaje ensortijado de doble capa e inserción auricular"
+      }
+    ],
+    "uniqueMarks": [
+      "Manto ondulado bicoloreado crema y carbón",
+      "Trufa negra pigmentada con queratina densa",
+      "Máscara facial simétrica con stop pronunciado"
+    ],
+    "photoUrl": "/assets/images/shepadoodle_dog_1790366061065.jpg",
+    "registeredAt": "2026-09-23T20:13:56.859Z",
+    "notes": "Ejemplar canino de servicio y rastreo. Animal declarado y protegido bajo protocolo biométrico Second Bit.",
+    "microchipId": "SB-CHIP-982000412891",
+    "signature": "sig_hmac_7fa89012cd4e56b8912a77"
+  }
+]

@@ -16,7 +16,12 @@ import {
   Sliders,
   Check,
   Dna,
-  GitMerge
+  GitMerge,
+  ShieldCheck,
+  Key,
+  Lock,
+  Award,
+  X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -24,38 +29,60 @@ import { AnimalBiometricsResult } from '../types.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { scanAnimalBiometrics } from '../services/biometricService.ts';
 import { PreprocessedImageResult } from '../services/imagePreprocessingService.ts';
+import shepadoodleImg from '../assets/images/shepadoodle_dog_1790366061065.jpg';
 
 // Sample animal images for fast testing without camera
 const SAMPLE_SUBJECTS = [
   {
-    name: 'Perro Mestizo (Cruza)',
-    url: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600&auto=format&fit=crop&q=80',
-    type: 'Canino Mestizo'
+    name: 'Ovejero cruza Caniche (Shepadoodle)',
+    url: shepadoodleImg,
+    type: 'Canino Cruza (Mestizo)',
+    isMixed: true,
+    description: 'Ejemplar cruza de Pastor Alemán (Ovejero) y Caniche (Poodle)'
   },
   {
     name: 'Corgi Pembroke',
     url: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=600&auto=format&fit=crop&q=80',
-    type: 'Canino'
+    type: 'Canino',
+    isMixed: false,
+    description: 'Raza pura Welsh Corgi Pembroke'
   },
   {
     name: 'Golden Retriever',
     url: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=600&auto=format&fit=crop&q=80',
-    type: 'Canino'
+    type: 'Canino',
+    isMixed: false,
+    description: 'Raza pura Golden Retriever estándar'
   },
   {
     name: 'Gato Común Mestizo',
     url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&auto=format&fit=crop&q=80',
-    type: 'Felino'
+    type: 'Felino',
+    isMixed: true,
+    description: 'Felino mestizo atigrado europeo'
   },
   {
     name: 'Caballo Árabe',
     url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop&q=80',
-    type: 'Equino'
+    type: 'Equino',
+    isMixed: false,
+    description: 'Equino de raza pura'
   }
 ];
 
-export default function VisionView() {
-  const { trackInteraction } = useAuth();
+export interface VisionViewProps {
+  onNavigateTab?: (tab: '2bits' | 'apacheid' | 'my-animals' | 'recommendations') => void;
+}
+
+export default function VisionView({ onNavigateTab }: VisionViewProps) {
+  const {
+    trackInteraction,
+    user,
+    isAuthenticated,
+    openAuthModal,
+    registerAnimalOwnership,
+    registeredAnimals
+  } = useAuth();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -65,9 +92,64 @@ export default function VisionView() {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState<string>('');
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [staticImage, setStaticImage] = useState<string | null>(null);
+  const [staticImage, setStaticImage] = useState<string | null>(shepadoodleImg);
+  const [selectedSampleName, setSelectedSampleName] = useState<string>('Ovejero cruza Caniche (Shepadoodle)');
+  const [isSampleMixed, setIsSampleMixed] = useState<boolean>(true);
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  // Ownership Registration Modal State
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [petCustomName, setPetCustomName] = useState('');
+  const [petNotes, setPetNotes] = useState('');
+  const [petMicrochip, setPetMicrochip] = useState('');
+  const [isSubmittingOwnership, setIsSubmittingOwnership] = useState(false);
+  const [registerError, setRegisterError] = useState<string | null>(null);
+  const [newlyRegisteredPet, setNewlyRegisteredPet] = useState<any | null>(null);
+
+  // Check if current scanned animal has already been registered
+  const registeredMatch = React.useMemo(() => {
+    if (!biometrics || !biometrics.is_animal) return null;
+    return registeredAnimals.find((a) => {
+      if (biometrics.visual_dna_hash && a.visualDnaHash === biometrics.visual_dna_hash) {
+        return true;
+      }
+      if (a.breed && biometrics.breed && a.breed.toLowerCase().includes(biometrics.breed.toLowerCase().slice(0, 14))) {
+        return true;
+      }
+      return false;
+    });
+  }, [biometrics, registeredAnimals]);
+
+  const handleRegisterOwnership = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!petCustomName.trim()) {
+      setRegisterError('Por favor ingresa un nombre propio para tu animal.');
+      return;
+    }
+    setRegisterError(null);
+    setIsSubmittingOwnership(true);
+    try {
+      const photoToSave = currentDisplayImage || staticImage || shepadoodleImg;
+      const registered = await registerAnimalOwnership({
+        name: petCustomName.trim(),
+        photoUrl: photoToSave,
+        breed: biometrics?.breed || 'Canino',
+        isMixedBreed: biometrics?.is_mixed_breed ?? false,
+        visualDnaHash: biometrics?.visual_dna_hash,
+        lineageSummary: biometrics?.lineage_summary,
+        lineageBreakdown: biometrics?.lineage_breakdown,
+        uniqueMarks: biometrics?.unique_marks,
+        notes: petNotes.trim() || undefined,
+        microchipId: petMicrochip.trim() || undefined
+      });
+      setNewlyRegisteredPet(registered);
+    } catch (err: any) {
+      setRegisterError(err.message || 'Error al registrar titularidad.');
+    } finally {
+      setIsSubmittingOwnership(false);
+    }
+  };
 
   // View & Preprocessing Toggles
   const [showMesh, setShowMesh] = useState(true);
@@ -77,7 +159,6 @@ export default function VisionView() {
   // Initialize camera stream
   const startCamera = async () => {
     setCameraError(null);
-    setStaticImage(null);
     setPreprocessedData(null);
     setBiometrics(null);
     try {
@@ -89,12 +170,16 @@ export default function VisionView() {
         }
       });
       setStream(mediaStream);
+      setStaticImage(null);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
     } catch (err) {
       console.warn('Camera access could not be acquired:', err);
-      setCameraError('No se pudo acceder a la cámara. Verifica los permisos o utiliza una foto de prueba.');
+      setStaticImage(shepadoodleImg);
+      setSelectedSampleName('Ovejero cruza Caniche (Shepadoodle)');
+      setIsSampleMixed(true);
+      setCameraError('Cámara en reposo o no disponible. Sujeto activo: Ovejero cruza con Caniche listo para escaneo.');
     }
   };
 
@@ -115,6 +200,8 @@ export default function VisionView() {
       reader.onload = (event) => {
         const result = event.target?.result as string;
         setStaticImage(result);
+        setSelectedSampleName(file.name.replace(/\.[^/.]+$/, ''));
+        setIsSampleMixed(false);
         setBiometrics(null);
         setPreprocessedData(null);
         if (stream) {
@@ -126,9 +213,11 @@ export default function VisionView() {
     }
   };
 
-  const selectSample = async (url: string) => {
+  const selectSample = async (sample: (typeof SAMPLE_SUBJECTS)[0]) => {
     try {
-      setStaticImage(url);
+      setStaticImage(sample.url);
+      setSelectedSampleName(sample.name);
+      setIsSampleMixed(!!sample.isMixed);
       setBiometrics(null);
       setPreprocessedData(null);
       if (stream) {
@@ -239,9 +328,25 @@ export default function VisionView() {
       doc.setFillColor(18, 24, 32);
       doc.roundedRect(20, 50, 170, 58, 3, 3, 'F');
 
+      // Embed scanned subject photo if available
+      try {
+        const photoSource = currentDisplayImage || staticImage || shepadoodleImg;
+        if (photoSource && (photoSource.startsWith('data:image') || photoSource.startsWith('/'))) {
+          doc.addImage(photoSource, 'JPEG', 144, 55, 38, 38);
+          doc.setDrawColor(16, 185, 129);
+          doc.setLineWidth(0.6);
+          doc.rect(144, 55, 38, 38);
+          doc.setTextColor(16, 185, 129);
+          doc.setFontSize(6.5);
+          doc.text('FOTOGRAMA REGISTRADO', 145, 96);
+        }
+      } catch {
+        // Continue if embedding format fails
+      }
+
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
-      doc.text(biometrics.breed, 28, 61);
+      doc.setFontSize(14);
+      doc.text(biometrics.breed.slice(0, 38), 28, 61);
 
       doc.setFontSize(9.5);
       doc.setTextColor(16, 185, 129);
@@ -604,6 +709,45 @@ export default function VisionView() {
             )}
           </div>
 
+          {/* Active Subject Loaded Info Banner */}
+          {staticImage && !stream && (
+            <div className="flex items-center justify-between p-3 rounded-xl bg-black/50 border border-white/10 text-xs shadow-sm mb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-emerald-500/40 shrink-0 shadow">
+                  <img
+                    src={staticImage}
+                    alt={selectedSampleName}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-emerald-500/10 pointer-events-none" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-white flex items-center gap-1.5 truncate">
+                    <span className="truncate">{selectedSampleName}</span>
+                    {isSampleMixed && (
+                      <span className="text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded shrink-0">
+                        Cruza
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-emerald-400/80 font-mono truncate">
+                    Fotograma activo en lente óptico • Listo para escaneo
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={startCamera}
+                className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition-colors shrink-0 ml-2"
+                title="Activar cámara en vivo"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>En Vivo</span>
+              </button>
+            </div>
+          )}
+
           {/* Action Button: Scan */}
           <button
             id="btn-scan-adn"
@@ -651,21 +795,28 @@ export default function VisionView() {
               {SAMPLE_SUBJECTS.map((sample, i) => (
                 <button
                   key={i}
-                  onClick={() => selectSample(sample.url)}
+                  onClick={() => selectSample(sample)}
                   className={`relative aspect-square rounded-xl overflow-hidden border transition-all cursor-pointer group ${
                     staticImage === sample.url
                       ? 'border-emerald-400 ring-2 ring-emerald-400/40'
                       : 'border-white/10 hover:border-white/30'
                   }`}
+                  title={sample.description}
                 >
                   <img
                     src={sample.url}
                     alt={sample.name}
+                    referrerPolicy="no-referrer"
                     crossOrigin="anonymous"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-1.5">
-                    <span className="text-[9px] text-white font-mono truncate">{sample.name}</span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex flex-col justify-end p-1.5">
+                    {sample.isMixed && (
+                      <span className="text-[8px] font-mono font-bold bg-amber-500/40 text-amber-300 px-1 py-0.2 rounded w-fit mb-0.5 border border-amber-500/50">
+                        Cruza
+                      </span>
+                    )}
+                    <span className="text-[9px] text-white font-mono truncate font-medium">{sample.name}</span>
                   </div>
                 </button>
               ))}
@@ -806,6 +957,127 @@ export default function VisionView() {
                 </div>
 
                 <div className="space-y-6">
+                  {/* Ownership Status Card */}
+                  {registeredMatch ? (
+                    <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                          <Award className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-mono uppercase text-emerald-400 font-bold flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            TITULARIDAD OFICIAL ACREDITADA
+                          </div>
+                          <div className="text-sm font-bold text-white">
+                            "{registeredMatch.name}" • Dueño: {registeredMatch.ownerName}
+                          </div>
+                          <div className="text-[10px] font-mono text-emerald-300/80 truncate">
+                            Hash: {registeredMatch.customOwnershipHash}
+                          </div>
+                        </div>
+                      </div>
+                      {onNavigateTab && (
+                        <button
+                          onClick={() => onNavigateTab('my-animals')}
+                          className="text-xs font-mono text-emerald-400 hover:text-white bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl transition-colors shrink-0 cursor-pointer"
+                        >
+                          Ver en Mis Animales →
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="bg-gradient-to-r from-emerald-500/15 via-white/[0.03] to-transparent border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                          <ShieldCheck className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span>¿Eres el propietario de este animal?</span>
+                          </div>
+                          <p className="text-[11px] text-white/60">
+                            Regístralo con tu nombre propio y tu API Key para emitir un <strong className="text-emerald-400 font-bold">Hash único e inviolable</strong>.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        id="btn-claim-ownership-banner"
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            openAuthModal();
+                          } else {
+                            setPetCustomName(selectedSampleName ? selectedSampleName.split(' ')[0] : 'Mi Mascota');
+                            setIsRegisterModalOpen(true);
+                          }
+                        }}
+                        className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-black px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02] shadow-md shadow-emerald-500/20 shrink-0"
+                      >
+                        <Key className="w-4 h-4" />
+                        <span>Registrar Propiedad</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Scanned Dog Photo & Crossbreed Reference Card */}
+                  <div className="bg-black/60 border border-white/10 rounded-2xl p-4 overflow-hidden relative group shadow-lg">
+                    <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        <Camera className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-white/90 font-bold">
+                          Fotograma del Perro Escaneado
+                        </span>
+                      </div>
+                      {biometrics.is_mixed_breed ? (
+                        <span className="text-[10px] font-mono font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                          <GitMerge className="w-3 h-3 text-amber-400" />
+                          Cruza Detectada (ej. Ovejero x Caniche)
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-mono font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                          Raza Pura Estándar
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="relative aspect-video rounded-xl overflow-hidden border border-white/10 bg-black/80 shadow-inner group">
+                      <img
+                        src={currentDisplayImage || staticImage || shepadoodleImg}
+                        alt={`Fotograma de ${biometrics.breed}`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+
+                      {/* Cybernetic HUD Target Crosshairs on Scanned Dog */}
+                      <div className="absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-emerald-400 pointer-events-none" />
+                      <div className="absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-emerald-400 pointer-events-none" />
+                      <div className="absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-emerald-400 pointer-events-none" />
+                      <div className="absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 border-emerald-400 pointer-events-none" />
+
+                      <div className="absolute top-2.5 left-2.5 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-emerald-500/30 flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 shadow-md">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span>{biometrics.breed}</span>
+                      </div>
+
+                      {biometrics.visual_dna_hash && (
+                        <div className="absolute bottom-2.5 right-2.5 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15 text-[10px] font-mono text-white/80 shadow-md">
+                          ID: {biometrics.visual_dna_hash.slice(0, 10)}...
+                        </div>
+                      )}
+                    </div>
+
+                    {/* If mixed breed, show distinctive phenotypic cross traits badge */}
+                    {biometrics.is_mixed_breed && (
+                      <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl flex items-start gap-2.5">
+                        <GitMerge className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div className="text-xs text-amber-200/90 leading-relaxed font-sans">
+                          <span className="font-bold text-amber-300">Cruza / Mestizaje Identificado:</span> Patrón fenotípico mixto evidente en el fotograma analizado (por ejemplo, conformación cráneo-facial y manto híbrido de Ovejero Alemán con Caniche).
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Visual DNA Hash */}
                   {biometrics.visual_dna_hash && (
                     <div>
@@ -965,16 +1237,36 @@ export default function VisionView() {
                   </section>
                 </div>
 
-                {/* Actions: Export PDF & New Scan */}
+                {/* Actions: Export PDF, Claim Ownership & New Scan */}
                 <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <button
-                    onClick={downloadCertificate}
-                    disabled={downloadingPdf}
-                    className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <FileDown className="w-4 h-4 text-emerald-400" />
-                    {downloadingPdf ? 'Generando PDF...' : 'Descargar Certificado PDF'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button
+                      onClick={downloadCertificate}
+                      disabled={downloadingPdf}
+                      className="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <FileDown className="w-4 h-4 text-emerald-400" />
+                      {downloadingPdf ? 'Generando PDF...' : 'Descargar Certificado PDF'}
+                    </button>
+
+                    {!registeredMatch && (
+                      <button
+                        id="btn-claim-ownership-footer"
+                        onClick={() => {
+                          if (!isAuthenticated) {
+                            openAuthModal();
+                          } else {
+                            setPetCustomName(selectedSampleName ? selectedSampleName.split(' ')[0] : 'Mi Mascota');
+                            setIsRegisterModalOpen(true);
+                          }
+                        }}
+                        className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-4 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>Reclamar Titularidad</span>
+                      </button>
+                    )}
+                  </div>
 
                   <button
                     id="btn-new-scan"
@@ -1022,6 +1314,239 @@ export default function VisionView() {
           </p>
         </div>
       </div>
+
+      {/* OWNERSHIP REGISTRATION MODAL */}
+      <AnimatePresence>
+        {isRegisterModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div
+              className="absolute inset-0"
+              onClick={() => {
+                if (!isSubmittingOwnership) {
+                  setIsRegisterModalOpen(false);
+                  setNewlyRegisteredPet(null);
+                  setRegisterError(null);
+                }
+              }}
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="relative w-full max-w-lg bg-[#111] border border-emerald-500/40 rounded-3xl p-6 md:p-8 shadow-2xl z-10 space-y-5 overflow-hidden"
+            >
+              {newlyRegisteredPet ? (
+                /* Success View */
+                <div className="text-center space-y-4 py-2">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20">
+                    <CheckCircle2 className="w-9 h-9" />
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+                      PROPIEDAD DECLARADA & VERIFICADA
+                    </span>
+                    <h3 className="text-2xl font-black text-white mt-1">
+                      ¡"{newlyRegisteredPet.name}" es Oficialmente de tu Propiedad!
+                    </h3>
+                    <p className="text-xs text-white/60 mt-1 max-w-sm mx-auto">
+                      Se ha emitido tu Hash Único e Inviolable firmado con tu API Key personal en la Red Nexus.
+                    </p>
+                  </div>
+
+                  <div className="bg-black/60 border border-emerald-500/30 rounded-2xl p-4 text-left space-y-2">
+                    <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold">
+                      Tu Hash Propio de Titularidad
+                    </div>
+                    <div className="font-mono text-xs font-bold text-white bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl select-all break-all">
+                      {newlyRegisteredPet.customOwnershipHash}
+                    </div>
+                    <div className="text-[10px] text-white/40 font-mono">
+                      Firma API: {newlyRegisteredPet.signature || 'HMAC-SHA256'}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    {onNavigateTab && (
+                      <button
+                        onClick={() => {
+                          setIsRegisterModalOpen(false);
+                          setNewlyRegisteredPet(null);
+                          onNavigateTab('my-animals');
+                        }}
+                        className="w-full bg-emerald-500 hover:bg-emerald-400 text-black py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow"
+                      >
+                        <Award className="w-4 h-4" />
+                        <span>Ver en Mis Animales</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => {
+                        setIsRegisterModalOpen(false);
+                        setNewlyRegisteredPet(null);
+                      }}
+                      className="w-full bg-white/10 hover:bg-white/20 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                /* Registration Form */
+                <form onSubmit={handleRegisterOwnership} className="space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <Key className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white tracking-wide uppercase">
+                          Registrar Propiedad de Animal
+                        </h3>
+                        <p className="text-[10px] text-white/50 font-mono">
+                          Firma criptográfica con tu API Key personal
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsRegisterModalOpen(false)}
+                      className="p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {registerError && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300 text-xs">
+                      {registerError}
+                    </div>
+                  )}
+
+                  {/* Scanned Subject Preview */}
+                  <div className="flex items-center gap-3 bg-white/5 border border-white/10 p-3 rounded-2xl">
+                    <div className="w-14 h-14 rounded-xl overflow-hidden border border-emerald-500/40 shrink-0">
+                      <img
+                        src={currentDisplayImage || staticImage || shepadoodleImg}
+                        alt="Fotograma"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono text-emerald-400 uppercase font-bold block">
+                        Fotograma Escaneado
+                      </span>
+                      <div className="text-xs font-bold text-white truncate">
+                        {biometrics?.breed || 'Canino'}
+                      </div>
+                      <div className="text-[10px] text-white/40 font-mono truncate">
+                        ADN: {biometrics?.visual_dna_hash || '0xHASH'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Custom Pet Name Input */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-white/80 block">
+                      Nombre que le darás a tu animal <span className="text-emerald-400">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={petCustomName}
+                      onChange={(e) => setPetCustomName(e.target.value)}
+                      placeholder="Ej. Apache, Luna, Kaiser, Toby"
+                      className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/20 outline-none transition-colors"
+                    />
+                    <p className="text-[10px] text-white/40">
+                      Este nombre será vinculado de forma exclusiva a tu identidad y emitirá tu hash propio.
+                    </p>
+                  </div>
+
+                  {/* Optional Microchip & Notes */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-medium text-white/70 block">
+                        N° Microchip (Opcional)
+                      </label>
+                      <input
+                        type="text"
+                        value={petMicrochip}
+                        onChange={(e) => setPetMicrochip(e.target.value)}
+                        placeholder="Ej. SB-CHIP-98200"
+                        className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-medium text-white/70 block">
+                        Notas / Señas (Opcional)
+                      </label>
+                      <input
+                        type="text"
+                        value={petNotes}
+                        onChange={(e) => setPetNotes(e.target.value)}
+                        placeholder="Ej. Mancha en oreja"
+                        className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/20 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Security Signature Preview Box */}
+                  <div className="bg-black/60 border border-white/10 rounded-2xl p-3.5 space-y-1.5 font-mono text-[10px]">
+                    <div className="text-white/50 flex justify-between">
+                      <span>Titular Registrante:</span>
+                      <span className="text-white font-bold">{user.name || user.email}</span>
+                    </div>
+                    <div className="text-white/50 flex justify-between">
+                      <span>Tu API Key:</span>
+                      <span className="text-emerald-400 truncate max-w-[200px]">
+                        {user.apiKey ? user.apiKey.slice(0, 10) + '••••••••' : 'No activa'}
+                      </span>
+                    </div>
+                    <div className="text-white/50 flex justify-between">
+                      <span>Hash resultante:</span>
+                      <span className="text-emerald-300 font-bold">
+                        APACHE-OWNER-{petCustomName ? petCustomName.toUpperCase().slice(0, 4) : 'MAS'}-XXXX
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsRegisterModalOpen(false)}
+                      className="w-1/3 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white py-3 rounded-xl font-bold text-xs uppercase transition-colors cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmittingOwnership}
+                      className="w-2/3 bg-emerald-500 hover:bg-emerald-400 text-black py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+                    >
+                      {isSubmittingOwnership ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>Firmando Registro...</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShieldCheck className="w-4 h-4" />
+                          <span>Firmar y Reclamar Titularidad</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

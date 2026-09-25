@@ -67,7 +67,27 @@ export interface OrientationData {
   gamma: number;
 }
 
-export type ActiveTab = '2bits' | 'apacheid' | 'recommendations';
+export type ActiveTab = '2bits' | 'apacheid' | 'my-animals' | 'recommendations' | 'video';
+
+export interface RegisteredAnimal {
+  id: string;
+  name: string; // Nombre propio asignado por el dueño
+  ownerId: string;
+  ownerName: string;
+  ownerEmail: string;
+  customOwnershipHash: string; // Hash único e inviolable de titularidad
+  visualDnaHash: string;
+  breed: string;
+  isMixedBreed: boolean;
+  lineageSummary?: string;
+  lineageBreakdown?: BreedLineageItem[];
+  uniqueMarks?: string[];
+  photoUrl: string;
+  registeredAt: string;
+  notes?: string;
+  microchipId?: string;
+  signature: string; // Firma criptográfica generada con la API Key del usuario
+}
 
 export interface SampleSubject {
   id: string;
@@ -98,6 +118,12 @@ export interface User {
   name: string;
   createdAt: string;
   role?: string;
+  apiKey: string; // API Key propia y única de usuario para firmar registros
+  authProvider?: 'google' | 'phone' | 'email';
+  phoneNumber?: string;
+  avatarUrl?: string;
+  googleId?: string;
+  googleEmail?: string;
   preferences: UserPreferences;
   interactions: UserInteractions;
 }

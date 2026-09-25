@@ -17,15 +17,18 @@
       "telemetryMode": "precision"
     },
     "interactions": {
-      "telemetryScans": 4,
-      "biometricsAnalyses": 3,
+      "telemetryScans": 5,
+      "biometricsAnalyses": 4,
       "alertsTriggered": 1,
-      "viewedRecommendations": [],
+      "viewedRecommendations": [
+        "art-feline-craniofacial"
+      ],
       "bookmarkedItems": [
         "feat-impact-simulation"
       ],
-      "lastActiveAt": "2026-09-22T07:02:35.658Z"
-    }
+      "lastActiveAt": "2026-09-25T20:13:56.880Z"
+    },
+    "apiKey": "apid_sec_08750f0b15ec7c7a9f764ac45f2676bfabd2"
   },
   {
     "id": "usr_a62a8d488c1ed863",
@@ -51,6 +54,64 @@
       "viewedRecommendations": [],
       "bookmarkedItems": [],
       "lastActiveAt": "2026-09-22T07:00:31.047Z"
-    }
+    },
+    "apiKey": "apid_sec_fe2d5b245177e3896ea7838247be677ad9c1"
+  },
+  {
+    "id": "usr_445c6677d82a791e",
+    "email": "nahuelrcosta@gmail.com",
+    "name": "Nahuel Rodriguez Rodriguez",
+    "passwordHash": "ce81b72ccf5a3974d64fcdceeeb67fff13c07af18b1b1fca8d86d73d71c05a9182d0e59d71df1769a7127dc859ee9bdc909dcb8b5cc4e18e7dd76065e66bcbda",
+    "salt": "500fa40bc713144a47c268fcd09b9e48",
+    "createdAt": "2026-09-25T20:18:41.538Z",
+    "role": "Operador Nexus",
+    "apiKey": "apid_sec_d5a32968f86cc7b70068e229041f92ab4153",
+    "preferences": {
+      "primaryInterest": "canine",
+      "categories": [
+        "biometria",
+        "inercial"
+      ],
+      "alertSensitivity": "standard",
+      "telemetryMode": "balanced"
+    },
+    "interactions": {
+      "telemetryScans": 0,
+      "biometricsAnalyses": 1,
+      "alertsTriggered": 0,
+      "viewedRecommendations": [],
+      "bookmarkedItems": [],
+      "lastActiveAt": "2026-09-25T20:20:21.333Z"
+    },
+    "authProvider": "google"
+  },
+  {
+    "id": "usr_ph_bff8cdec7f0502d8",
+    "email": "tel_5491145678901@nexus.secondbit.io",
+    "phoneNumber": "+5491145678901",
+    "name": "Operador Carlos",
+    "createdAt": "2026-09-25T20:20:21.324Z",
+    "role": "Operador Móvil Nexus",
+    "apiKey": "apid_sec_ec7219600f0d377780158d9cce566a5b1e07",
+    "authProvider": "phone",
+    "preferences": {
+      "primaryInterest": "canine",
+      "categories": [
+        "biometria",
+        "inercial"
+      ],
+      "alertSensitivity": "standard",
+      "telemetryMode": "balanced"
+    },
+    "interactions": {
+      "telemetryScans": 0,
+      "biometricsAnalyses": 0,
+      "alertsTriggered": 0,
+      "viewedRecommendations": [],
+      "bookmarkedItems": [],
+      "lastActiveAt": "2026-09-25T20:20:21.328Z"
+    },
+    "googleId": "gid_886d5640ed2ac5a38513",
+    "googleEmail": "carlos.nexus@gmail.com"
   }
 ]

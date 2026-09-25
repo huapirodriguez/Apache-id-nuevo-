@@ -1,40 +1,111 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { User, UserPreferences } from '../types';
+import { User, UserPreferences, UserInteractions, RegisteredAnimal } from '../types';
 
-interface AuthContextType {
-  user: User | null;
+export interface AuthContextType {
+  user: User;
   token: string | null;
+  isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
   signup: (email: string, password: string, name?: string) => Promise<boolean>;
+  loginWithGoogle: (email: string, name?: string, googleId?: string, avatarUrl?: string) => Promise<boolean>;
+  linkGoogleAccount: (email: string, name?: string, googleId?: string, avatarUrl?: string) => Promise<boolean>;
+  unlinkGoogleAccount: () => Promise<boolean>;
+  sendPhoneCode: (phoneNumber: string) => Promise<{ success: boolean; message?: string; code?: string; error?: string }>;
+  verifyPhoneCode: (phoneNumber: string, code: string, name?: string) => Promise<boolean>;
   logout: () => Promise<void>;
   updatePreferences: (prefs: Partial<UserPreferences>) => Promise<boolean>;
-  trackInteraction: (type: 'telemetry_scan' | 'biometrics_analysis' | 'alert_triggered' | 'bookmark_item', itemId?: string) => Promise<void>;
+  trackInteraction: (
+    type:
+      | 'telemetry_scan'
+      | 'biometrics_analysis'
+      | 'alert_triggered'
+      | 'bookmark_item'
+      | 'view_recommendation'
+      | 'reset_interactions',
+    itemId?: string
+  ) => Promise<void>;
   clearError: () => void;
   openAuthModal: () => void;
   closeAuthModal: () => void;
   isAuthModalOpen: boolean;
+  // Pet ownership & Security API Key features
+  registeredAnimals: RegisteredAnimal[];
+  isLoadingAnimals: boolean;
+  fetchRegisteredAnimals: () => Promise<void>;
+  registerAnimalOwnership: (payload: {
+    name: string;
+    photoUrl: string;
+    breed: string;
+    isMixedBreed?: boolean;
+    visualDnaHash?: string;
+    lineageSummary?: string;
+    lineageBreakdown?: any[];
+    uniqueMarks?: string[];
+    notes?: string;
+    microchipId?: string;
+  }) => Promise<RegisteredAnimal>;
+  deleteRegisteredAnimal: (animalId: string) => Promise<boolean>;
+  regenerateApiKey: () => Promise<string | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const TOKEN_KEY = 'apacheid_auth_token';
 const USER_KEY = 'apacheid_auth_user';
+const GUEST_KEY = 'apacheid_guest_user';
+const GUEST_ANIMALS_KEY = 'apacheid_guest_animals';
+
+export const DEFAULT_GUEST_USER: User = {
+  id: 'guest_operator',
+  email: 'operador.local@secondbit.io',
+  name: 'Operador en Campo (Invitado)',
+  createdAt: new Date().toISOString(),
+  role: 'Operador Local Nexus',
+  apiKey: 'apid_guest_nexus_local_session',
+  preferences: {
+    primaryInterest: 'canine',
+    categories: ['biometria', 'inercial'],
+    alertSensitivity: 'standard',
+    telemetryMode: 'balanced'
+  },
+  interactions: {
+    telemetryScans: 0,
+    biometricsAnalyses: 0,
+    alertsTriggered: 0,
+    viewedRecommendations: [],
+    bookmarkedItems: [],
+    lastActiveAt: new Date().toISOString()
+  }
+};
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
-  const [user, setUser] = useState<User | null>(() => {
-    const cached = localStorage.getItem(USER_KEY);
-    try {
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
+  const [user, setUser] = useState<User>(() => {
+    const cachedToken = localStorage.getItem(TOKEN_KEY);
+    if (cachedToken) {
+      const cached = localStorage.getItem(USER_KEY);
+      try {
+        if (cached) return JSON.parse(cached);
+      } catch {
+        // Fallback
+      }
     }
+    const guestCached = localStorage.getItem(GUEST_KEY);
+    try {
+      if (guestCached) return JSON.parse(guestCached);
+    } catch {
+      // Fallback
+    }
+    return DEFAULT_GUEST_USER;
   });
+
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [registeredAnimals, setRegisteredAnimals] = useState<RegisteredAnimal[]>([]);
+  const [isLoadingAnimals, setIsLoadingAnimals] = useState<boolean>(false);
 
   const openAuthModal = () => setIsAuthModalOpen(true);
   const closeAuthModal = () => {
@@ -43,13 +114,54 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
   const clearError = () => setError(null);
 
+  // Fetch registered animals for the user or local guest store
+  const fetchRegisteredAnimals = useCallback(async () => {
+    setIsLoadingAnimals(true);
+    const activeToken = localStorage.getItem(TOKEN_KEY);
+    if (activeToken) {
+      try {
+        const res = await fetch('/api/animals/my-animals', {
+          headers: { Authorization: `Bearer ${activeToken}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.animals) {
+            setRegisteredAnimals(data.animals);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to fetch registered animals from server:', err);
+      } finally {
+        setIsLoadingAnimals(false);
+      }
+    }
+
+    // Fallback: guest local storage
+    try {
+      const guestAnimals = localStorage.getItem(GUEST_ANIMALS_KEY);
+      if (guestAnimals) {
+        setRegisteredAnimals(JSON.parse(guestAnimals));
+      } else {
+        setRegisteredAnimals([]);
+      }
+    } catch {
+      setRegisteredAnimals([]);
+    } finally {
+      setIsLoadingAnimals(false);
+    }
+  }, []);
+
   // Validate and synchronize session on initial load
   useEffect(() => {
     let isMounted = true;
     const verifySession = async () => {
       const storedToken = localStorage.getItem(TOKEN_KEY);
       if (!storedToken) {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+          fetchRegisteredAnimals();
+        }
         return;
       }
 
@@ -70,15 +182,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           // Token expired or invalid
           if (isMounted) {
             setToken(null);
-            setUser(null);
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USER_KEY);
+            const guestCached = localStorage.getItem(GUEST_KEY);
+            try {
+              setUser(guestCached ? JSON.parse(guestCached) : DEFAULT_GUEST_USER);
+            } catch {
+              setUser(DEFAULT_GUEST_USER);
+            }
           }
         }
       } catch (err) {
         console.warn('Could not verify token with server:', err);
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+          fetchRegisteredAnimals();
+        }
       }
     };
 
@@ -86,7 +206,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [fetchRegisteredAnimals]);
 
   const login = async (email: string, password: string): Promise<boolean> => {
     setError(null);
@@ -107,6 +227,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       localStorage.setItem(TOKEN_KEY, data.token);
       localStorage.setItem(USER_KEY, JSON.stringify(data.user));
       closeAuthModal();
+
+      // Trigger animal fetch for newly logged in user
+      setTimeout(() => {
+        fetchRegisteredAnimals();
+      }, 50);
+
       return true;
     } catch (err: any) {
       setError(err.message || 'Error al iniciar sesión');
@@ -133,9 +259,173 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       localStorage.setItem(TOKEN_KEY, data.token);
       localStorage.setItem(USER_KEY, JSON.stringify(data.user));
       closeAuthModal();
+
+      setTimeout(() => {
+        fetchRegisteredAnimals();
+      }, 50);
+
       return true;
     } catch (err: any) {
       setError(err.message || 'Error en el registro');
+      return false;
+    }
+  };
+
+  const loginWithGoogle = async (
+    email: string,
+    name?: string,
+    googleId?: string,
+    avatarUrl?: string
+  ): Promise<boolean> => {
+    setError(null);
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name, googleId, avatarUrl })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Error al autenticar con Cuenta de Google');
+      }
+
+      setToken(data.token);
+      setUser(data.user);
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      closeAuthModal();
+
+      setTimeout(() => {
+        fetchRegisteredAnimals();
+      }, 50);
+
+      return true;
+    } catch (err: any) {
+      setError(err.message || 'Error al iniciar sesión con Google');
+      return false;
+    }
+  };
+
+  const linkGoogleAccount = async (
+    email: string,
+    name?: string,
+    googleId?: string,
+    avatarUrl?: string
+  ): Promise<boolean> => {
+    if (!token) {
+      openAuthModal();
+      return false;
+    }
+    setError(null);
+    try {
+      const res = await fetch('/api/user/link-google', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ googleEmail: email, name, googleId, avatarUrl })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Error al vincular cuenta de Google');
+      }
+
+      setUser(data.user);
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      return true;
+    } catch (err: any) {
+      setError(err.message || 'Error al asociar cuenta de Google');
+      return false;
+    }
+  };
+
+  const unlinkGoogleAccount = async (): Promise<boolean> => {
+    if (!token) return false;
+    setError(null);
+    try {
+      const res = await fetch('/api/user/unlink-google', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Error al desvincular cuenta de Google');
+      }
+
+      setUser(data.user);
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      return true;
+    } catch (err: any) {
+      setError(err.message || 'Error al desvincular cuenta de Google');
+      return false;
+    }
+  };
+
+  const sendPhoneCode = async (
+    phoneNumber: string
+  ): Promise<{ success: boolean; message?: string; code?: string; error?: string }> => {
+    setError(null);
+    try {
+      const res = await fetch('/api/auth/phone/send-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Error al enviar código SMS');
+      }
+
+      return {
+        success: true,
+        message: data.message,
+        code: data.code
+      };
+    } catch (err: any) {
+      const msg = err.message || 'Error al solicitar código SMS';
+      setError(msg);
+      return { success: false, error: msg };
+    }
+  };
+
+  const verifyPhoneCode = async (
+    phoneNumber: string,
+    code: string,
+    name?: string
+  ): Promise<boolean> => {
+    setError(null);
+    try {
+      const res = await fetch('/api/auth/phone/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber, code, name })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Código incorrecto o expirado');
+      }
+
+      setToken(data.token);
+      setUser(data.user);
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      closeAuthModal();
+
+      setTimeout(() => {
+        fetchRegisteredAnimals();
+      }, 50);
+
+      return true;
+    } catch (err: any) {
+      setError(err.message || 'Error al verificar número de teléfono');
       return false;
     }
   };
@@ -152,71 +442,189 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.warn('Logout notification error:', err);
     } finally {
       setToken(null);
-      setUser(null);
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
+      const guestCached = localStorage.getItem(GUEST_KEY);
+      try {
+        setUser(guestCached ? JSON.parse(guestCached) : DEFAULT_GUEST_USER);
+      } catch {
+        setUser(DEFAULT_GUEST_USER);
+      }
+      setRegisteredAnimals([]);
     }
   };
 
-  const updatePreferences = async (newPrefs: Partial<UserPreferences>): Promise<boolean> => {
-    if (!token || !user) {
-      // Allow guest user preference caching
-      if (user) {
-        const updated = {
-          ...user,
-          preferences: { ...user.preferences, ...newPrefs }
-        };
-        setUser(updated);
-        localStorage.setItem(USER_KEY, JSON.stringify(updated));
-      }
-      return true;
-    }
-
+  const regenerateApiKey = async (): Promise<string | null> => {
+    if (!token) return null;
     try {
-      const res = await fetch('/api/auth/preferences', {
+      const res = await fetch('/api/user/regenerate-api-key', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ preferences: newPrefs })
+        headers: { Authorization: `Bearer ${token}` }
       });
-
       if (res.ok) {
         const data = await res.json();
-        if (data.user) {
-          setUser(data.user);
-          localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-          return true;
+        if (data.apiKey) {
+          setUser((prev) => {
+            const updated = { ...prev, apiKey: data.apiKey };
+            localStorage.setItem(USER_KEY, JSON.stringify(updated));
+            return updated;
+          });
+          return data.apiKey;
         }
       }
-      return false;
     } catch (err) {
-      console.error('Failed to update preferences:', err);
-      return false;
+      console.error('Error regenerating API key:', err);
     }
+    return null;
+  };
+
+  const registerAnimalOwnership = async (payload: {
+    name: string;
+    photoUrl: string;
+    breed: string;
+    isMixedBreed?: boolean;
+    visualDnaHash?: string;
+    lineageSummary?: string;
+    lineageBreakdown?: any[];
+    uniqueMarks?: string[];
+    notes?: string;
+    microchipId?: string;
+  }): Promise<RegisteredAnimal> => {
+    if (!token) {
+      // Prompt user to login/signup first
+      openAuthModal();
+      throw new Error('Debes iniciar sesión con tu cuenta y tu API Key propia para registrar la propiedad legal de este animal.');
+    }
+
+    const res = await fetch('/api/animals/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Error al registrar titularidad del animal.');
+    }
+
+    const newAnimal = data.animal as RegisteredAnimal;
+    setRegisteredAnimals((prev) => [newAnimal, ...prev]);
+    return newAnimal;
+  };
+
+  const deleteRegisteredAnimal = async (animalId: string): Promise<boolean> => {
+    if (token) {
+      try {
+        const res = await fetch(`/api/animals/${animalId}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          setRegisteredAnimals((prev) => prev.filter((a) => a.id !== animalId));
+          return true;
+        }
+      } catch (err) {
+        console.error('Failed to delete animal registration on server:', err);
+      }
+    }
+
+    // Remove locally
+    setRegisteredAnimals((prev) => {
+      const filtered = prev.filter((a) => a.id !== animalId);
+      localStorage.setItem(GUEST_ANIMALS_KEY, JSON.stringify(filtered));
+      return filtered;
+    });
+    return true;
+  };
+
+  const updatePreferences = async (newPrefs: Partial<UserPreferences>): Promise<boolean> => {
+    setUser((prev) => {
+      const updated: User = {
+        ...prev,
+        preferences: { ...prev.preferences, ...newPrefs }
+      };
+      if (token) {
+        localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      } else {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(updated));
+      }
+      return updated;
+    });
+
+    if (token) {
+      try {
+        const res = await fetch('/api/auth/preferences', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ preferences: newPrefs })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user) {
+            setUser(data.user);
+            localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+            return true;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to sync preferences with server:', err);
+      }
+    }
+    return true;
   };
 
   const trackInteraction = useCallback(
     async (
-      type: 'telemetry_scan' | 'biometrics_analysis' | 'alert_triggered' | 'bookmark_item',
+      type:
+        | 'telemetry_scan'
+        | 'biometrics_analysis'
+        | 'alert_triggered'
+        | 'bookmark_item'
+        | 'view_recommendation'
+        | 'reset_interactions',
       itemId?: string
     ) => {
-      // Update local state optimistically
       setUser((prev) => {
-        if (!prev) return prev;
-        const interactions = { ...prev.interactions };
-        if (type === 'telemetry_scan') interactions.telemetryScans += 1;
-        if (type === 'biometrics_analysis') interactions.biometricsAnalyses += 1;
-        if (type === 'alert_triggered') interactions.alertsTriggered += 1;
-        if (type === 'bookmark_item' && itemId) {
+        const interactions: UserInteractions = { ...prev.interactions };
+        if (type === 'telemetry_scan') {
+          interactions.telemetryScans = (interactions.telemetryScans || 0) + 1;
+        } else if (type === 'biometrics_analysis') {
+          interactions.biometricsAnalyses = (interactions.biometricsAnalyses || 0) + 1;
+        } else if (type === 'alert_triggered') {
+          interactions.alertsTriggered = (interactions.alertsTriggered || 0) + 1;
+        } else if (type === 'bookmark_item' && itemId) {
+          if (!interactions.bookmarkedItems) interactions.bookmarkedItems = [];
           interactions.bookmarkedItems = interactions.bookmarkedItems.includes(itemId)
             ? interactions.bookmarkedItems.filter((id) => id !== itemId)
             : [...interactions.bookmarkedItems, itemId];
+        } else if (type === 'view_recommendation' && itemId) {
+          if (!interactions.viewedRecommendations) interactions.viewedRecommendations = [];
+          if (!interactions.viewedRecommendations.includes(itemId)) {
+            interactions.viewedRecommendations = [...interactions.viewedRecommendations, itemId];
+          }
+        } else if (type === 'reset_interactions') {
+          interactions.telemetryScans = 0;
+          interactions.biometricsAnalyses = 0;
+          interactions.alertsTriggered = 0;
+          interactions.bookmarkedItems = [];
+          interactions.viewedRecommendations = [];
         }
+
         interactions.lastActiveAt = new Date().toISOString();
-        const updated = { ...prev, interactions };
-        localStorage.setItem(USER_KEY, JSON.stringify(updated));
+        const updated: User = { ...prev, interactions };
+
+        if (token) {
+          localStorage.setItem(USER_KEY, JSON.stringify(updated));
+        } else {
+          localStorage.setItem(GUEST_KEY, JSON.stringify(updated));
+        }
         return updated;
       });
 
@@ -250,17 +658,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       value={{
         user,
         token,
+        isAuthenticated: !!token,
         isLoading,
         error,
         login,
         signup,
+        loginWithGoogle,
+        linkGoogleAccount,
+        unlinkGoogleAccount,
+        sendPhoneCode,
+        verifyPhoneCode,
         logout,
         updatePreferences,
         trackInteraction,
         clearError,
         openAuthModal,
         closeAuthModal,
-        isAuthModalOpen
+        isAuthModalOpen,
+        registeredAnimals,
+        isLoadingAnimals,
+        fetchRegisteredAnimals,
+        registerAnimalOwnership,
+        deleteRegisteredAnimal,
+        regenerateApiKey
       }}
     >
       {children}

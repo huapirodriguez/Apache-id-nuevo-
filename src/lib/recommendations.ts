@@ -3,7 +3,7 @@ import { RECOMMENDATION_CATALOG } from '../data/recommendationCatalog.ts';
 
 export interface RecommendationFilterOptions {
   limit?: number; // Default 3-5 items
-  type?: 'all' | RecommendationType;
+  type?: 'all' | RecommendationType | 'bookmarks';
 }
 
 export function computeRecommendations(
@@ -103,13 +103,16 @@ export function computeRecommendations(
   });
 
   // Filter by requested type if applicable
-  const filtered = filterType === 'all'
-    ? scoredItems
-    : scoredItems.filter((it) => it.type === filterType);
+  const filtered =
+    filterType === 'all'
+      ? scoredItems
+      : filterType === 'bookmarks'
+      ? scoredItems.filter((it) => (currentInteractions.bookmarkedItems || []).includes(it.id))
+      : scoredItems.filter((it) => it.type === filterType);
 
   // Sort descending by match score
   filtered.sort((a, b) => b.matchScore - a.matchScore);
 
-  // Return exactly 3 to 5 items according to limit
-  return filtered.slice(0, limit);
+  // Return items according to filter (bookmarks can return all bookmarked items)
+  return filterType === 'bookmarks' ? filtered : filtered.slice(0, limit);
 }

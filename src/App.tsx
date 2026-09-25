@@ -1,18 +1,28 @@
 import React, { useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Zap, Sparkles, User as UserIcon, LogOut, ShieldCheck, LogIn } from 'lucide-react';
+import { Zap, Sparkles, User as UserIcon, LogOut, ShieldCheck, LogIn, Smartphone } from 'lucide-react';
 import CentinelaView from './components/CentinelaView';
 import VisionView from './components/VisionView';
 import RecommendationsView from './components/RecommendationsView';
+import MyAnimalsView from './components/MyAnimalsView';
 import AuthModal from './components/AuthModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ActiveTab } from './types';
 
+const HeaderGoogleIcon = () => (
+  <svg className="w-3 h-3 shrink-0" viewBox="0 0 24 24">
+    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z" />
+    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.15 0 9.92 0 12s.45 3.85 1.24 5.42l4.04-3.15z" />
+    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+  </svg>
+);
+
 function AppContent() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('2bits');
-  const { user, logout, openAuthModal } = useAuth();
+  const { user, isAuthenticated, logout, openAuthModal, registeredAnimals } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#e0e0e0] font-sans selection:bg-emerald-500/30 flex flex-col">
@@ -39,7 +49,7 @@ function AppContent() {
           {/* Mobile Auth and Install Buttons */}
           <div className="md:hidden flex items-center gap-2">
             <PWAInstallButton />
-            {user ? (
+            {isAuthenticated ? (
               <button
                 id="btn-mobile-logout"
                 onClick={logout}
@@ -86,6 +96,29 @@ function AppContent() {
             ApacheID
           </button>
           <button
+            id="tab-my-animals"
+            onClick={() => setActiveTab('my-animals')}
+            className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'my-animals'
+                ? 'bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/30'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Mis Animales</span>
+            {registeredAnimals.length > 0 && (
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                  activeTab === 'my-animals'
+                    ? 'bg-black text-emerald-400'
+                    : 'bg-emerald-500/20 text-emerald-300'
+                }`}
+              >
+                {registeredAnimals.length}
+              </span>
+            )}
+          </button>
+          <button
             id="tab-recommendations"
             onClick={() => setActiveTab('recommendations')}
             className={`px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -102,17 +135,23 @@ function AppContent() {
         {/* Desktop User Status & Auth Section */}
         <div className="hidden md:flex items-center gap-3">
           <PWAInstallButton />
-          {user ? (
+          {isAuthenticated ? (
             <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-full pl-3 pr-1.5 py-1">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <div className="text-left">
-                  <div className="text-xs font-bold text-white flex items-center gap-1 leading-tight">
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    <span>{user.name || user.email.split('@')[0]}</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <div className="text-left max-w-[170px]">
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5 leading-tight truncate">
+                    {user.authProvider === 'google' || user.googleEmail ? (
+                      <HeaderGoogleIcon />
+                    ) : user.phoneNumber ? (
+                      <Smartphone className="w-3 h-3 text-emerald-400 shrink-0" />
+                    ) : (
+                      <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+                    )}
+                    <span className="truncate">{user.name || user.email.split('@')[0]}</span>
                   </div>
-                  <div className="text-[9px] text-white/40 font-mono leading-tight">
-                    {user.email}
+                  <div className="text-[9px] text-white/40 font-mono leading-tight truncate">
+                    {user.phoneNumber || user.googleEmail || user.email}
                   </div>
                 </div>
               </div>
@@ -147,7 +186,15 @@ function AppContent() {
           {activeTab === '2bits' ? (
             <CentinelaView key="2bits" />
           ) : activeTab === 'apacheid' ? (
-            <VisionView key="apacheid" />
+            <VisionView
+              key="apacheid"
+              onNavigateTab={(tab) => setActiveTab(tab)}
+            />
+          ) : activeTab === 'my-animals' ? (
+            <MyAnimalsView
+              key="my-animals"
+              onNavigateToScanner={() => setActiveTab('apacheid')}
+            />
           ) : (
             <RecommendationsView
               key="recommendations"
@@ -170,7 +217,7 @@ function AppContent() {
             </span>
             <span className="hidden sm:inline text-white/20">|</span>
             <span>SECURE ENCRYPTION ACTIVE</span>
-            {user && (
+            {isAuthenticated && (
               <>
                 <span className="hidden sm:inline text-white/20">|</span>
                 <span className="text-emerald-400/80">OPERADOR AUTENTICADO: {user.email}</span>

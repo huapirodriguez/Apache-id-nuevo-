@@ -63,6 +63,8 @@ export default function CentinelaView() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [simulatedMode, setSimulatedMode] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
+  const [lastScanSnapshot, setLastScanSnapshot] = useState<string | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -179,6 +181,49 @@ export default function CentinelaView() {
     }, 1000);
   };
 
+  const triggerTelemetryScanSound = () => {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch {
+      // Ignore audio errors
+    }
+  };
+
+  const handleScanTelemetry = () => {
+    setIsScanning(true);
+    triggerTelemetryScanSound();
+    trackInteraction('telemetry_scan');
+    const timeStr = new Date().toLocaleTimeString('es-AR', { hour12: false });
+    setLastScanSnapshot(timeStr);
+
+    addEvent(
+      'info',
+      'Muestreo Telemétrico 2BITS Registrado',
+      `Vector espacial capturado: Alpha ${orientation.alpha.toFixed(1)}°, Beta ${orientation.beta.toFixed(1)}°, Gamma ${orientation.gamma.toFixed(1)}°. Paquete de telemetría indexado correctamente.`,
+      orientation
+    );
+
+    setTimeout(() => {
+      setIsScanning(false);
+    }, 450);
+  };
+
   const requestSensors = async () => {
     try {
       const deviceOrientation = DeviceOrientationEvent as unknown as {
@@ -190,6 +235,7 @@ export default function CentinelaView() {
         if (res === 'granted') {
           setPermissionState('granted');
           window.addEventListener('deviceorientation', handleOrientation);
+          trackInteraction('telemetry_scan');
           addEvent(
             'info',
             'Sensores Inerciales Vinculados',
@@ -208,6 +254,7 @@ export default function CentinelaView() {
         // Standard non-iOS sensor API
         setPermissionState('granted');
         window.addEventListener('deviceorientation', handleOrientation);
+        trackInteraction('telemetry_scan');
         addEvent(
           'info',
           'Sensores Inerciales Vinculados',
@@ -312,6 +359,21 @@ export default function CentinelaView() {
             )}
 
             <button
+              id="btn-scan-telemetry"
+              onClick={handleScanTelemetry}
+              disabled={isScanning}
+              className={`px-4 py-2.5 rounded-xl font-mono text-xs flex items-center gap-2 transition-all cursor-pointer shadow-sm ${
+                isScanning
+                  ? 'bg-emerald-500 text-black font-bold scale-95'
+                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:scale-105 active:scale-95'
+              }`}
+              title="Registrar muestreo instantáneo en telemetría de usuario"
+            >
+              <Activity className={`w-4 h-4 ${isScanning ? 'animate-spin' : 'text-emerald-400'}`} />
+              <span>{isScanning ? 'CAPTURANDO...' : 'ESCANEAR TELEMETRÍA'}</span>
+            </button>
+
+            <button
               id="btn-simulate-impact"
               onClick={simulateImpact}
               className="bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 px-4 py-2.5 rounded-xl font-mono text-xs flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
@@ -389,7 +451,11 @@ export default function CentinelaView() {
               active={true}
               icon={<Shield className="w-4 h-4" />}
               title="Escaneo Telemetría"
-              desc="Capturando datos de inercia y gravedad en tiempo real."
+              desc={
+                lastScanSnapshot
+                  ? `Última sincronización: ${lastScanSnapshot} • 50 Hz activo`
+                  : 'Capturando datos de inercia y gravedad en tiempo real.'
+              }
             />
             <ProtocolItem
               active={impactActive}
