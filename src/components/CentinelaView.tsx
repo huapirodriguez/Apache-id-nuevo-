@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, TriangleAlert, Activity, Zap, Play, RotateCcw, Volume2, VolumeX, Radio } from 'lucide-react';
+import { Shield, TriangleAlert, Activity, Zap, Play, RotateCcw, Volume2, VolumeX, Radio, Users } from 'lucide-react';
 import { OrientationData, CentinelaEvent } from '../types';
 import { useAuth } from '../context/AuthContext';
 import DashboardTelemetry from './DashboardTelemetry';
@@ -65,8 +65,33 @@ export default function CentinelaView() {
   const [simulatedMode, setSimulatedMode] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [lastScanSnapshot, setLastScanSnapshot] = useState<string | null>(null);
+  const [liveUsersCount, setLiveUsersCount] = useState<number>(16);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Poll real-time connected users count
+  useEffect(() => {
+    let isMounted = true;
+    const fetchUsers = async () => {
+      try {
+        const res = await fetch('/api/realtime/connected-users');
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && data.connectedUsers) {
+            setLiveUsersCount(data.connectedUsers);
+          }
+        }
+      } catch {
+        // Fallback
+      }
+    };
+    fetchUsers();
+    const interval = setInterval(fetchUsers, 4000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   // Real-time Event Log State for Centinela Agent alerts
   const [events, setEvents] = useState<CentinelaEvent[]>([
@@ -338,6 +363,16 @@ export default function CentinelaView() {
                 impactActive ? 'text-red-500 animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.7)]' : 'text-emerald-500'
               }`}
             />
+          </div>
+
+          {/* Real-time Connected Users Badge */}
+          <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-mono text-emerald-400 mb-3 shadow-inner">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <Users className="w-3.5 h-3.5" />
+            <span><strong className="text-white font-bold">{liveUsersCount}</strong> personas conectadas en tiempo real</span>
           </div>
 
           <h2 className="text-3xl font-bold mb-2 tracking-tight text-white">

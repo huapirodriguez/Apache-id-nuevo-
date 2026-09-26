@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { UserRecord } from './authService.ts';
+import type { UserRecord } from './authService.ts';
 
 export interface RegisteredAnimalRecord {
   id: string;
@@ -25,6 +25,7 @@ export interface RegisteredAnimalRecord {
   notes?: string;
   microchipId?: string;
   signature: string; // Firma criptográfica generada con la API Key del usuario
+  certificateNumber?: string; // Número oficial de titularidad (DNI/1 o DNI/Nombre)
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -158,6 +159,14 @@ export function registerPetOwnership(
 
   const signature = signOwnership(owner.apiKey, trimmedName, customOwnershipHash);
 
+  // Generar el número oficial de certificado: DNI/1 o DNI/Nombre
+  const existingOwnerAnimals = readRegisteredAnimals().filter((a) => a.ownerId === owner.id);
+  const animalIndex = existingOwnerAnimals.length + 1;
+  const personId = owner.identificationNumber?.trim() || owner.id.replace('usr_', '').toUpperCase();
+  const safePetName = trimmedName.toUpperCase().replace(/\s+/g, '_');
+  // Número de identificación de la persona / 1 (o / Nombre del animal)
+  const certificateNumber = `${personId}/${animalIndex}/${safePetName}`;
+
   const newAnimal: RegisteredAnimalRecord = {
     id: `pet_${crypto.randomBytes(10).toString('hex')}`,
     name: trimmedName,
@@ -165,6 +174,7 @@ export function registerPetOwnership(
     ownerName: owner.name,
     ownerEmail: owner.email,
     customOwnershipHash,
+    certificateNumber,
     visualDnaHash: payload.visualDnaHash || '0x' + crypto.randomBytes(8).toString('hex').toUpperCase(),
     breed: payload.breed || 'Especie / Raza Identificada',
     isMixedBreed: payload.isMixedBreed ?? false,

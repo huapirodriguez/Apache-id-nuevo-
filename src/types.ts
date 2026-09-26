@@ -34,6 +34,8 @@ export interface BreedLineageItem {
   breed: string;
   percentage: number; // 0 to 100
   observable_traits?: string;
+  photoUrl?: string;
+  origin?: string;
 }
 
 export interface AnimalBiometricsResult {
@@ -87,6 +89,7 @@ export interface RegisteredAnimal {
   notes?: string;
   microchipId?: string;
   signature: string; // Firma criptográfica generada con la API Key del usuario
+  certificateNumber?: string; // Número oficial de certificado (ej. DNI/1 o DNI/Nombre)
 }
 
 export interface SampleSubject {
@@ -122,6 +125,8 @@ export interface User {
   authProvider?: 'google' | 'phone' | 'email';
   phoneNumber?: string;
   avatarUrl?: string;
+  birthDate?: string; // Fecha de nacimiento (YYYY-MM-DD)
+  identificationNumber?: string; // DNI, NIE, Pasaporte, Cédula de Identidad
   googleId?: string;
   googleEmail?: string;
   preferences: UserPreferences;

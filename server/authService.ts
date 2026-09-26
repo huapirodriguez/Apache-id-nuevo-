@@ -14,6 +14,8 @@ export interface UserRecord {
   authProvider?: 'google' | 'phone' | 'email';
   phoneNumber?: string;
   avatarUrl?: string;
+  birthDate?: string; // Fecha de nacimiento (YYYY-MM-DD)
+  identificationNumber?: string; // DNI / Identificación oficial
   googleId?: string;
   googleEmail?: string;
   preferences: {
@@ -121,13 +123,31 @@ export function sanitizeUser(user: UserRecord) {
   return safeUser;
 }
 
-export function registerUser(email: string, password: string, name?: string) {
-  const normalizedEmail = email.trim().toLowerCase();
+export function registerUser(
+  email: string,
+  password?: string,
+  name?: string,
+  identificationNumber?: string,
+  birthDate?: string
+) {
+  const normalizedEmail = (email || '').trim().toLowerCase();
   if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
     throw new Error('Formato de correo electrónico inválido');
   }
-  if (!password || password.length < 6) {
-    throw new Error('La contraseña debe contener al menos 6 caracteres');
+
+  const cleanName = (name || '').trim();
+  if (!cleanName) {
+    throw new Error('El Nombre y Apellido es un requisito obligatorio.');
+  }
+
+  const cleanDni = (identificationNumber || '').trim();
+  if (!cleanDni) {
+    throw new Error('El Número de Identificación (DNI / Cédula / Pasaporte) es obligatorio.');
+  }
+
+  const cleanBirthDate = (birthDate || '').trim();
+  if (!cleanBirthDate) {
+    throw new Error('La Fecha de Nacimiento es un requisito obligatorio.');
   }
 
   const users = readUsers();
@@ -135,16 +155,19 @@ export function registerUser(email: string, password: string, name?: string) {
     throw new Error('El correo electrónico ya se encuentra registrado');
   }
 
+  const pwdToHash = password && password.length >= 4 ? password : 'nexus_' + cleanDni;
   const salt = crypto.randomBytes(16).toString('hex');
-  const passwordHash = hashPassword(password, salt);
+  const passwordHash = hashPassword(pwdToHash, salt);
   const newUser: UserRecord = {
     id: `usr_${crypto.randomBytes(8).toString('hex')}`,
     email: normalizedEmail,
-    name: name?.trim() || normalizedEmail.split('@')[0],
+    name: cleanName,
+    identificationNumber: cleanDni,
+    birthDate: cleanBirthDate,
     passwordHash,
     salt,
     createdAt: new Date().toISOString(),
-    role: 'Operador Nexus',
+    role: 'Propietario / Operador ApacheID',
     apiKey: generateNewApiKey(),
     preferences: {
       primaryInterest: 'canine',

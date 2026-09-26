@@ -25,6 +25,7 @@ import {
 import { jsPDF } from 'jspdf';
 import { useAuth } from '../context/AuthContext';
 import { RegisteredAnimal } from '../types';
+import { getBreedReference } from '../utils/breedImages';
 
 const GoogleIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24">
@@ -132,44 +133,57 @@ export default function MyAnimalsView({ onNavigateToScanner }: MyAnimalsViewProp
       doc.setLineWidth(0.5);
       doc.rect(15, 15, 180, 267);
 
+      // Calcular número de certificado si no viene persistido: DNI/Indice o DNI/Nombre
+      const personId = (user?.identificationNumber || animal.ownerId.replace('usr_', '')).trim();
+      const animalIndex = registeredAnimals.findIndex((a) => a.id === animal.id) + 1 || 1;
+      const safePetName = animal.name.trim().toUpperCase().replace(/\s+/g, '_');
+      const certNumber = animal.certificateNumber || `${personId}/${animalIndex}/${safePetName}`;
+
       // Cabecera institucional
       doc.setTextColor(16, 185, 129);
-      doc.setFontSize(20);
-      doc.text('CERTIFICADO OFICIAL DE TITULARIDAD', 22, 28);
+      doc.setFontSize(18);
+      doc.text('CERTIFICADO OFICIAL DE TITULARIDAD', 22, 27);
 
       doc.setTextColor(200, 200, 200);
-      doc.setFontSize(9);
-      doc.text('RED DE SEGURIDAD BIOMÉTRICA & PROTECCIÓN ANIMAL • SECOND BIT NEXUS', 22, 34);
-      doc.text(`HASH DE PROPIEDAD: ${animal.customOwnershipHash}`, 22, 39);
+      doc.setFontSize(8.5);
+      doc.text('RED DE SEGURIDAD BIOMÉTRICA & PROTECCIÓN ANIMAL • SECOND BIT NEXUS', 22, 33);
+      doc.setTextColor(56, 189, 248);
+      doc.setFontSize(9.5);
+      doc.text(`N° OFICIAL DE CERTIFICADO: ${certNumber}`, 22, 38);
+      doc.setTextColor(160, 175, 190);
+      doc.setFontSize(7.5);
+      doc.text(`HASH DE PROPIEDAD: ${animal.customOwnershipHash}`, 22, 43);
 
       // Línea divisoria
       doc.setDrawColor(16, 185, 129);
       doc.setLineWidth(0.8);
-      doc.line(22, 43, 188, 43);
+      doc.line(22, 46, 188, 46);
 
       // Declaración de Propiedad destacada
       doc.setFillColor(18, 24, 32);
-      doc.roundedRect(22, 48, 166, 26, 2, 2, 'F');
+      doc.roundedRect(22, 50, 166, 27, 2, 2, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(11);
-      doc.text('DECLARACIÓN OFICIAL DE DOMINIO Y PROPIEDAD DIGITAL:', 27, 56);
+      doc.setFontSize(10.5);
+      doc.text('DECLARACIÓN OFICIAL DE DOMINIO Y PROPIEDAD DIGITAL:', 27, 58);
       doc.setTextColor(16, 185, 129);
       doc.setFontSize(10);
       doc.text(
         `Se certifica que el animal "${animal.name.toUpperCase()}" (${animal.breed})`,
         27,
-        63
+        64
       );
       doc.setTextColor(200, 210, 220);
+      doc.setFontSize(8.5);
+      const ownerDniText = user?.identificationNumber ? ` • DNI: ${user.identificationNumber}` : '';
       doc.text(
-        `es propiedad exclusiva y acreditada de ${animal.ownerName} (${animal.ownerEmail}).`,
+        `es propiedad exclusiva y acreditada de ${animal.ownerName}${ownerDniText} (${animal.ownerEmail}).`,
         27,
-        69
+        71
       );
 
       // Fotograma y Ficha del Animal
       doc.setFillColor(18, 24, 32);
-      doc.roundedRect(22, 78, 166, 75, 2, 2, 'F');
+      doc.roundedRect(22, 80, 166, 75, 2, 2, 'F');
 
       // Intentar agregar imagen del animal si es válida
       try {
@@ -234,15 +248,17 @@ export default function MyAnimalsView({ onNavigateToScanner }: MyAnimalsViewProp
 
       doc.setFontSize(7.5);
       doc.text(`Firma Digital HMAC emitida con API Key de Usuario: ${animal.signature || 'FIRMADO_OK'}`, 28, 229);
-      doc.text(`ID Titular: ${animal.ownerId} • Email Verificado: ${animal.ownerEmail}`, 28, 234);
+      doc.text(`ID Titular: ${animal.ownerId} • N° Identificación (DNI): ${personId} • Email: ${animal.ownerEmail}`, 28, 234);
 
       // Pie de Certificado
       doc.setTextColor(120, 130, 140);
       doc.setFontSize(7.5);
       doc.text('Certificado digital expedido conforme a las medidas de seguridad y verificación biométrica ApacheID de Second Bit.', 22, 260);
-      doc.text('Este documento digital puede ser validado en cualquier momento a través del lector de red Nexus con el Hash de Titularidad.', 22, 265);
+      doc.text(`Identificador de Archivo Oficial: ${certNumber} • Validable en la Red Nexus de ApacheID.`, 22, 265);
 
-      doc.save(`Certificado_Titularidad_${animal.name.replace(/\s+/g, '_')}_${animal.customOwnershipHash.slice(0, 10)}.pdf`);
+      // Nombre de archivo con el mismo número de identificación de la persona / 1 o nombre
+      const cleanFileName = certNumber.replace(/[\/\\?%*:|"<>]/g, '_');
+      doc.save(`Certificado_${cleanFileName}.pdf`);
     } catch (e) {
       console.error('Error generando certificado PDF:', e);
     } finally {
@@ -375,6 +391,22 @@ export default function MyAnimalsView({ onNavigateToScanner }: MyAnimalsViewProp
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="truncate">{user.name || user.email}</span>
               </div>
+
+              {/* Show DNI / Personal Identification */}
+              {user.identificationNumber && (
+                <div className="text-[11px] text-cyan-300 font-mono truncate flex items-center gap-1 mt-0.5">
+                  <span className="text-white/40">DNI / Identificación:</span>
+                  <span className="font-bold text-white">{user.identificationNumber}</span>
+                </div>
+              )}
+
+              {/* Show Birth Date if available */}
+              {user.birthDate && (
+                <div className="text-[10px] text-white/50 font-mono truncate flex items-center gap-1">
+                  <span>Nacimiento:</span>
+                  <span>{user.birthDate}</span>
+                </div>
+              )}
 
               {/* Show Google status */}
               {user.googleEmail || user.authProvider === 'google' ? (
@@ -577,21 +609,46 @@ export default function MyAnimalsView({ onNavigateToScanner }: MyAnimalsViewProp
                       </div>
                     </div>
 
-                    {/* Lineage or Mixed Traits if available */}
+                    {/* Lineage or Mixed Traits if available with Parent Photos */}
                     {animal.lineageBreakdown && animal.lineageBreakdown.length > 0 && (
-                      <div className="bg-black/30 border border-white/5 rounded-xl p-3">
-                        <span className="text-[10px] font-mono text-white/40 uppercase block mb-1.5 font-bold">
-                          Composición Genética Estimada
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {animal.lineageBreakdown.map((item, idx) => (
-                            <span
-                              key={idx}
-                              className="text-[11px] font-mono bg-white/5 border border-white/10 px-2 py-0.5 rounded-lg text-white/80"
-                            >
-                              {item.breed}: <strong className="text-emerald-400">{item.percentage}%</strong>
-                            </span>
-                          ))}
+                      <div className="bg-black/40 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono text-emerald-400 uppercase font-bold flex items-center gap-1.5">
+                            <GitMerge className="w-3.5 h-3.5 text-emerald-400" />
+                            Composición de Cruza / Linaje
+                          </span>
+                          <span className="text-[9px] font-mono text-white/50 bg-white/5 px-2 py-0.5 rounded">
+                            {animal.lineageBreakdown.length} razas parentales
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {animal.lineageBreakdown.map((item, idx) => {
+                            const ref = getBreedReference(item.breed);
+                            const photo = item.photoUrl || ref.photoUrl;
+
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-center gap-2.5 p-2 bg-white/5 border border-white/5 rounded-xl hover:border-emerald-500/30 transition-colors"
+                              >
+                                <img
+                                  src={photo}
+                                  alt={item.breed}
+                                  className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                                  crossOrigin="anonymous"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[11px] font-bold text-white truncate leading-tight">
+                                    {item.breed}
+                                  </div>
+                                  <div className="text-xs font-mono font-bold text-emerald-400 mt-0.5">
+                                    {item.percentage}%
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -602,6 +659,24 @@ export default function MyAnimalsView({ onNavigateToScanner }: MyAnimalsViewProp
                         "{animal.notes}"
                       </p>
                     )}
+
+                    {/* Official Certificate Number Badge */}
+                    <div className="bg-black/70 border border-cyan-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[9px] font-mono uppercase text-cyan-400 font-bold block">
+                          N° Oficial Certificado de Propiedad
+                        </span>
+                        <div className="font-mono text-xs font-bold text-white truncate">
+                          {animal.certificateNumber ||
+                            `${(user?.identificationNumber || animal.ownerId.replace('usr_', '')).trim()}/${
+                              registeredAnimals.findIndex((a) => a.id === animal.id) + 1 || 1
+                            }/${animal.name.toUpperCase().replace(/\s+/g, '_')}`}
+                        </div>
+                      </div>
+                      <span className="text-[9px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded font-bold shrink-0">
+                        DNI / ID
+                      </span>
+                    </div>
 
                     {/* Registration metadata */}
                     <div className="flex items-center justify-between text-[10px] font-mono text-white/40 pt-2 border-t border-white/5">

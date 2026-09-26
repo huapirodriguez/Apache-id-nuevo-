@@ -94,6 +94,8 @@ export default function AuthModal() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [identificationNumber, setIdentificationNumber] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmittingPwd, setIsSubmittingPwd] = useState(false);
 
@@ -218,7 +220,7 @@ export default function AuthModal() {
     if (pwdTab === 'login') {
       await login(email, password);
     } else {
-      await signup(email, password, name);
+      await signup(email, password, name, identificationNumber, birthDate);
     }
     setIsSubmittingPwd(false);
   };
@@ -697,67 +699,146 @@ export default function AuthModal() {
                 </div>
 
                 <form onSubmit={handlePasswordSubmit} className="space-y-3.5">
-                  {pwdTab === 'signup' && (
-                    <div className="space-y-1">
-                      <label className="text-xs font-medium text-white/70 block">
-                        Nombre de Propietario
-                      </label>
-                      <div className="relative">
-                        <UserIcon className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          id="pwd-signup-name"
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Ej. Lucas García"
-                          className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none"
-                        />
+                  {pwdTab === 'signup' ? (
+                    <>
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-white/90 block">
+                          Nombre y Apellido <span className="text-emerald-400">*</span>
+                        </label>
+                        <div className="relative">
+                          <UserIcon className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            id="pwd-signup-name"
+                            type="text"
+                            required
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Ej. Lucas Nahuel Costa"
+                            className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none"
+                          />
+                        </div>
                       </div>
-                    </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs font-semibold text-white/90 block">
+                            Fecha de Nacimiento <span className="text-emerald-400">*</span>
+                          </label>
+                          <input
+                            id="pwd-signup-birthdate"
+                            type="date"
+                            required
+                            value={birthDate}
+                            onChange={(e) => setBirthDate(e.target.value)}
+                            className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-semibold text-white/90 block">
+                            N° Identificación (DNI) <span className="text-emerald-400">*</span>
+                          </label>
+                          <input
+                            id="pwd-signup-dni"
+                            type="text"
+                            required
+                            value={identificationNumber}
+                            onChange={(e) => setIdentificationNumber(e.target.value)}
+                            placeholder="Ej. 38450123"
+                            className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-medium text-white/70 block">
+                          Correo Electrónico (para notificaciones)
+                        </label>
+                        <div className="relative">
+                          <Mail className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            id="pwd-email"
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="nombre@gmail.com"
+                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-medium text-white/70 block">
+                          Contraseña de Acceso
+                        </label>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            id="pwd-password"
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="••••••••"
+                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                          >
+                            {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="space-y-1">
+                        <label className="text-xs font-medium text-white/70 block">
+                          Correo Electrónico
+                        </label>
+                        <div className="relative">
+                          <Mail className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            id="pwd-login-email"
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="propietario@secondbit.io"
+                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-medium text-white/70 block">
+                          Contraseña
+                        </label>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            id="pwd-login-password"
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="••••••••"
+                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                          >
+                            {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    </>
                   )}
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-white/70 block">
-                      Correo Electrónico
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="pwd-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="propietario@secondbit.io"
-                        className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-white/70 block">
-                      Contraseña
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="pwd-password"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
-                      >
-                        {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-                  </div>
 
                   <button
                     id="btn-pwd-submit"
@@ -770,10 +851,15 @@ export default function AuthModal() {
                         <Loader2 className="w-4 h-4 animate-spin" />
                         <span>Procesando...</span>
                       </>
+                    ) : pwdTab === 'login' ? (
+                      <>
+                        <span>Entrar a mi Cuenta</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
                     ) : (
                       <>
-                        <span>{pwdTab === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>Crear Cuenta de Propietario</span>
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>

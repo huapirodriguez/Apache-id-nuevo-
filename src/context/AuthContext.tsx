@@ -8,7 +8,13 @@ export interface AuthContextType {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
-  signup: (email: string, password: string, name?: string) => Promise<boolean>;
+  signup: (
+    email: string,
+    password?: string,
+    name?: string,
+    identificationNumber?: string,
+    birthDate?: string
+  ) => Promise<boolean>;
   loginWithGoogle: (email: string, name?: string, googleId?: string, avatarUrl?: string) => Promise<boolean>;
   linkGoogleAccount: (email: string, name?: string, googleId?: string, avatarUrl?: string) => Promise<boolean>;
   unlinkGoogleAccount: () => Promise<boolean>;
@@ -240,13 +246,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signup = async (email: string, password: string, name?: string): Promise<boolean> => {
+  const signup = async (
+    email: string,
+    password?: string,
+    name?: string,
+    identificationNumber?: string,
+    birthDate?: string
+  ): Promise<boolean> => {
     setError(null);
     try {
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name })
+        body: JSON.stringify({ email, password, name, identificationNumber, birthDate })
       });
 
       const data = await res.json();

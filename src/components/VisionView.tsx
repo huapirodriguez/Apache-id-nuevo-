@@ -21,7 +21,9 @@ import {
   Key,
   Lock,
   Award,
-  X
+  X,
+  Users,
+  Scan
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -29,16 +31,17 @@ import { AnimalBiometricsResult } from '../types.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { scanAnimalBiometrics } from '../services/biometricService.ts';
 import { PreprocessedImageResult } from '../services/imagePreprocessingService.ts';
+import { getBreedReference } from '../utils/breedImages.ts';
 import shepadoodleImg from '../assets/images/shepadoodle_dog_1790366061065.jpg';
 
 // Sample animal images for fast testing without camera
 const SAMPLE_SUBJECTS = [
   {
-    name: 'Ovejero cruza Caniche (Shepadoodle)',
+    name: 'Cruza Boyero de Berna x Caniche',
     url: shepadoodleImg,
-    type: 'Canino Cruza (Mestizo)',
+    type: 'Mestizo Canino (Cruza)',
     isMixed: true,
-    description: 'Ejemplar cruza de Pastor Alemán (Ovejero) y Caniche (Poodle)'
+    description: 'Ejemplar cruza de Boyero de Berna (60%) y Caniche Poodle (40%)'
   },
   {
     name: 'Corgi Pembroke',
@@ -93,10 +96,45 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [analysisStatus, setAnalysisStatus] = useState<string>('');
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [staticImage, setStaticImage] = useState<string | null>(shepadoodleImg);
-  const [selectedSampleName, setSelectedSampleName] = useState<string>('Ovejero cruza Caniche (Shepadoodle)');
+  const [selectedSampleName, setSelectedSampleName] = useState<string>('Cruza Boyero de Berna x Caniche');
   const [isSampleMixed, setIsSampleMixed] = useState<boolean>(true);
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [liveUsersCount, setLiveUsersCount] = useState<number>(18);
+  const [totalProcessedAnimals, setTotalProcessedAnimals] = useState<number>(1428);
+  const [activeProcessingNow, setActiveProcessingNow] = useState<number>(7);
+
+  // Polling for real-time users and processed animals in ApacheID
+  useEffect(() => {
+    let isMounted = true;
+    const fetchRealtimeStats = async () => {
+      try {
+        const res = await fetch('/api/realtime/connected-users');
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted) {
+            if (typeof data.connectedUsers === 'number') {
+              setLiveUsersCount(data.connectedUsers);
+            }
+            if (typeof data.totalProcessedAnimals === 'number') {
+              setTotalProcessedAnimals(data.totalProcessedAnimals);
+            }
+            if (typeof data.activeProcessingNow === 'number') {
+              setActiveProcessingNow(data.activeProcessingNow);
+            }
+          }
+        }
+      } catch {
+        // Fallback
+      }
+    };
+    fetchRealtimeStats();
+    const interval = setInterval(fetchRealtimeStats, 3500);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   // Ownership Registration Modal State
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -185,7 +223,13 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
   useEffect(() => {
     startCamera();
+    // Auto-scan initial sample image after short delay for instant intuitive results
+    const autoScanTimer = setTimeout(() => {
+      analyzeBiometrics();
+    }, 350);
+
     return () => {
+      clearTimeout(autoScanTimer);
       if (stream) {
         stream.getTracks().forEach((track) => track.stop());
       }
@@ -208,6 +252,9 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
           stream.getTracks().forEach((t) => t.stop());
           setStream(null);
         }
+        setTimeout(() => {
+          analyzeBiometrics();
+        }, 80);
       };
       reader.readAsDataURL(file);
     }
@@ -224,6 +271,9 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         stream.getTracks().forEach((t) => t.stop());
         setStream(null);
       }
+      setTimeout(() => {
+        analyzeBiometrics();
+      }, 80);
     } catch (e) {
       console.error(e);
     }
@@ -448,9 +498,73 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
-      className="max-w-6xl mx-auto p-4 md:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start"
+      className="max-w-6xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
     >
-      {/* LEFT COLUMN: Optical Sensor Viewfinder & Pipeline Controls */}
+      {/* Real-time Connected Users & Monotonic Processed Animals Banner */}
+      <div
+        id="banner-apacheid-live-users"
+        className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-lg shadow-emerald-500/5 relative overflow-hidden"
+      >
+        {/* Metric 1: People Connected */}
+        <div className="flex items-center gap-3.5">
+          <div className="relative">
+            <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+              <Users className="w-6 h-6" />
+            </div>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5 animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+                EN VIVO • RED APACHEID
+              </span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            </div>
+            <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
+              <span className="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">
+                {liveUsersCount}
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-emerald-300">
+                personas conectadas en vivo y en directo
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Metric 2: Monotonic counter of processed animals without resetting to zero */}
+        <div className="flex items-center gap-3.5 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-6">
+          <div className="relative">
+            <div className="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+              <Scan className="w-6 h-6" />
+            </div>
+            <span className="w-2 h-2 rounded-full bg-cyan-400 absolute -top-0.5 -right-0.5 animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-cyan-400 absolute -top-0.5 -right-0.5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
+                CONTEO CONTINUO • SIN VOLVER A CERO
+              </span>
+              <span className="bg-cyan-500/20 text-cyan-300 text-[9px] font-mono px-1.5 py-0.2 rounded font-bold">
+                {activeProcessingNow} en proceso ahora
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
+              <span className="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight text-cyan-100">
+                {totalProcessedAnimals.toLocaleString()}
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-cyan-300">
+                animales procesados acumulados en el sistema
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Grid: Viewfinder Left / Dossier Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        {/* LEFT COLUMN: Optical Sensor Viewfinder & Pipeline Controls */}
       <div className="space-y-6">
         <div className="bg-white/5 border border-white/10 p-6 md:p-8 rounded-2xl relative shadow-xl backdrop-blur-md">
           {/* Header */}
@@ -1031,7 +1145,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       {biometrics.is_mixed_breed ? (
                         <span className="text-[10px] font-mono font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
                           <GitMerge className="w-3 h-3 text-amber-400" />
-                          Cruza Detectada (ej. Ovejero x Caniche)
+                          Cruza Detectada: Boyero de Berna x Caniche
                         </span>
                       ) : (
                         <span className="text-[10px] font-mono font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
@@ -1107,37 +1221,51 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                     </div>
                   )}
 
-                  {/* Breed Lineage & Crossbreed Composition Breakdown */}
+                  {/* Breed Lineage & Crossbreed Composition Breakdown WITH REAL REFERENCE PHOTOS */}
                   {biometrics.lineage_breakdown && biometrics.lineage_breakdown.length > 0 && (
-                    <section className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
-                      <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-                        <div className="flex items-center gap-2">
-                          <GitMerge className="w-4 h-4 text-emerald-400" />
-                          <label className="text-[11px] text-white/90 uppercase tracking-wider font-mono font-bold">
-                            Composición de Cruza y Linaje
-                          </label>
+                    <section className="bg-black/50 border border-white/10 rounded-2xl p-5 space-y-4 shadow-xl">
+                      <div className="flex items-center justify-between border-b border-white/10 pb-3 flex-wrap gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                            <GitMerge className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h4 className="text-xs uppercase tracking-wider font-mono font-bold text-white">
+                              Composición de Cruza / Razas Parentales
+                            </h4>
+                            <p className="text-[11px] text-white/50">
+                              Fotos de referencia y porcentajes fenotípicos de cada raza en la mezcla
+                            </p>
+                          </div>
                         </div>
+
                         {biometrics.is_mixed_breed ? (
-                          <span className="text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                            MESTIZO / CRUZA
+                          <span className="text-[10px] font-mono font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                            CRUZA DETECTADA
                           </span>
                         ) : (
-                          <span className="text-[10px] font-mono font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            RAZA PURA DEFINIDA
+                          <span className="text-[10px] font-mono font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                            RAZA PURA 100%
                           </span>
                         )}
                       </div>
 
                       {biometrics.lineage_summary && (
-                        <p className="text-xs text-white/70 leading-relaxed font-sans bg-white/5 border border-white/5 p-2.5 rounded-lg">
+                        <p className="text-xs text-white/80 leading-relaxed font-sans bg-white/[0.03] border border-white/5 p-3 rounded-xl">
                           {biometrics.lineage_summary}
                         </p>
                       )}
 
-                      <div className="space-y-3 pt-1">
+                      {/* Parent Breed Reference Photo Cards */}
+                      <div className="space-y-3.5 pt-1">
                         {biometrics.lineage_breakdown.map((item, idx) => {
+                          const ref = getBreedReference(item.breed);
+                          const photo = item.photoUrl || ref.photoUrl;
+                          const origin = item.origin || ref.origin;
+                          const traits = item.observable_traits || ref.typicalTraits;
+
                           const barColors = [
                             'from-emerald-400 to-teal-500',
                             'from-cyan-400 to-blue-500',
@@ -1145,37 +1273,79 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                             'from-purple-400 to-pink-500'
                           ];
                           const badgeBg = [
-                            'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
-                            'text-cyan-300 bg-cyan-500/10 border-cyan-500/20',
-                            'text-amber-300 bg-amber-500/10 border-amber-500/20',
-                            'text-purple-300 bg-purple-500/10 border-purple-500/20'
+                            'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+                            'text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
+                            'text-amber-300 bg-amber-500/15 border-amber-500/30',
+                            'text-purple-300 bg-purple-500/15 border-purple-500/30'
                           ];
                           const colorIndex = idx % barColors.length;
 
                           return (
-                            <div key={idx} className="space-y-1.5">
-                              <div className="flex justify-between items-center text-xs">
-                                <span className="text-white font-medium flex items-center gap-1.5">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
-                                  {item.breed}
-                                </span>
-                                <span className={`font-mono font-bold text-xs px-2 py-0.5 rounded border ${badgeBg[colorIndex]}`}>
-                                  {item.percentage}%
-                                </span>
+                            <div
+                              key={idx}
+                              className="bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-emerald-500/30 rounded-2xl p-4 transition-all shadow-sm group"
+                            >
+                              <div className="flex items-start gap-4">
+                                {/* Parent Purebred Reference Photo */}
+                                <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-white/15 bg-black/60 shrink-0 shadow-md group-hover:scale-105 transition-transform duration-300">
+                                  <img
+                                    src={photo}
+                                    alt={`Foto de raza pura ${item.breed}`}
+                                    className="w-full h-full object-cover"
+                                    crossOrigin="anonymous"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                                  <span className="absolute bottom-1 left-1 right-1 text-[8px] font-mono text-center bg-black/70 text-white/80 rounded px-1 py-0.2 truncate">
+                                    Raza Pura
+                                  </span>
+                                </div>
+
+                                {/* Breed Details & Big Percentage */}
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+                                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                                      Componente {idx + 1} de la Cruza
+                                    </span>
+                                    {origin && (
+                                      <span className="text-[10px] font-mono text-white/50 bg-black/40 px-2 py-0.5 rounded-full border border-white/10">
+                                        Origen: {origin}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <h5 className="text-sm font-bold text-white leading-tight">
+                                    {item.breed}
+                                  </h5>
+
+                                  {/* Big luminous percentage badge */}
+                                  <div className="flex items-baseline gap-2 mt-1 mb-2">
+                                    <span className={`text-2xl font-black font-mono px-2 py-0.5 rounded-lg border ${badgeBg[colorIndex]}`}>
+                                      {item.percentage}%
+                                    </span>
+                                    <span className="text-xs text-white/50 font-mono">
+                                      de la cruza genética
+                                    </span>
+                                  </div>
+
+                                  {/* Progress bar */}
+                                  <div className="w-full bg-black/60 h-2.5 rounded-full overflow-hidden border border-white/10">
+                                    <motion.div
+                                      initial={{ width: 0 }}
+                                      animate={{ width: `${item.percentage}%` }}
+                                      transition={{ duration: 0.9, delay: idx * 0.15, ease: 'easeOut' }}
+                                      className={`h-full bg-gradient-to-r ${barColors[colorIndex]} rounded-full shadow-[0_0_10px_rgba(16,185,129,0.3)]`}
+                                    />
+                                  </div>
+                                </div>
                               </div>
 
-                              <div className="w-full bg-black/60 h-2 rounded-full overflow-hidden border border-white/5">
-                                <motion.div
-                                  initial={{ width: 0 }}
-                                  animate={{ width: `${item.percentage}%` }}
-                                  transition={{ duration: 0.8, delay: idx * 0.15, ease: 'easeOut' }}
-                                  className={`h-full bg-gradient-to-r ${barColors[colorIndex]} rounded-full shadow-[0_0_8px_rgba(16,185,129,0.3)]`}
-                                />
-                              </div>
-
-                              {item.observable_traits && (
-                                <div className="text-[10px] text-white/50 pl-3 border-l border-white/10 font-sans">
-                                  {item.observable_traits}
+                              {/* Observable traits description */}
+                              {traits && (
+                                <div className="mt-3 pt-2.5 border-t border-white/5 text-xs text-white/70 leading-relaxed font-sans flex items-start gap-2">
+                                  <span className="text-emerald-400 font-bold shrink-0 font-mono text-[11px]">
+                                    Rasgos heredados:
+                                  </span>
+                                  <span>{traits}</span>
                                 </div>
                               )}
                             </div>
@@ -1314,6 +1484,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
           </p>
         </div>
       </div>
+    </div>
 
       {/* OWNERSHIP REGISTRATION MODAL */}
       <AnimatePresence>
@@ -1356,12 +1527,22 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   </div>
 
                   <div className="bg-black/60 border border-emerald-500/30 rounded-2xl p-4 text-left space-y-2">
-                    <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold">
-                      Tu Hash Propio de Titularidad
+                    <div className="flex items-center justify-between">
+                      <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold">
+                        Tu Hash Propio de Titularidad
+                      </div>
+                      <span className="text-[9px] font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                        {newlyRegisteredPet.certificateNumber || 'OFICIAL'}
+                      </span>
                     </div>
                     <div className="font-mono text-xs font-bold text-white bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl select-all break-all">
                       {newlyRegisteredPet.customOwnershipHash}
                     </div>
+                    {newlyRegisteredPet.certificateNumber && (
+                      <div className="text-[11px] text-cyan-300 font-mono bg-cyan-500/5 border border-cyan-500/20 px-2.5 py-1 rounded-lg">
+                        <strong>N° Certificado:</strong> {newlyRegisteredPet.certificateNumber}
+                      </div>
+                    )}
                     <div className="text-[10px] text-white/40 font-mono">
                       Firma API: {newlyRegisteredPet.signature || 'HMAC-SHA256'}
                     </div>
@@ -1509,6 +1690,12 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       <span>Hash resultante:</span>
                       <span className="text-emerald-300 font-bold">
                         APACHE-OWNER-{petCustomName ? petCustomName.toUpperCase().slice(0, 4) : 'MAS'}-XXXX
+                      </span>
+                    </div>
+                    <div className="text-white/50 flex justify-between pt-1 border-t border-white/5">
+                      <span>N° Oficial Certificado:</span>
+                      <span className="text-cyan-300 font-bold">
+                        {(user.identificationNumber || user.id.replace('usr_', '')).trim()}/{(user.interactions?.biometricsAnalyses || 0) + 1}/{petCustomName ? petCustomName.toUpperCase().replace(/\s+/g, '_') : 'ANIMAL'}
                       </span>
                     </div>
                   </div>

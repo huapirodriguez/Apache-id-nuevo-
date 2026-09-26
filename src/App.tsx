@@ -21,7 +21,7 @@ const HeaderGoogleIcon = () => (
 );
 
 function AppContent() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('2bits');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('apacheid');
   const { user, isAuthenticated, logout, openAuthModal, registeredAnimals } = useAuth();
 
   return (
@@ -37,11 +37,11 @@ function AppContent() {
               <h1 className="text-xl font-bold tracking-tighter text-white flex items-center gap-1.5">
                 SECOND BIT
                 <span className="text-emerald-500 text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
-                  V1.0
+                  APACHEID
                 </span>
               </h1>
               <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">
-                Agente Inteligente de Actuación Proactiva
+                Identificación Biométrica de Animales y Cruzas
               </p>
             </div>
           </div>
@@ -71,34 +71,25 @@ function AppContent() {
           </div>
         </div>
 
-        {/* Navigation Switch Tabs */}
+        {/* Simplified Navigation Switch Tabs (ApacheID & Mis Animales) */}
         <nav className="flex bg-white/5 rounded-full p-1 border border-white/10 shadow-inner">
-          <button
-            id="tab-2bits"
-            onClick={() => setActiveTab('2bits')}
-            className={`px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-              activeTab === '2bits'
-                ? 'bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/30'
-                : 'text-white/60 hover:text-white'
-            }`}
-          >
-            2BITS
-          </button>
           <button
             id="tab-apacheid"
             onClick={() => setActiveTab('apacheid')}
-            className={`px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+            className={`px-5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'apacheid'
                 ? 'bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/30'
                 : 'text-white/60 hover:text-white'
             }`}
           >
-            ApacheID
+            <Zap className="w-3.5 h-3.5" />
+            <span>ApacheID Escáner</span>
           </button>
+
           <button
             id="tab-my-animals"
             onClick={() => setActiveTab('my-animals')}
-            className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 sm:px-5 py-2 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'my-animals'
                 ? 'bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/30'
                 : 'text-white/60 hover:text-white'
@@ -117,18 +108,6 @@ function AppContent() {
                 {registeredAnimals.length}
               </span>
             )}
-          </button>
-          <button
-            id="tab-recommendations"
-            onClick={() => setActiveTab('recommendations')}
-            className={`px-4 sm:px-5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'recommendations'
-                ? 'bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/30'
-                : 'text-white/60 hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Sugerencias</span>
           </button>
         </nav>
 

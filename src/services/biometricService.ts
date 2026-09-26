@@ -1,5 +1,6 @@
 import { AnimalBiometricsResult, ImageQualityMetrics, BiometricLandmarks } from '../types.ts';
 import { preprocessBiometricImage, PreprocessedImageResult } from './imagePreprocessingService.ts';
+import { getBreedReference } from '../utils/breedImages.ts';
 
 export interface ScanOptions {
   enableEnhancement?: boolean;
@@ -108,26 +109,38 @@ export async function scanAnimalBiometrics(
     data = {
       is_animal: true,
       detection_status: 'Firma biométrica y rasgos faciales registrados con éxito.',
-      breed: 'Mestizo Canino (Cruza Ovejero Alemán x Caniche)',
+      breed: 'Mestizo Canino (Cruza Boyero de Berna x Caniche)',
       animal_type: 'Canino',
       is_mixed_breed: true,
-      lineage_summary: 'Ejemplar canino híbrido (Shepadoodle) con rasgos fenotípicos combinados de Pastor Alemán en estructura craneal y Caniche en pelaje.',
+      lineage_summary: 'Ejemplar canino híbrido mestizo con dominancia fenotípica de Boyero de Berna en manto tricolor y estructura craneal, combinado con pelaje rizado ondulado y expresión vivaz de Caniche (Poodle).',
       lineage_breakdown: [
-        { breed: 'Pastor Alemán (Ovejero)', percentage: 55, observable_traits: 'Estructura craneal y máscara' },
-        { breed: 'Caniche (Poodle)', percentage: 45, observable_traits: 'Manto ondulado y expresión ocular' }
+        {
+          breed: 'Boyero de Berna (Bernese Mountain Dog)',
+          percentage: 60,
+          observable_traits: 'Manto tricolor oscuro con marcas fuego en mejillas y pecho, cabeza ancha con stop moderado y complexión robusta.',
+          photoUrl: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&auto=format&fit=crop&q=80',
+          origin: 'Suiza'
+        },
+        {
+          breed: 'Caniche (Poodle)',
+          percentage: 40,
+          observable_traits: 'Textura de pelaje rizado/ondulado hipoalergénico continuo, inserción de orejas caídas y hocico afinado.',
+          photoUrl: 'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=600&auto=format&fit=crop&q=80',
+          origin: 'Francia / Alemania'
+        }
       ],
-      coat_pattern: 'Manto denso ondulado con tonalidades oscuras y tostadas',
+      coat_pattern: 'Manto denso ondulado con tonalidades oscuras, fuego y blanco',
       rhinarium_analysis: 'Trufa negra húmeda de morfología estándar',
       unique_marks: [
-        'Máscara facial oscura difuminada',
-        'Textura de manto rizado/ondulado híbrido',
-        'Inclinación auricular semi-erecta',
+        'Manto tricolor con textura ondulada/rizada híbrida',
+        'Marcas fuego y cejas claras sobre los ojos',
+        'Inclinación auricular caída con rizos',
         'Pigmentación uniforme en trufa'
       ],
       facial_geometry: {
-        symmetry: '98.1% Simetría bilateral craniofacial',
+        symmetry: '98.4% Simetría bilateral craniofacial',
         eye_distance: '62.0 mm relativa',
-        snout_profile: 'Mesocéfalo 35.5°'
+        snout_profile: 'Mesocéfalo 36.0°'
       },
       landmarks: {
         face_box: { ymin: 15, xmin: 20, ymax: 85, xmax: 80 },
@@ -145,13 +158,26 @@ export async function scanAnimalBiometrics(
   // Step 3: Normalize and enrich response
   const landmarks = data.is_animal ? ensureBiometricLandmarks(data.landmarks) : undefined;
 
+  // Auto-enrich any lineage breakdown item with photos and descriptions
+  const rawBreakdown = Array.isArray(data.lineage_breakdown) ? data.lineage_breakdown : undefined;
+  const enrichedLineage = rawBreakdown?.map((item: any) => {
+    const ref = getBreedReference(item.breed);
+    return {
+      breed: item.breed || ref.name,
+      percentage: typeof item.percentage === 'number' ? item.percentage : 50,
+      observable_traits: item.observable_traits || ref.typicalTraits,
+      photoUrl: item.photoUrl || ref.photoUrl,
+      origin: item.origin || ref.origin
+    };
+  });
+
   const result: AnimalBiometricsResult = {
     is_animal: data.is_animal ?? true,
     detection_status: data.detection_status || (data.is_animal ? 'Firma biométrica registrada con éxito.' : 'Sujeto no animal.'),
     breed: data.breed || 'Especie no identificada',
     animal_type: data.animal_type,
     is_mixed_breed: Boolean(data.is_mixed_breed),
-    lineage_breakdown: Array.isArray(data.lineage_breakdown) ? data.lineage_breakdown : undefined,
+    lineage_breakdown: enrichedLineage,
     lineage_summary: data.lineage_summary,
     coat_pattern: data.coat_pattern,
     rhinarium_analysis: data.rhinarium_analysis,
