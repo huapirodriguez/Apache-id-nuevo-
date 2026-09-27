@@ -39,6 +39,9 @@ function AppContent() {
                 <span className="text-emerald-500 text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
                   APACHEID
                 </span>
+                <span className="text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-1.5 py-0.5 rounded shadow-sm">
+                  v2.0
+                </span>
               </h1>
               <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-medium">
                 Identificación Biométrica de Animales y Cruzas
@@ -187,23 +190,35 @@ function AppContent() {
       <AuthModal />
 
       {/* Futuristic Telemetry Footer */}
-      <footer className="fixed bottom-0 left-0 right-0 p-4 border-t border-white/10 bg-black/80 backdrop-blur-sm pointer-events-none z-40">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] uppercase tracking-widest font-mono text-white/40">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-emerald-400">
+      <footer className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 border-t border-white/10 bg-black/90 backdrop-blur-md z-40">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2 text-[10px] uppercase tracking-widest font-mono text-white/50">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 pointer-events-none">
+            <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
               <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_#10b981]" />
               NEXUS ONLINE
             </span>
             <span className="hidden sm:inline text-white/20">|</span>
-            <span>SECURE ENCRYPTION ACTIVE</span>
-            {isAuthenticated && (
-              <>
-                <span className="hidden sm:inline text-white/20">|</span>
-                <span className="text-emerald-400/80">OPERADOR AUTENTICADO: {user.email}</span>
-              </>
-            )}
+            <span className="text-white/60">Propiedad intelectual HUAPI Rodríguez</span>
+            <span className="hidden sm:inline text-white/20">|</span>
+            <a
+              href="https://instagram.com/huapirodriguez"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 pointer-events-auto transition-colors font-bold underline-offset-2 hover:underline"
+            >
+              @huapirodriguez (fundador SecondBit)
+            </a>
           </div>
-          <div>HOLDING SECOND BIT © {new Date().getFullYear()}</div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-center">
+            <span className="text-cyan-300 font-bold tracking-wider">
+              (EL LÍMITE ES SOLO TU MENTE)
+            </span>
+            <span className="hidden sm:inline text-white/20">|</span>
+            <span className="text-emerald-400 font-bold">VER. 2.0 PRO</span>
+            <span className="hidden sm:inline text-white/20">|</span>
+            <span className="text-white/40">HOLDING SECOND BIT © {new Date().getFullYear()}</span>
+          </div>
         </div>
       </footer>
     </div>

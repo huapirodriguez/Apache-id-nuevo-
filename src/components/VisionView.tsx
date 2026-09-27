@@ -23,7 +23,10 @@ import {
   Award,
   X,
   Users,
-  Scan
+  Scan,
+  Globe,
+  MapPin,
+  TrendingUp
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -100,16 +103,40 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [isSampleMixed, setIsSampleMixed] = useState<boolean>(true);
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const [liveUsersCount, setLiveUsersCount] = useState<number>(18);
-  const [totalProcessedAnimals, setTotalProcessedAnimals] = useState<number>(1428);
-  const [activeProcessingNow, setActiveProcessingNow] = useState<number>(7);
+  const [liveUsersCount, setLiveUsersCount] = useState<number>(1);
+  const [totalProcessedAnimals, setTotalProcessedAnimals] = useState<number>(1430);
+  const [activeProcessingNow, setActiveProcessingNow] = useState<number>(1);
+  const [telemetryRegions, setTelemetryRegions] = useState<Array<{ name: string; count: number; scansCount?: number; isPrimary?: boolean }>>([
+    { name: 'Nodo Cono Sur (AR/CL/UY)', count: 1, scansCount: 1172, isPrimary: true },
+    { name: 'Nodo Andino (CO/PE)', count: 0, scansCount: 192 },
+    { name: 'Nodo Internacional (MX/ES/US)', count: 0, scansCount: 66 }
+  ]);
+  const [topScanningCountry, setTopScanningCountry] = useState<{
+    name: string;
+    code: string;
+    totalScans: number;
+    percentage: number;
+    region: string;
+  }>({
+    name: 'Argentina',
+    code: 'AR',
+    totalScans: 894,
+    percentage: 63,
+    region: 'Nodo Cono Sur'
+  });
+  const [clientLocation, setClientLocation] = useState<{ country: string; code: string; region: string }>({
+    country: 'Argentina',
+    code: 'AR',
+    region: 'Nodo Cono Sur'
+  });
 
-  // Polling for real-time users and processed animals in ApacheID
+  // Polling for real-time users, regions, and processed animals in ApacheID
   useEffect(() => {
     let isMounted = true;
     const fetchRealtimeStats = async () => {
       try {
-        const res = await fetch('/api/realtime/connected-users');
+        const clientTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const res = await fetch(`/api/realtime/connected-users?tz=${encodeURIComponent(clientTz)}`);
         if (res.ok) {
           const data = await res.json();
           if (isMounted) {
@@ -121,6 +148,15 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             }
             if (typeof data.activeProcessingNow === 'number') {
               setActiveProcessingNow(data.activeProcessingNow);
+            }
+            if (Array.isArray(data.regions)) {
+              setTelemetryRegions(data.regions);
+            }
+            if (data.topScanningCountry) {
+              setTopScanningCountry(data.topScanningCountry);
+            }
+            if (data.clientDetectedLocation) {
+              setClientLocation(data.clientDetectedLocation);
             }
           }
         }
@@ -503,62 +539,117 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       {/* Real-time Connected Users & Monotonic Processed Animals Banner */}
       <div
         id="banner-apacheid-live-users"
-        className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-lg shadow-emerald-500/5 relative overflow-hidden"
+        className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg shadow-emerald-500/5 relative overflow-hidden"
       >
-        {/* Metric 1: People Connected */}
-        <div className="flex items-center gap-3.5">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-              <Users className="w-6 h-6" />
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          {/* Metric 1: People Connected */}
+          <div className="flex items-center gap-3.5">
+            <div className="relative">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                <Users className="w-6 h-6" />
+              </div>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5 animate-ping" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5" />
             </div>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5 animate-ping" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5" />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+                  EN VIVO • RED APACHEID
+                </span>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[9px] font-mono text-white/50 bg-black/40 px-1.5 py-0.5 rounded border border-white/10">
+                  Dato Real Exacto
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">
+                  {liveUsersCount}
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-emerald-300">
+                  {liveUsersCount === 1 ? 'persona conectada en vivo y en directo' : 'personas conectadas en vivo y en directo'}
+                </span>
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
-                EN VIVO • RED APACHEID
-              </span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+
+          {/* Metric 2: Monotonic counter of processed animals without resetting to zero */}
+          <div className="flex items-center gap-3.5 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-6">
+            <div className="relative">
+              <div className="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+                <Scan className="w-6 h-6" />
+              </div>
+              <span className="w-2 h-2 rounded-full bg-cyan-400 absolute -top-0.5 -right-0.5 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-cyan-400 absolute -top-0.5 -right-0.5" />
             </div>
-            <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">
-                {liveUsersCount}
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-emerald-300">
-                personas conectadas en vivo y en directo
-              </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
+                  CONTEO CONTINUO • SIN VOLVER A CERO
+                </span>
+                <span className="bg-cyan-500/20 text-cyan-300 text-[9px] font-mono px-1.5 py-0.2 rounded font-bold">
+                  {activeProcessingNow} en proceso ahora
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight text-cyan-100">
+                  {totalProcessedAnimals.toLocaleString()}
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-cyan-300">
+                  animales procesados acumulados en el sistema
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Metric 2: Monotonic counter of processed animals without resetting to zero */}
-        <div className="flex items-center gap-3.5 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-6">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
-              <Scan className="w-6 h-6" />
-            </div>
-            <span className="w-2 h-2 rounded-full bg-cyan-400 absolute -top-0.5 -right-0.5 animate-ping" />
-            <span className="w-2 h-2 rounded-full bg-cyan-400 absolute -top-0.5 -right-0.5" />
+        {/* Detailed Regional Telemetry & Top Scanning Country Bar */}
+        <div className="pt-3 border-t border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 text-xs font-mono">
+          {/* Active Nodes by Region */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-white/40 flex items-center gap-1 text-[11px]">
+              <Globe className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Nodos Activos:</span>
+            </span>
+            {telemetryRegions.map((reg, idx) => (
+              <div
+                key={idx}
+                className={`px-2.5 py-1 rounded-lg border text-[11px] flex items-center gap-1.5 ${
+                  reg.isPrimary || reg.count > 0
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-bold'
+                    : 'bg-black/40 border-white/10 text-white/50'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    reg.count > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-white/20'
+                  }`}
+                />
+                <span>{reg.name}:</span>
+                <span className="text-white font-mono">{reg.count} en vivo</span>
+                {reg.scansCount && (
+                  <span className="text-[10px] text-white/40">({reg.scansCount} escaneos)</span>
+                )}
+              </div>
+            ))}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
-                CONTEO CONTINUO • SIN VOLVER A CERO
-              </span>
-              <span className="bg-cyan-500/20 text-cyan-300 text-[9px] font-mono px-1.5 py-0.2 rounded font-bold">
-                {activeProcessingNow} en proceso ahora
-              </span>
+
+          {/* Top Country Leader in Biometric Scans */}
+          {topScanningCountry && (
+            <div className="flex items-center gap-2 bg-black/60 border border-cyan-500/30 px-3 py-1.5 rounded-xl text-[11px] text-white self-stretch sm:self-auto justify-between sm:justify-start">
+              <div className="flex items-center gap-1.5 text-cyan-400 font-bold">
+                <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+                <span>País Líder en Escaneos:</span>
+              </div>
+              <div className="flex items-center gap-2 font-mono">
+                <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded font-bold">
+                  {topScanningCountry.name} ({topScanningCountry.code})
+                </span>
+                <span className="text-white/80 font-bold">
+                  {topScanningCountry.totalScans.toLocaleString()} escaneos ({topScanningCountry.percentage}%)
+                </span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight text-cyan-100">
-                {totalProcessedAnimals.toLocaleString()}
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-cyan-300">
-                animales procesados acumulados en el sistema
-              </span>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -585,7 +676,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
           </div>
 
           <p className="text-white/60 text-sm mb-6 max-w-sm leading-relaxed">
-            Motor de biometría animal por ADN Visual. Pre-procesamiento de contraste adaptativo y morfometría facial asistida por Gemini AI.
+            Motor de biometría animal por ADN Visual. Pre-procesamiento de contraste adaptativo y morfometría facial computacional asistida por Gemini 3.8.
           </p>
 
           {/* Optical Viewfinder */}

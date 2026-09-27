@@ -253,8 +253,11 @@ export default function MyAnimalsView({ onNavigateToScanner }: MyAnimalsViewProp
       // Pie de Certificado
       doc.setTextColor(120, 130, 140);
       doc.setFontSize(7.5);
-      doc.text('Certificado digital expedido conforme a las medidas de seguridad y verificación biométrica ApacheID de Second Bit.', 22, 260);
-      doc.text(`Identificador de Archivo Oficial: ${certNumber} • Validable en la Red Nexus de ApacheID.`, 22, 265);
+      doc.text('Certificado digital expedido conforme a las medidas de seguridad y verificación biométrica ApacheID de Second Bit.', 22, 258);
+      doc.text(`Identificador de Archivo Oficial: ${certNumber} • Validable en la Red Nexus de ApacheID.`, 22, 263);
+      doc.setTextColor(16, 185, 129);
+      doc.setFontSize(7);
+      doc.text('Propiedad intelectual HUAPI Rodríguez • @huapirodriguez (fundador SecondBit) • (EL LÍMITE ES SOLO TU MENTE)', 22, 269);
 
       // Nombre de archivo con el mismo número de identificación de la persona / 1 o nombre
       const cleanFileName = certNumber.replace(/[\/\\?%*:|"<>]/g, '_');
