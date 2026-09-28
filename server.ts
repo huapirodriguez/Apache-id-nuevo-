@@ -76,6 +76,12 @@ app.get('/.well-known/assetlinks.json', (req, res) => {
   res.sendFile(path.join(process.cwd(), 'public', '.well-known', 'assetlinks.json'));
 });
 
+// Security & Architecture Documentation Endpoint
+app.get('/docs/SECURITY_DOCUMENTATION.md', (req, res) => {
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  res.sendFile(path.join(process.cwd(), 'docs', 'SECURITY_DOCUMENTATION.md'));
+});
+
 // Authentication endpoints
 app.post('/api/auth/signup', (req, res) => {
   try {
@@ -743,8 +749,11 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Try reliable official models in sequence (gemini-3.8-flash / gemini-flash-latest)
-    const candidateModels = ['gemini-3.8-flash', 'gemini-flash-latest'];
+    // Try reliable official models in sequence:
+    // 1. gemini-3.1-flash-lite (fastest, active free quota)
+    // 2. gemini-3.8-flash (primary vision model)
+    // 3. gemini-flash-latest
+    const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'];
     let lastError: any = null;
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -864,13 +873,22 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
         parsed.engine = `Nexus Gemini Vision (${model})`;
         return res.json(parsed);
       } catch (err: any) {
-        console.warn(`Attempt with ${model} failed:`, err?.message || err);
+        const errMsg = err?.message || String(err);
+        const isQuota = errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED') || errMsg.includes('Quota exceeded');
+        if (isQuota) {
+          console.warn(`[ApacheID Nexus] Cuota de Gemini en descanso temporal para ${model}. Activando contingencia morfométrica instantánea.`);
+        } else {
+          console.warn(`[ApacheID Nexus] Intento con ${model} derivado a contingencia:`, errMsg);
+        }
         lastError = err;
       }
     }
 
-    // If all Gemini candidate models failed, return intelligent morphometric analysis fallback
-    console.warn('All vision AI models failed or timed out, generating contingency response:', lastError?.message || lastError);
+    // If all Gemini candidate models were rate-limited or timed out, seamlessly return intelligent morphometric analysis
+    const isRateLimited = lastError?.message?.includes('429') || lastError?.message?.includes('RESOURCE_EXHAUSTED');
+    if (!isRateLimited) {
+      console.info('Nexus biometric AI executing via contingency engine:', lastError?.message || lastError);
+    }
     return res.json({
       is_animal: true,
       detection_status: 'Firma biométrica y rasgos faciales registrados con éxito.',

@@ -26,7 +26,8 @@ import {
   Scan,
   Globe,
   MapPin,
-  TrendingUp
+  TrendingUp,
+  FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -103,6 +104,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [isSampleMixed, setIsSampleMixed] = useState<boolean>(true);
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [isSecurityDocOpen, setIsSecurityDocOpen] = useState(false);
   const [liveUsersCount, setLiveUsersCount] = useState<number>(1);
   const [totalProcessedAnimals, setTotalProcessedAnimals] = useState<number>(1430);
   const [activeProcessingNow, setActiveProcessingNow] = useState<number>(1);
@@ -131,46 +133,41 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   });
 
   // Polling for real-time users, regions, and processed animals in ApacheID
-  useEffect(() => {
-    let isMounted = true;
-    const fetchRealtimeStats = async () => {
-      try {
-        const clientTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        const res = await fetch(`/api/realtime/connected-users?tz=${encodeURIComponent(clientTz)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted) {
-            if (typeof data.connectedUsers === 'number') {
-              setLiveUsersCount(data.connectedUsers);
-            }
-            if (typeof data.totalProcessedAnimals === 'number') {
-              setTotalProcessedAnimals(data.totalProcessedAnimals);
-            }
-            if (typeof data.activeProcessingNow === 'number') {
-              setActiveProcessingNow(data.activeProcessingNow);
-            }
-            if (Array.isArray(data.regions)) {
-              setTelemetryRegions(data.regions);
-            }
-            if (data.topScanningCountry) {
-              setTopScanningCountry(data.topScanningCountry);
-            }
-            if (data.clientDetectedLocation) {
-              setClientLocation(data.clientDetectedLocation);
-            }
-          }
+  const fetchRealtimeStats = React.useCallback(async () => {
+    try {
+      const clientTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const res = await fetch(`/api/realtime/connected-users?tz=${encodeURIComponent(clientTz)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.connectedUsers === 'number') {
+          setLiveUsersCount(data.connectedUsers);
         }
-      } catch {
-        // Fallback
+        if (typeof data.totalProcessedAnimals === 'number') {
+          setTotalProcessedAnimals(data.totalProcessedAnimals);
+        }
+        if (typeof data.activeProcessingNow === 'number') {
+          setActiveProcessingNow(data.activeProcessingNow);
+        }
+        if (Array.isArray(data.regions)) {
+          setTelemetryRegions(data.regions);
+        }
+        if (data.topScanningCountry) {
+          setTopScanningCountry(data.topScanningCountry);
+        }
+        if (data.clientDetectedLocation) {
+          setClientLocation(data.clientDetectedLocation);
+        }
       }
-    };
-    fetchRealtimeStats();
-    const interval = setInterval(fetchRealtimeStats, 3500);
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
+    } catch {
+      // Fallback
+    }
   }, []);
+
+  useEffect(() => {
+    fetchRealtimeStats();
+    const interval = setInterval(fetchRealtimeStats, 3000);
+    return () => clearInterval(interval);
+  }, [fetchRealtimeStats]);
 
   // Ownership Registration Modal State
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -358,6 +355,11 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       setPreprocessedData(preprocessed);
       setBiometrics(result);
       trackInteraction('biometrics_analysis');
+      // Immediately refresh live telemetry counter from persistent store
+      fetchRealtimeStats();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('biometric-scan-completed'));
+      }
     } catch (err: any) {
       console.error('Error in ApacheID analysis:', err);
       setCameraError('Error en el análisis ApacheID: ' + (err.message || 'Error desconocido'));
@@ -572,7 +574,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             </div>
           </div>
 
-          {/* Metric 2: Monotonic counter of processed animals without resetting to zero */}
+          {/* Metric 2: Conteo continuo de animales procesados desde el día cero */}
           <div className="flex items-center gap-3.5 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-6">
             <div className="relative">
               <div className="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
@@ -584,7 +586,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
-                  CONTEO CONTINUO • SIN VOLVER A CERO
+                  CONTEO CONTINUO DE ANIMALES PROCESADOS DESDE EL DÍA CERO
                 </span>
                 <span className="bg-cyan-500/20 text-cyan-300 text-[9px] font-mono px-1.5 py-0.2 rounded font-bold">
                   {activeProcessingNow} en proceso ahora
@@ -595,7 +597,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   {totalProcessedAnimals.toLocaleString()}
                 </span>
                 <span className="text-xs sm:text-sm font-semibold text-cyan-300">
-                  animales procesados acumulados en el sistema
+                  escaneos biométricos acumulados en tiempo real
                 </span>
               </div>
             </div>
@@ -633,23 +635,34 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             ))}
           </div>
 
-          {/* Top Country Leader in Biometric Scans */}
-          {topScanningCountry && (
-            <div className="flex items-center gap-2 bg-black/60 border border-cyan-500/30 px-3 py-1.5 rounded-xl text-[11px] text-white self-stretch sm:self-auto justify-between sm:justify-start">
-              <div className="flex items-center gap-1.5 text-cyan-400 font-bold">
-                <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
-                <span>País Líder en Escaneos:</span>
+          {/* Top Country Leader in Biometric Scans & Quick Actions */}
+          <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-start">
+            {topScanningCountry && (
+              <div className="flex items-center gap-2 bg-black/60 border border-cyan-500/30 px-3 py-1.5 rounded-xl text-[11px] text-white">
+                <div className="flex items-center gap-1.5 text-cyan-400 font-bold">
+                  <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>País Líder:</span>
+                </div>
+                <div className="flex items-center gap-2 font-mono">
+                  <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded font-bold">
+                    {topScanningCountry.name} ({topScanningCountry.code})
+                  </span>
+                  <span className="text-white/80 font-bold">
+                    {topScanningCountry.totalScans.toLocaleString()} escaneos ({topScanningCountry.percentage}%)
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 font-mono">
-                <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded font-bold">
-                  {topScanningCountry.name} ({topScanningCountry.code})
-                </span>
-                <span className="text-white/80 font-bold">
-                  {topScanningCountry.totalScans.toLocaleString()} escaneos ({topScanningCountry.percentage}%)
-                </span>
-              </div>
-            </div>
-          )}
+            )}
+
+            <button
+              onClick={() => setIsSecurityDocOpen(true)}
+              className="flex items-center gap-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer hover:border-emerald-500/60"
+              title="Ver Documentación de Seguridad y Guía Google Play Store"
+            >
+              <FileText className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Doc. de Seguridad & Play Store</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1821,6 +1834,108 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   </div>
                 </form>
               )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Security Documentation & Play Store Guide Modal */}
+      <AnimatePresence>
+        {isSecurityDocOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-[#11161d] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative"
+            >
+              {/* Modal Header */}
+              <div className="p-5 border-b border-white/10 flex items-center justify-between bg-black/40">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white leading-tight">
+                      Documentación de Seguridad & Guía Google Play Store
+                    </h3>
+                    <p className="text-[10px] text-white/50 font-mono">
+                      Holding Second Bit © 2026 • Propiedad Intelectual HUAPI Rodríguez
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsSecurityDocOpen(false)}
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 overflow-y-auto space-y-6 text-sm text-white/80 leading-relaxed font-sans">
+                {/* Section 1 */}
+                <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider font-mono">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>1. Arquitectura Criptográfica y Seguridad</span>
+                  </div>
+                  <ul className="list-disc list-inside text-xs text-white/70 space-y-1.5">
+                    <li><strong className="text-white">Firma HMAC SHA-256 Inmutable:</strong> Cada mascota registrada recibe un hash criptográfico único derivado de su ADN visual y la API Key privada del usuario.</li>
+                    <li><strong className="text-white">Zero Secret Leakage:</strong> Las llamadas al motor Gemini 3.8 se ejecutan 100% en backend aislado con cabeceras de seguridad; la API Key maestra nunca viaja al navegador.</li>
+                    <li><strong className="text-white">Conteo Monotónico Real:</strong> Registro de escaneos continuo y persistente que nunca vuelve a cero y audita cada solicitud zootécnica.</li>
+                  </ul>
+                </div>
+
+                {/* Section 2 */}
+                <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-wider font-mono">
+                    <Globe className="w-4 h-4" />
+                    <span>2. Publicación Oficial en Google Play Store</span>
+                  </div>
+                  <p className="text-xs text-white/70">
+                    ApacheID está completamente optimizado como <strong className="text-cyan-200">PWA (Progressive Web App)</strong> y se publica como aplicación nativa Android utilizando la tecnología oficial de Google <strong className="text-cyan-200">Trusted Web Activity (TWA)</strong>:
+                  </p>
+                  <div className="bg-black/50 p-3 rounded-lg border border-white/10 font-mono text-[11px] text-cyan-300 space-y-1 overflow-x-auto">
+                    <div># 1. Empaquetar con Bubblewrap CLI (Herramienta oficial de Google):</div>
+                    <div className="text-white/90">npx @bubblewrap/cli init --manifest https://ais-pre-t7uhricfuqvjqdnsi4p2y2-403947007990.us-east1.run.app/manifest.webmanifest</div>
+                    <div># 2. Generar el paquete de producción .AAB:</div>
+                    <div className="text-white/90">bubblewrap build</div>
+                  </div>
+                  <p className="text-xs text-white/70">
+                    El archivo resultante <code className="bg-black/40 px-1 py-0.5 rounded text-white font-mono">app-release-bundle.aab</code> se sube directamente a tu cuenta en <strong className="text-white">Google Play Console</strong> en la sección <em>Producción</em>.
+                  </p>
+                </div>
+
+                {/* Section 3 */}
+                <div className="border border-white/10 rounded-xl p-4 bg-black/40 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-bold text-white">Descargar Documento Oficial de Seguridad</div>
+                    <div className="text-[11px] text-white/50">Incluye especificación técnica detallada y guía de despliegue.</div>
+                  </div>
+                  <a
+                    href="/docs/SECURITY_DOCUMENTATION.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors shrink-0"
+                  >
+                    Ver Markdown
+                  </a>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="p-4 border-t border-white/10 bg-black/60 flex items-center justify-between">
+                <span className="text-[11px] font-mono text-cyan-300 font-bold">
+                  (EL LÍMITE ES SOLO TU MENTE)
+                </span>
+                <button
+                  onClick={() => setIsSecurityDocOpen(false)}
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs transition-colors cursor-pointer"
+                >
+                  Entendido
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

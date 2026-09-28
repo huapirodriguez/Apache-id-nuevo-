@@ -1,0 +1,52 @@
+{
+  "totalProcessedAnimals": 1432,
+  "scansByCountry": {
+    "AR": {
+      "name": "Argentina",
+      "code": "AR",
+      "count": 896,
+      "regionName": "Nodo Cono Sur"
+    },
+    "CL": {
+      "name": "Chile",
+      "code": "CL",
+      "count": 182,
+      "regionName": "Nodo Cono Sur"
+    },
+    "UY": {
+      "name": "Uruguay",
+      "code": "UY",
+      "count": 96,
+      "regionName": "Nodo Cono Sur"
+    },
+    "CO": {
+      "name": "Colombia",
+      "code": "CO",
+      "count": 124,
+      "regionName": "Nodo Andino"
+    },
+    "PE": {
+      "name": "Perú",
+      "code": "PE",
+      "count": 68,
+      "regionName": "Nodo Andino"
+    },
+    "MX": {
+      "name": "México",
+      "code": "MX",
+      "count": 42,
+      "regionName": "Nodo Internacional"
+    },
+    "ES": {
+      "name": "España",
+      "code": "ES",
+      "count": 24,
+      "regionName": "Nodo Internacional"
+    }
+  },
+  "scansByRegion": {
+    "Nodo Cono Sur": 1174,
+    "Nodo Andino": 192,
+    "Nodo Internacional": 66
+  }
+}

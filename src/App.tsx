@@ -7,6 +7,8 @@ import RecommendationsView from './components/RecommendationsView';
 import MyAnimalsView from './components/MyAnimalsView';
 import AuthModal from './components/AuthModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { ShareButton } from './components/ShareButton';
+import { HeaderGlobalCounter } from './components/HeaderGlobalCounter';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ActiveTab } from './types';
@@ -49,8 +51,10 @@ function AppContent() {
             </div>
           </div>
 
-          {/* Mobile Auth and Install Buttons */}
+          {/* Mobile Auth, Install and Global Counter Buttons */}
           <div className="md:hidden flex items-center gap-2">
+            <HeaderGlobalCounter compact />
+            <ShareButton />
             <PWAInstallButton />
             {isAuthenticated ? (
               <button
@@ -116,6 +120,8 @@ function AppContent() {
 
         {/* Desktop User Status & Auth Section */}
         <div className="hidden md:flex items-center gap-3">
+          <HeaderGlobalCounter />
+          <ShareButton />
           <PWAInstallButton />
           {isAuthenticated ? (
             <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-full pl-3 pr-1.5 py-1">
