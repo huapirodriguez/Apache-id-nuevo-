@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Zap, Sparkles, User as UserIcon, LogOut, ShieldCheck, LogIn, Smartphone } from 'lucide-react';
+import { Zap, Sparkles, User as UserIcon, LogOut, ShieldCheck, LogIn, Smartphone, ImageDown, X } from 'lucide-react';
 import CentinelaView from './components/CentinelaView';
 import VisionView from './components/VisionView';
 import RecommendationsView from './components/RecommendationsView';
@@ -24,6 +24,7 @@ const HeaderGoogleIcon = () => (
 
 function AppContent() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('apacheid');
+  const [isPlayStoreModalOpen, setIsPlayStoreModalOpen] = useState(false);
   const { user, isAuthenticated, logout, openAuthModal, registeredAnimals } = useAuth();
 
   return (
@@ -54,6 +55,13 @@ function AppContent() {
           {/* Mobile Auth, Install and Global Counter Buttons */}
           <div className="md:hidden flex items-center gap-2">
             <HeaderGlobalCounter compact />
+            <button
+              onClick={() => setIsPlayStoreModalOpen(true)}
+              className="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300"
+              title="Descargar Gráficos Play Store"
+            >
+              <ImageDown className="w-4 h-4" />
+            </button>
             <ShareButton />
             <PWAInstallButton />
             {isAuthenticated ? (
@@ -121,6 +129,14 @@ function AppContent() {
         {/* Desktop User Status & Auth Section */}
         <div className="hidden md:flex items-center gap-3">
           <HeaderGlobalCounter />
+          <button
+            onClick={() => setIsPlayStoreModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all cursor-pointer hover:border-emerald-500/60 shadow-sm"
+            title="Descargar recursos gráficos de Google Play Store"
+          >
+            <ImageDown className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Gráficos Play Store</span>
+          </button>
           <ShareButton />
           <PWAInstallButton />
           {isAuthenticated ? (
@@ -194,6 +210,114 @@ function AppContent() {
 
       {/* Auth Modal */}
       <AuthModal />
+
+      {/* Play Store Assets Modal */}
+      <AnimatePresence>
+        {isPlayStoreModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div className="bg-[#11161d] border border-emerald-500/30 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl relative">
+              <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-black/40">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <ImageDown className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white leading-tight">
+                      Recursos Oficiales de Google Play Store
+                    </h3>
+                    <p className="text-[10px] text-emerald-400 font-mono">
+                      ApacheID • Listos para descargar y subir
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsPlayStoreModalOpen(false)}
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <p className="text-xs text-white/70">
+                  Descarga estos 2 archivos en tu computadora para subirlos directamente a tu ficha de Google Play Console:
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Feature Graphic */}
+                  <div className="bg-black/60 border border-emerald-500/20 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">Gráfico de Funciones</span>
+                        <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded font-bold">
+                          1024 x 500 px
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-white/60">
+                        Banner panorámico obligatorio en Google Play.
+                      </p>
+                      <div className="aspect-[1024/500] w-full rounded-lg overflow-hidden border border-white/10 bg-black">
+                        <img
+                          src="/feature-graphic-1024x500.png"
+                          alt="Previsualización 1024x500"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                    <a
+                      href="/feature-graphic-1024x500.png"
+                      download="feature-graphic-1024x500.png"
+                      className="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-md"
+                    >
+                      <ImageDown className="w-4 h-4" />
+                      <span>Descargar (1024x500)</span>
+                    </a>
+                  </div>
+
+                  {/* App Icon */}
+                  <div className="bg-black/60 border border-cyan-500/20 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">Ícono de la App</span>
+                        <span className="text-[10px] font-mono text-cyan-300 bg-cyan-500/10 px-1.5 py-0.5 rounded font-bold">
+                          512 x 512 px
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-white/60">
+                        Ícono cuadrado en alta definición.
+                      </p>
+                      <div className="aspect-square w-24 mx-auto rounded-2xl overflow-hidden border border-white/10 bg-black shadow-lg">
+                        <img
+                          src="/pwa-512x512.png"
+                          alt="Previsualización 512x512"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                    <a
+                      href="/pwa-512x512.png"
+                      download="app-icon-512x512.png"
+                      className="w-full py-2 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-md"
+                    >
+                      <ImageDown className="w-4 h-4" />
+                      <span>Descargar (512x512)</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="pt-2 text-center">
+                  <button
+                    onClick={() => setIsPlayStoreModalOpen(false)}
+                    className="py-2 px-5 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-xs font-medium transition-colors cursor-pointer border border-white/10"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Futuristic Telemetry Footer */}
       <footer className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 border-t border-white/10 bg-black/90 backdrop-blur-md z-40">

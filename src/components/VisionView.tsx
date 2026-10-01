@@ -1907,6 +1907,63 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   </p>
                 </div>
 
+                {/* Section 2.5: Assets listos para Google Play Store */}
+                <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider font-mono">
+                      <Sparkles className="w-4 h-4" />
+                      <span>Recursos Gráficos Listos para Subir a Play Console</span>
+                    </div>
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-mono px-2 py-0.5 rounded font-bold">
+                      MEDIDAS EXACTAS
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    {/* Feature Graphic 1024x500 */}
+                    <div className="bg-black/50 border border-white/10 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                      <div>
+                        <div className="text-xs font-bold text-white flex items-center justify-between">
+                          <span>Gráfico de Funciones</span>
+                          <span className="text-[10px] text-cyan-300 font-mono">1024 x 500 px</span>
+                        </div>
+                        <p className="text-[11px] text-white/60 mt-0.5">
+                          Banner oficial panorámico de alta fidelidad con arte biométrico de ApacheID.
+                        </p>
+                      </div>
+                      <a
+                        href="/feature-graphic-1024x500.png"
+                        download="feature-graphic-1024x500.png"
+                        className="w-full py-1.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                        <span>Descargar Gráfico (1024x500)</span>
+                      </a>
+                    </div>
+
+                    {/* App Icon 512x512 */}
+                    <div className="bg-black/50 border border-white/10 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                      <div>
+                        <div className="text-xs font-bold text-white flex items-center justify-between">
+                          <span>Ícono de la App</span>
+                          <span className="text-[10px] text-cyan-300 font-mono">512 x 512 px</span>
+                        </div>
+                        <p className="text-[11px] text-white/60 mt-0.5">
+                          Emblema cibernético de alta resolución requerido por Google Play.
+                        </p>
+                      </div>
+                      <a
+                        href="/pwa-512x512.png"
+                        download="app-icon-512x512.png"
+                        className="w-full py-1.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                        <span>Descargar Ícono (512x512)</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Section 3 */}
                 <div className="border border-white/10 rounded-xl p-4 bg-black/40 flex items-center justify-between gap-4">
                   <div>
