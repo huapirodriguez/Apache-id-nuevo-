@@ -602,20 +602,17 @@ app.post('/api/analyze-biometrics', async (req, res) => {
     const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
     const apiKey = process.env.GEMINI_API_KEY;
 
-    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-      return res.status(500).json({
-        error: 'El servicio de IA requiere una clave GEMINI_API_KEY configurada en el servidor.'
+    let ai: GoogleGenAI | null = null;
+    if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
+      ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build'
+          }
+        }
       });
     }
-
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build'
-        }
-      }
-    });
 
     const systemPrompt = `Eres el motor de visión biométrica computacional de alta precisión de ApacheID (Second Bit).
 Tu objetivo es analizar la imagen provista con rigor zootécnico y morfométrico visual.
@@ -749,16 +746,17 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Try reliable official models in sequence:
+    // Try reliable official models in sequence if AI client is available:
     // 1. gemini-3.1-flash-lite (fastest, active free quota)
     // 2. gemini-3.8-flash (primary vision model)
     // 3. gemini-flash-latest
-    const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'];
+    const candidateModels = ai ? ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'] : [];
     let lastError: any = null;
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
     for (const model of candidateModels) {
+      if (!ai) break;
       try {
         const generatePromise = ai.models.generateContent({
           model,

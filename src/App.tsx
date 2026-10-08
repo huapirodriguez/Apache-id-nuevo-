@@ -55,13 +55,6 @@ function AppContent() {
           {/* Mobile Auth, Install and Global Counter Buttons */}
           <div className="md:hidden flex items-center gap-2">
             <HeaderGlobalCounter compact />
-            <button
-              onClick={() => setIsPlayStoreModalOpen(true)}
-              className="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300"
-              title="Descargar Gráficos Play Store"
-            >
-              <ImageDown className="w-4 h-4" />
-            </button>
             <ShareButton />
             <PWAInstallButton />
             {isAuthenticated ? (
@@ -129,14 +122,6 @@ function AppContent() {
         {/* Desktop User Status & Auth Section */}
         <div className="hidden md:flex items-center gap-3">
           <HeaderGlobalCounter />
-          <button
-            onClick={() => setIsPlayStoreModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all cursor-pointer hover:border-emerald-500/60 shadow-sm"
-            title="Descargar recursos gráficos de Google Play Store"
-          >
-            <ImageDown className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Gráficos Play Store</span>
-          </button>
           <ShareButton />
           <PWAInstallButton />
           {isAuthenticated ? (

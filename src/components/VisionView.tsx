@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
   Camera,
+  CameraOff,
   RefreshCw,
   Upload,
   CheckCircle2,
@@ -27,7 +28,8 @@ import {
   Globe,
   MapPin,
   TrendingUp,
-  FileText
+  FileText,
+  HelpCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -99,6 +101,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState<string>('');
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isCameraPermissionDenied, setIsCameraPermissionDenied] = useState(false);
   const [staticImage, setStaticImage] = useState<string | null>(shepadoodleImg);
   const [selectedSampleName, setSelectedSampleName] = useState<string>('Cruza Boyero de Berna x Caniche');
   const [isSampleMixed, setIsSampleMixed] = useState<boolean>(true);
@@ -228,8 +231,9 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [autoEnhance, setAutoEnhance] = useState(true);
 
   // Initialize camera stream
-  const startCamera = async () => {
+  const startCamera = async (isManualRequest = false) => {
     setCameraError(null);
+    setIsCameraPermissionDenied(false);
     setPreprocessedData(null);
     setBiometrics(null);
     try {
@@ -242,15 +246,32 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       });
       setStream(mediaStream);
       setStaticImage(null);
+      setIsCameraPermissionDenied(false);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Camera access could not be acquired:', err);
-      setStaticImage(shepadoodleImg);
-      setSelectedSampleName('Ovejero cruza Caniche (Shepadoodle)');
-      setIsSampleMixed(true);
-      setCameraError('Cámara en reposo o no disponible. Sujeto activo: Ovejero cruza con Caniche listo para escaneo.');
+      const isDenied =
+        err?.name === 'NotAllowedError' ||
+        err?.name === 'PermissionDeniedError' ||
+        err?.message?.toLowerCase().includes('permission') ||
+        err?.message?.toLowerCase().includes('denied');
+
+      if (isDenied) {
+        setIsCameraPermissionDenied(true);
+        setCameraError('Permiso de cámara bloqueado o denegado por el navegador.');
+        // If manual click, keep camera view focused on permission resolution
+        if (isManualRequest) {
+          setStaticImage(null);
+        }
+      } else {
+        setIsCameraPermissionDenied(false);
+        setStaticImage(shepadoodleImg);
+        setSelectedSampleName('Ovejero cruza Caniche (Shepadoodle)');
+        setIsSampleMixed(true);
+        setCameraError('Cámara en reposo o no disponible en este dispositivo. Sujeto cargado listo para escaneo.');
+      }
     }
   };
 
@@ -635,7 +656,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             ))}
           </div>
 
-          {/* Top Country Leader in Biometric Scans & Quick Actions */}
+          {/* Top Country Leader in Biometric Scans */}
           <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-start">
             {topScanningCountry && (
               <div className="flex items-center gap-2 bg-black/60 border border-cyan-500/30 px-3 py-1.5 rounded-xl text-[11px] text-white">
@@ -653,15 +674,6 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 </div>
               </div>
             )}
-
-            <button
-              onClick={() => setIsSecurityDocOpen(true)}
-              className="flex items-center gap-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer hover:border-emerald-500/60"
-              title="Ver Documentación de Seguridad y Guía Google Play Store"
-            >
-              <FileText className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Doc. de Seguridad & Play Store</span>
-            </button>
           </div>
         </div>
       </div>
@@ -704,23 +716,74 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
               </div>
             )}
 
-            {/* Error Overlay with retry */}
+            {/* Camera Permission Denied / Error Overlay */}
             {cameraError && !staticImage && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-red-500 p-6 text-center gap-4 bg-black/90 z-20">
-                <TriangleAlert className="w-8 h-8" />
-                <p className="text-sm font-medium text-red-300">{cameraError}</p>
-                <div className="flex gap-3">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-4 bg-[#0a0f14]/95 z-30 backdrop-blur-md">
+                {isCameraPermissionDenied ? (
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+                    <CameraOff className="w-6 h-6 animate-pulse" />
+                  </div>
+                ) : (
+                  <div className="w-12 h-12 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400">
+                    <TriangleAlert className="w-6 h-6" />
+                  </div>
+                )}
+
+                <div className="max-w-md space-y-1.5">
+                  <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                    {isCameraPermissionDenied
+                      ? 'Acceso a la Cámara Denegado'
+                      : 'Sensor Óptico No Disponible'}
+                  </h3>
+                  <p className="text-xs text-white/70 leading-relaxed">
+                    {isCameraPermissionDenied
+                      ? 'El navegador tiene bloqueado el permiso de captura de video para este sitio web. Para escanear en tiempo real, habilita el permiso de cámara.'
+                      : cameraError}
+                  </p>
+                </div>
+
+                {isCameraPermissionDenied && (
+                  <div className="bg-black/60 border border-white/10 rounded-xl p-3 text-left max-w-sm w-full space-y-1.5 text-[11px] text-white/60 font-mono">
+                    <div className="text-amber-300 font-bold flex items-center gap-1.5 text-[11px]">
+                      <HelpCircle className="w-3.5 h-3.5" />
+                      <span>Cómo habilitar la cámara:</span>
+                    </div>
+                    <ol className="list-decimal list-inside space-y-1 pl-1 text-[10px] text-white/70">
+                      <li>Haz clic en el icono del candado o cámara 🔒 en la barra de direcciones de tu navegador.</li>
+                      <li>Cambia el permiso de <strong>Cámara</strong> a <strong>Permitir</strong>.</li>
+                      <li>Presiona el botón de abajo para reactivar el sensor.</li>
+                    </ol>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
                   <button
-                    onClick={startCamera}
-                    className="text-xs px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono cursor-pointer"
+                    onClick={() => startCamera(true)}
+                    className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20 active:scale-95"
                   >
-                    Intentar de nuevo
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Solicitar Permiso Nuevamente</span>
                   </button>
+
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="text-xs px-4 py-2 rounded-lg bg-emerald-500 text-black font-mono font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-medium transition-all flex items-center gap-2 cursor-pointer border border-white/10"
                   >
-                    Cargar Foto
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Cargar Imagen</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setStaticImage(shepadoodleImg);
+                      setSelectedSampleName('Ovejero cruza Caniche (Shepadoodle)');
+                      setIsSampleMixed(true);
+                      setCameraError(null);
+                      setIsCameraPermissionDenied(false);
+                    }}
+                    className="px-3 py-2 rounded-xl bg-black/50 hover:bg-black/80 text-white/70 hover:text-white text-xs font-mono transition-all border border-white/10 cursor-pointer"
+                  >
+                    Usar Muestra de Prueba
                   </button>
                 </div>
               </div>
@@ -966,7 +1029,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
               )}
               {staticImage && (
                 <button
-                  onClick={startCamera}
+                  onClick={() => startCamera(true)}
                   className="bg-black/70 hover:bg-black text-white text-[11px] px-3 py-1.5 rounded-lg border border-white/20 backdrop-blur-sm cursor-pointer flex items-center gap-1.5 transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5 text-emerald-400" />
@@ -1042,7 +1105,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
               </div>
 
               <button
-                onClick={startCamera}
+                onClick={() => startCamera(true)}
                 className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition-colors shrink-0 ml-2"
                 title="Activar cámara en vivo"
               >
