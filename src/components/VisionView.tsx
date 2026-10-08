@@ -754,18 +754,104 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-emerald-400" />
                 <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-emerald-400" />
 
-                {/* Laser Scanning Bar */}
+                {/* Laser Scanning Bar and Framer Motion Biometric Processing HUD */}
                 {analyzing && (
-                  <motion.div
-                    initial={{ top: '5%' }}
-                    animate={{ top: '92%' }}
-                    transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut', repeatType: 'reverse' }}
-                    className="absolute left-0 right-0 h-1 bg-emerald-400 shadow-[0_0_24px_rgba(16,185,129,1)] z-10 flex items-center justify-center"
-                  >
-                    <div className="text-[9px] font-mono uppercase tracking-widest text-emerald-300 bg-black/80 px-2 py-0.5 rounded border border-emerald-500/40 -translate-y-4">
-                      {analysisStatus || 'Escaner Morfométrico Activo'}
+                  <>
+                    {/* Pulsing Holographic Ambient Glow */}
+                    <motion.div
+                      initial={{ opacity: 0.15 }}
+                      animate={{ opacity: [0.15, 0.45, 0.15] }}
+                      transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                      className="absolute inset-0 bg-radial from-emerald-500/20 via-cyan-500/10 to-transparent pointer-events-none rounded-xl"
+                    />
+
+                    {/* Cybernetic Digital Grid Scanner Matrix */}
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 0.25 }}
+                      exit={{ opacity: 0 }}
+                      className="absolute inset-0 bg-[linear-gradient(to_right,rgba(16,185,129,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.15)_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none rounded-xl"
+                    />
+
+                    {/* Biometric Central Reticle Focus Target with rotation and pulse */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      {/* Rotating Outer Radar Ring */}
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ repeat: Infinity, duration: 8, ease: 'linear' }}
+                        className="w-36 h-36 sm:w-44 sm:h-44 rounded-full border border-dashed border-emerald-400/50 flex items-center justify-center relative shadow-[0_0_20px_rgba(16,185,129,0.2)]"
+                      >
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+                      </motion.div>
+
+                      {/* Counter-rotating Inner Precision Ring */}
+                      <motion.div
+                        animate={{ rotate: -360 }}
+                        transition={{ repeat: Infinity, duration: 5, ease: 'linear' }}
+                        className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-cyan-400/60 border-t-transparent border-b-transparent flex items-center justify-center"
+                      >
+                        <div className="w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
+                      </motion.div>
+
+                      {/* Pulsing Core Target Eye */}
+                      <motion.div
+                        animate={{ scale: [0.9, 1.15, 0.9], opacity: [0.7, 1, 0.7] }}
+                        transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
+                        className="absolute w-12 h-12 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.8)] backdrop-blur-xs"
+                      >
+                        <div className="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]" />
+                      </motion.div>
                     </div>
-                  </motion.div>
+
+                    {/* Dual Laser Scanning Beam with Top-to-Bottom Sweep */}
+                    <motion.div
+                      initial={{ top: '3%' }}
+                      animate={{ top: '94%' }}
+                      transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut', repeatType: 'reverse' }}
+                      className="absolute left-0 right-0 z-20 flex flex-col items-center pointer-events-none"
+                    >
+                      {/* Trailing soft laser beam blur */}
+                      <div className="w-full h-8 bg-gradient-to-t from-emerald-500/30 to-transparent blur-xs pointer-events-none" />
+                      
+                      {/* Crisp Laser Line */}
+                      <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-300 to-transparent shadow-[0_0_18px_rgba(16,185,129,1)] relative flex items-center justify-center">
+                        <div className="absolute left-4 right-4 h-[1px] bg-cyan-300 shadow-[0_0_8px_cyan]" />
+                        
+                        {/* Dynamic Holographic Telemetry Badge */}
+                        <motion.div
+                          animate={{ scale: [1, 1.05, 1] }}
+                          transition={{ repeat: Infinity, duration: 0.8 }}
+                          className="text-[9px] font-mono uppercase tracking-widest text-emerald-200 bg-black/90 px-2.5 py-1 rounded-full border border-emerald-400/70 shadow-[0_0_16px_rgba(16,185,129,0.5)] flex items-center gap-1.5 -translate-y-5"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
+                          <span>{analysisStatus || 'EXTRAYENDO VECTOR FACIAL...'}</span>
+                        </motion.div>
+                      </div>
+                    </motion.div>
+
+                    {/* Floating Real-time HUD Telemetry Indicators */}
+                    <div className="absolute top-2 left-2 z-20 flex items-center gap-2">
+                      <motion.div
+                        animate={{ opacity: [0.6, 1, 0.6] }}
+                        transition={{ repeat: Infinity, duration: 1.1 }}
+                        className="bg-black/80 border border-emerald-500/50 text-emerald-400 text-[9px] font-mono px-2 py-0.5 rounded flex items-center gap-1.5 shadow"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span>BIO-SCAN ACTIVO: GEMINI 3.8</span>
+                      </motion.div>
+                    </div>
+
+                    <div className="absolute bottom-2 left-2 z-20 flex items-center gap-2">
+                      <motion.div
+                        animate={{ opacity: [0.7, 1, 0.7] }}
+                        transition={{ repeat: Infinity, duration: 1.4 }}
+                        className="bg-black/80 border border-cyan-500/50 text-cyan-300 text-[9px] font-mono px-2 py-0.5 rounded flex items-center gap-1.5 shadow"
+                      >
+                        <span>CALIBRANDO EXPOSICIÓN Y TRUFA</span>
+                      </motion.div>
+                    </div>
+                  </>
                 )}
 
                 {/* BIOMETRIC LANDMARKS OVERLAY (Generated by AI / Morphometry) */}
