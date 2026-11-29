@@ -4,6 +4,8 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
+import { initializeApp as initializeAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import {
   registerUser,
   authenticateUser,
@@ -104,17 +106,45 @@ app.post('/api/auth/login', (req, res) => {
   }
 });
 
-// Google Account Authentication Endpoint
-app.post('/api/auth/google', (req, res) => {
+// Helper to verify Firebase ID Tokens (no IAM required)
+function getVerifiedAdminAuth() {
+  const configPath = path.join(process.cwd(), 'firebase-applet-config.json');
+  if (!fs.existsSync(configPath)) return null;
+  const firebaseCfg = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+  const projectId = firebaseCfg?.projectId;
+  if (!projectId || projectId === 'remixed-project-id') return null;
+  const adminApp = getAdminApps().length ? getAdminApp() : initializeAdminApp({ projectId });
+  return getAdminAuth(adminApp);
+}
+
+// Google Account Authentication Endpoint (Verifies Firebase Google OAuth ID Token)
+app.post('/api/auth/google', async (req, res) => {
   try {
-    const { email, name, googleId, avatarUrl } = req.body;
-    if (!email) {
-      return res.status(400).json({ success: false, error: 'Correo de Google requerido' });
+    const { idToken } = req.body;
+    if (!idToken || typeof idToken !== 'string') {
+      return res.status(400).json({ success: false, error: 'Token de autenticación de Google requerido' });
     }
-    const result = authenticateWithGoogle(email, name, googleId, avatarUrl);
+
+    const adminAuth = getVerifiedAdminAuth();
+    if (!adminAuth) {
+      return res.status(503).json({ success: false, error: 'Servicio Firebase Auth no configurado en el servidor.' });
+    }
+
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    if (!decoded.email || decoded.email_verified !== true) {
+      return res.status(401).json({ success: false, error: 'Tu cuenta de Google debe tener un correo verificado.' });
+    }
+
+    const result = authenticateWithGoogle(
+      decoded.email,
+      decoded.name || decoded.email.split('@')[0],
+      decoded.uid,
+      decoded.picture
+    );
     res.json({ success: true, ...result });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err.message || 'Error en autenticación con Google' });
+    console.error('Error verifying Google ID token:', err?.message || err);
+    res.status(401).json({ success: false, error: 'Token de Google inválido o expirado. Vuelve a iniciar sesión.' });
   }
 });
 
@@ -193,17 +223,34 @@ app.post('/api/user/regenerate-api-key', (req, res) => {
   }
 });
 
-app.post('/api/user/link-google', (req, res) => {
+app.post('/api/user/link-google', async (req, res) => {
   const user = extractUserFromRequest(req);
   if (!user) {
     return res.status(401).json({ success: false, error: 'No autenticado. Inicia sesión para vincular tu cuenta de Google.' });
   }
   try {
-    const { googleEmail, name, googleId, avatarUrl } = req.body;
-    if (!googleEmail) {
-      return res.status(400).json({ success: false, error: 'Correo de Google requerido' });
+    const { idToken } = req.body;
+    if (!idToken || typeof idToken !== 'string') {
+      return res.status(400).json({ success: false, error: 'Token de verificación de Google requerido' });
     }
-    const updated = linkGoogleToUser(user.id, googleEmail, name, googleId, avatarUrl);
+
+    const adminAuth = getVerifiedAdminAuth();
+    if (!adminAuth) {
+      return res.status(503).json({ success: false, error: 'Servicio Firebase Auth no configurado en el servidor.' });
+    }
+
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    if (!decoded.email || decoded.email_verified !== true) {
+      return res.status(401).json({ success: false, error: 'Tu cuenta de Google debe tener un correo verificado.' });
+    }
+
+    const updated = linkGoogleToUser(
+      user.id,
+      decoded.email,
+      decoded.name || decoded.email.split('@')[0],
+      decoded.uid,
+      decoded.picture
+    );
     res.json({ success: true, user: updated, message: 'Cuenta de Google asociada exitosamente.' });
   } catch (err: any) {
     res.status(400).json({ success: false, error: err.message || 'Error al asociar cuenta de Google' });

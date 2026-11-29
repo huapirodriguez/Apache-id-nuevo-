@@ -30,7 +30,7 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#e0e0e0] font-sans selection:bg-emerald-500/30 flex flex-col">
       {/* Header Bar */}
-      <header className="border-b border-white/10 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-black/50 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-white/10 py-4 safe-area-header flex flex-col md:flex-row justify-between items-center gap-4 bg-black/50 backdrop-blur-md sticky top-0 z-50">
         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-emerald-500 rounded-lg flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
@@ -170,7 +170,7 @@ function AppContent() {
       <OfflineIndicator />
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto p-6 pb-24 w-full flex-1">
+      <main className="max-w-7xl mx-auto pt-6 safe-area-main w-full flex-1">
         <AnimatePresence mode="wait">
           {activeTab === '2bits' ? (
             <CentinelaView key="2bits" />
@@ -199,7 +199,7 @@ function AppContent() {
       {/* Play Store Assets Modal */}
       <AnimatePresence>
         {isPlayStoreModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80 backdrop-blur-md">
             <div className="bg-[#11161d] border border-emerald-500/30 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl relative">
               <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-black/40">
                 <div className="flex items-center gap-2.5">
@@ -305,7 +305,7 @@ function AppContent() {
       </AnimatePresence>
 
       {/* Futuristic Telemetry Footer */}
-      <footer className="fixed bottom-0 left-0 right-0 p-3 sm:p-4 border-t border-white/10 bg-black/90 backdrop-blur-md z-40">
+      <footer className="fixed bottom-0 left-0 right-0 pt-3 sm:pt-4 safe-area-footer border-t border-white/10 bg-black/90 backdrop-blur-md z-40">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2 text-[10px] uppercase tracking-widest font-mono text-white/50">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 pointer-events-none">
             <span className="flex items-center gap-1.5 text-emerald-400 font-bold">

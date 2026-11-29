@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { User, UserPreferences, UserInteractions, RegisteredAnimal } from '../types';
+import {
+  signInWithGooglePopup,
+  signOutFirebase,
+  syncGoogleProfileToFirestore
+} from '../firebase';
 
 export interface AuthContextType {
   user: User;
@@ -15,8 +20,8 @@ export interface AuthContextType {
     identificationNumber?: string,
     birthDate?: string
   ) => Promise<boolean>;
-  loginWithGoogle: (email: string, name?: string, googleId?: string, avatarUrl?: string) => Promise<boolean>;
-  linkGoogleAccount: (email: string, name?: string, googleId?: string, avatarUrl?: string) => Promise<boolean>;
+  loginWithGoogle: () => Promise<boolean>;
+  linkGoogleAccount: () => Promise<boolean>;
   unlinkGoogleAccount: () => Promise<boolean>;
   sendPhoneCode: (phoneNumber: string) => Promise<{ success: boolean; message?: string; code?: string; error?: string }>;
   verifyPhoneCode: (phoneNumber: string, code: string, name?: string) => Promise<boolean>;
@@ -283,24 +288,46 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const loginWithGoogle = async (
-    email: string,
-    name?: string,
-    googleId?: string,
-    avatarUrl?: string
-  ): Promise<boolean> => {
+  const mapFirebaseAuthError = (err: any, fallback: string): string => {
+    const code = err?.code || '';
+    if (code === 'auth/popup-closed-by-user') {
+      return 'Se cerró la ventana de Google antes de completar el inicio de sesión.';
+    }
+    if (code === 'auth/popup-blocked') {
+      return 'El navegador bloqueó la ventana emergente de Google. Habilita las ventanas emergentes e intenta de nuevo.';
+    }
+    if (code === 'auth/cancelled-popup-request') {
+      return 'Solicitud de inicio de sesión cancelada. Intenta nuevamente.';
+    }
+    if (code === 'auth/unauthorized-domain') {
+      return 'Dominio aún no autorizado en Firebase Auth. Verifica la configuración del dominio.';
+    }
+    if (code === 'auth/network-request-failed') {
+      return 'Error de conexión de red al contactar con Google.';
+    }
+    return err?.message || fallback;
+  };
+
+  const loginWithGoogle = async (): Promise<boolean> => {
     setError(null);
     try {
+      const { user: fbUser, idToken } = await signInWithGooglePopup();
+
       const res = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, googleId, avatarUrl })
+        body: JSON.stringify({ idToken })
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Error al autenticar con Cuenta de Google');
       }
+
+      // Sync verified profile to Firestore (non-blocking for app UX)
+      syncGoogleProfileToFirestore(fbUser).catch((fsErr) => {
+        console.warn('Firestore profile sync warning:', fsErr);
+      });
 
       setToken(data.token);
       setUser(data.user);
@@ -314,30 +341,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       return true;
     } catch (err: any) {
-      setError(err.message || 'Error al iniciar sesión con Google');
+      setError(mapFirebaseAuthError(err, 'Error al iniciar sesión con Google'));
       return false;
     }
   };
 
-  const linkGoogleAccount = async (
-    email: string,
-    name?: string,
-    googleId?: string,
-    avatarUrl?: string
-  ): Promise<boolean> => {
+  const linkGoogleAccount = async (): Promise<boolean> => {
     if (!token) {
       openAuthModal();
       return false;
     }
     setError(null);
     try {
+      const { user: fbUser, idToken } = await signInWithGooglePopup();
+
       const res = await fetch('/api/user/link-google', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ googleEmail: email, name, googleId, avatarUrl })
+        body: JSON.stringify({ idToken })
       });
 
       const data = await res.json();
@@ -345,11 +369,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         throw new Error(data.error || 'Error al vincular cuenta de Google');
       }
 
+      syncGoogleProfileToFirestore(fbUser).catch((fsErr) => {
+        console.warn('Firestore profile sync warning:', fsErr);
+      });
+
       setUser(data.user);
       localStorage.setItem(USER_KEY, JSON.stringify(data.user));
       return true;
     } catch (err: any) {
-      setError(err.message || 'Error al asociar cuenta de Google');
+      setError(mapFirebaseAuthError(err, 'Error al asociar cuenta de Google'));
       return false;
     }
   };
@@ -450,6 +478,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           headers: { Authorization: `Bearer ${token}` }
         });
       }
+      await signOutFirebase().catch(() => {});
     } catch (err) {
       console.warn('Logout notification error:', err);
     } finally {

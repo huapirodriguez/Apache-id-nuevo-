@@ -73,8 +73,6 @@ export default function AuthModal() {
   const [authMode, setAuthMode] = useState<'google' | 'phone' | 'password'>('google');
 
   // Google state
-  const [customGoogleEmail, setCustomGoogleEmail] = useState('');
-  const [customGoogleName, setCustomGoogleName] = useState('');
   const [isSubmittingGoogle, setIsSubmittingGoogle] = useState(false);
 
   // Phone state
@@ -112,15 +110,10 @@ export default function AuthModal() {
 
   if (!isAuthModalOpen) return null;
 
-  // Handles Google One-Click Login
-  const handleGoogleLogin = async (targetEmail: string, targetName?: string) => {
+  // Handles Real Google OAuth Login (Firebase signInWithPopup + verified ID Token)
+  const handleGoogleLogin = async () => {
     setIsSubmittingGoogle(true);
-    await loginWithGoogle(
-      targetEmail,
-      targetName || targetEmail.split('@')[0],
-      `gid_${Math.random().toString(36).substring(2, 11)}`,
-      'https://lh3.googleusercontent.com/a/default-user=s96-c'
-    );
+    await loginWithGoogle();
     setIsSubmittingGoogle(false);
   };
 
@@ -235,7 +228,7 @@ export default function AuthModal() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/85 backdrop-blur-md">
         {/* Backdrop click */}
         <div className="absolute inset-0" onClick={closeAuthModal} />
 
@@ -347,28 +340,28 @@ export default function AuthModal() {
                     Acceder con tu Cuenta de Google
                   </h3>
                   <p className="text-xs text-white/50 mt-0.5">
-                    Conexión directa: se asignará tu API Key propia para certificar animales
+                    Inicio de sesión oficial OAuth 2.0 • Se asignará tu API Key propia para certificar animales
                   </p>
                 </div>
 
-                {/* Primary Detected Google Account Card */}
-                <div className="bg-white/5 border border-emerald-500/30 rounded-2xl p-4 relative overflow-hidden group">
+                {/* Real Google OAuth Card */}
+                <div className="bg-white/5 border border-emerald-500/30 rounded-2xl p-5 relative overflow-hidden group space-y-4">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
 
-                  <div className="flex items-center gap-3.5 mb-3.5">
+                  <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-md shrink-0">
                       <GoogleIcon className="w-7 h-7" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">Nahuel Costa</span>
+                        <span className="text-sm font-bold text-white">Google Identity</span>
                         <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full font-mono">
-                          Detectada
+                          OAuth Verificado
                         </span>
                       </div>
-                      <div className="text-xs text-white/60 font-mono truncate">
-                        nahuelrcosta@gmail.com
-                      </div>
+                      <p className="text-xs text-white/60 mt-0.5">
+                        Elige cualquiera de tus cuentas de Google (@gmail.com o Workspace) en la ventana oficial.
+                      </p>
                     </div>
                   </div>
 
@@ -376,8 +369,8 @@ export default function AuthModal() {
                     id="btn-login-google-primary"
                     type="button"
                     disabled={isSubmittingGoogle}
-                    onClick={() => handleGoogleLogin('nahuelrcosta@gmail.com', 'Nahuel Costa')}
-                    className="w-full py-3 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-lg shadow-white/10 transition-all cursor-pointer disabled:opacity-50"
+                    onClick={handleGoogleLogin}
+                    className="w-full py-3.5 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-lg shadow-white/10 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSubmittingGoogle ? (
                       <>
@@ -387,80 +380,15 @@ export default function AuthModal() {
                     ) : (
                       <>
                         <GoogleIcon className="w-4 h-4" />
-                        <span>Continuar como Nahuel Costa</span>
+                        <span>Continuar con Google</span>
                       </>
                     )}
                   </button>
                 </div>
 
-                {/* Or enter another Google Account */}
-                <div className="relative py-2 flex items-center justify-center">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-white/10" />
-                  </div>
-                  <span className="relative bg-[#111] px-3 text-[11px] font-mono text-white/40 uppercase">
-                    O usar otra cuenta de Google
-                  </span>
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (customGoogleEmail) {
-                      handleGoogleLogin(customGoogleEmail, customGoogleName);
-                    }
-                  }}
-                  className="space-y-3"
-                >
-                  <div>
-                    <label className="text-xs font-medium text-white/70 block mb-1">
-                      Correo de Google (@gmail.com o Workspace)
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-white/30 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="input-custom-google-email"
-                        type="email"
-                        required
-                        value={customGoogleEmail}
-                        onChange={(e) => setCustomGoogleEmail(e.target.value)}
-                        placeholder="tu-correo@gmail.com"
-                        className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl px-10 py-2.5 text-xs text-white placeholder:text-white/20 outline-none transition-colors font-mono"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-medium text-white/70 block mb-1">
-                      Nombre de Propietario (Opcional)
-                    </label>
-                    <div className="relative">
-                      <UserIcon className="w-4 h-4 text-white/30 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="input-custom-google-name"
-                        type="text"
-                        value={customGoogleName}
-                        onChange={(e) => setCustomGoogleName(e.target.value)}
-                        placeholder="Ej. Lucas García"
-                        className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl px-10 py-2.5 text-xs text-white placeholder:text-white/20 outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    id="btn-login-google-custom"
-                    type="submit"
-                    disabled={isSubmittingGoogle || !customGoogleEmail}
-                    className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-40"
-                  >
-                    <GoogleIcon className="w-4 h-4" />
-                    <span>Iniciar con esta Cuenta de Google</span>
-                  </button>
-                </form>
-
                 <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl text-[11px] text-white/50 font-mono flex items-center gap-2">
                   <Key className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Tu cuenta Google recibirá su API Key única (<code className="text-emerald-400">apid_sec_...</code>) automáticamente.</span>
+                  <span>Tu cuenta Google verificada recibirá su API Key única (<code className="text-emerald-400">apid_sec_...</code>) automáticamente.</span>
                 </div>
               </div>
             )}
