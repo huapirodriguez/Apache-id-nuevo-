@@ -10,10 +10,10 @@ export const OfflineIndicator: React.FC = () => {
   return (
     <div
       id="pwa-offline-indicator"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-500/90 text-black px-3.5 py-2 text-xs font-mono font-bold shadow-2xl backdrop-blur-md animate-bounce"
+      className="fixed bottom-20 md:bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-mono font-semibold border border-amber-400 shadow-lg"
     >
-      <WifiOff className="w-4 h-4" />
-      <span>MODO OFFLINE — Se utilizan datos y caché local</span>
+      <WifiOff className="w-3.5 h-3.5 shrink-0" />
+      <span>Modo sin conexión — Caché local activo</span>
     </div>
   );
 };

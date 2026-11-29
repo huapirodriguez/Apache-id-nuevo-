@@ -18,8 +18,8 @@ export default defineConfig(() => {
           short_name: 'ApacheID',
           description: 'Plataforma de biometría animal y telemetría inercial Centinela 2Bits.',
           dir: 'ltr',
-          theme_color: '#0a0a0a',
-          background_color: '#0a0a0a',
+          theme_color: '#07090E',
+          background_color: '#07090E',
           display: 'standalone',
           orientation: 'any',
           start_url: '/',
@@ -72,6 +72,41 @@ export default defineConfig(() => {
         },
       }),
     ],
+    build: {
+      sourcemap: false,
+      minify: 'terser' as const,
+      cssMinify: true,
+      reportCompressedSize: false,
+      chunkSizeWarningLimit: 1500,
+      terserOptions: {
+        compress: {
+          drop_console: true,
+          drop_debugger: true,
+          passes: 3,
+          pure_getters: true,
+          unsafe_arrows: true,
+          dead_code: true,
+          unused: true,
+        },
+        mangle: {
+          toplevel: true,
+          eval: true,
+          properties: {
+            regex: /^_/,
+          },
+        },
+        format: {
+          comments: false,
+        },
+      },
+      rolldownOptions: {
+        output: {
+          chunkFileNames: 'assets/[hash].js',
+          entryFileNames: 'assets/[hash].js',
+          assetFileNames: 'assets/[hash][extname]',
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
@@ -79,7 +114,7 @@ export default defineConfig(() => {
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
+      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},

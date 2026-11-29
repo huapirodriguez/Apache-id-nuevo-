@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Share2, Check, Copy } from 'lucide-react';
+import { Share2, Check } from 'lucide-react';
 
 export function ShareButton() {
   const [copied, setCopied] = useState(false);
@@ -7,8 +7,8 @@ export function ShareButton() {
   const handleShare = async () => {
     const shareUrl = window.location.href;
     const shareData = {
-      title: 'ApacheID v2.0 - Second Bit',
-      text: 'Identificación Biométrica de Animales y Cruzas con IA Gemini 4. Registrá y certificá a tu mascota en la red ApacheID.',
+      title: 'ApacheID · Biometría Animal',
+      text: 'Identificación biométrica de animales y cruzas con IA Gemini 4.',
       url: shareUrl
     };
 
@@ -21,37 +21,36 @@ export function ShareButton() {
       }
     }
 
-    // Fallback: clipboard copy
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // fallback manual prompt
-      window.prompt('Copiá el enlace para compartir:', shareUrl);
+      // Clipboard blocked in restricted context
     }
   };
 
   return (
     <button
       id="btn-share-app"
+      type="button"
       onClick={handleShare}
-      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
+      className={`min-h-[40px] px-3 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border whitespace-nowrap shrink-0 ${
         copied
-          ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-          : 'bg-white/5 hover:bg-white/10 border-white/15 text-white/80 hover:text-white'
+          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+          : 'bg-[#0F141D] hover:bg-slate-800/80 border-slate-800 hover:border-slate-700 text-slate-200'
       }`}
       title="Compartir enlace de la aplicación"
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="font-bold text-[11px]">¡Enlace copiado!</span>
+          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span className="hidden sm:inline">Copiado</span>
         </>
       ) : (
         <>
-          <Share2 className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="text-[11px]">Compartir</span>
+          <Share2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span className="hidden sm:inline">Compartir</span>
         </>
       )}
     </button>

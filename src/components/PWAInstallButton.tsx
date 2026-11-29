@@ -6,78 +6,77 @@ export const PWAInstallButton: React.FC = () => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
-  // If already running as an installed PWA, hide the button
   if (isInstalled) {
     return null;
   }
 
-  // Chromium / Android / Desktop flow
   if (isInstallable) {
     return (
       <button
         id="btn-pwa-install-app"
+        type="button"
         onClick={install}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 text-xs font-mono font-medium transition-all shadow-sm cursor-pointer"
-        title="Instalar ApacheID como App nativa en este dispositivo"
+        className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-lg bg-[#0F141D] hover:bg-slate-800/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        title="Instalar ApacheID en este dispositivo"
       >
-        <Download className="w-3.5 h-3.5 text-emerald-400" />
-        <span>INSTALAR APP</span>
+        <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+        <span className="hidden sm:inline">Instalar</span>
       </button>
     );
   }
 
-  // iOS Safari flow
   if (isIOS) {
     return (
       <>
         <button
           id="btn-pwa-install-ios"
+          type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white/80 text-xs font-mono font-medium transition-all cursor-pointer"
+          className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-lg bg-[#0F141D] hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 text-slate-200 text-xs font-mono font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
           title="Instalar en iPhone o iPad"
         >
-          <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-          <span>INSTALAR EN iOS</span>
+          <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span className="hidden sm:inline">Instalar iOS</span>
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="w-full max-w-sm rounded-2xl bg-[#141414] border border-white/15 p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 safe-area-modal">
+            <div className="w-full max-w-sm rounded-xl bg-[#0F141D] border border-slate-800 p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div className="flex items-center gap-2">
-                  <Smartphone className="w-5 h-5 text-emerald-400" />
-                  <h3 className="text-sm font-bold text-white tracking-wide">
-                    INSTALACIÓN EN iOS
-                  </h3>
+                  <Smartphone className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-sm font-semibold text-white">Instalación en iOS</h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  className="p-1 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs text-white/70 font-mono">
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/5">
+              <div className="space-y-2.5 text-xs text-slate-300">
+                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#07090E] border border-slate-800">
                   <Share2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                   <span>
-                    1. Toca el botón <strong>Compartir</strong> en la barra de navegación inferior de Safari.
+                    1. Toca <strong>Compartir</strong> en la barra inferior de Safari.
                   </span>
                 </div>
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/5">
+                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#07090E] border border-slate-800">
                   <PlusSquare className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    2. Desplázate hacia abajo y selecciona <strong>Agregar a pantalla de inicio</strong>.
+                    2. Selecciona <strong>Agregar a pantalla de inicio</strong>.
                   </span>
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs transition-colors cursor-pointer"
+                className="w-full min-h-[44px] rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors cursor-pointer"
               >
-                ENTENDIDO
+                Entendido
               </button>
             </div>
           </div>
@@ -86,6 +85,5 @@ export const PWAInstallButton: React.FC = () => {
     );
   }
 
-  // Fallback direct install guide button if browser doesn't expose prompt yet
   return null;
 };
