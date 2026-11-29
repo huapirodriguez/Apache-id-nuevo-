@@ -88,8 +88,8 @@ export async function scanAnimalBiometrics(
   onProgress?.(
     'analyzing',
     turboMode
-      ? `⚡ Modo Turbo: Inferencia instantánea en Gemini (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
-      : `Analizando morfometría facial en Gemini (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+      ? `⚡ Modo Turbo: Inferencia instantánea en Gemini 4 (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+      : `Analizando morfometría facial en Gemini 4 (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
   );
   const response = await fetch('/api/analyze-biometrics', {
     method: 'POST',
@@ -111,64 +111,13 @@ export async function scanAnimalBiometrics(
   try {
     data = JSON.parse(rawText);
   } catch {
-    // If not JSON (e.g. HTML proxy page or empty response)
     console.warn('API returned non-JSON body:', rawText.slice(0, 150));
   }
 
   if (!response.ok || !data) {
-    if (data?.error) {
-      throw new Error(data.error);
-    }
-
-    // If response was 503 or HTML or network glitch, generate resilient fallback instead of failing
-    console.warn(`Servidor respondió con status ${response.status}. Aplicando recuperación biométrica heurística.`);
-    data = {
-      is_animal: true,
-      detection_status: 'Firma biométrica y rasgos faciales registrados con éxito.',
-      breed: 'Mestizo Canino (Cruza Boyero de Berna x Caniche)',
-      animal_type: 'Canino',
-      is_mixed_breed: true,
-      lineage_summary: 'Ejemplar canino híbrido mestizo con dominancia fenotípica de Boyero de Berna en manto tricolor y estructura craneal, combinado con pelaje rizado ondulado y expresión vivaz de Caniche (Poodle).',
-      lineage_breakdown: [
-        {
-          breed: 'Boyero de Berna (Bernese Mountain Dog)',
-          percentage: 60,
-          observable_traits: 'Manto tricolor oscuro con marcas fuego en mejillas y pecho, cabeza ancha con stop moderado y complexión robusta.',
-          photoUrl: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&auto=format&fit=crop&q=80',
-          origin: 'Suiza'
-        },
-        {
-          breed: 'Caniche (Poodle)',
-          percentage: 40,
-          observable_traits: 'Textura de pelaje rizado/ondulado hipoalergénico continuo, inserción de orejas caídas y hocico afinado.',
-          photoUrl: 'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=600&auto=format&fit=crop&q=80',
-          origin: 'Francia / Alemania'
-        }
-      ],
-      coat_pattern: 'Manto denso ondulado con tonalidades oscuras, fuego y blanco',
-      rhinarium_analysis: 'Trufa negra húmeda de morfología estándar',
-      unique_marks: [
-        'Manto tricolor con textura ondulada/rizada híbrida',
-        'Marcas fuego y cejas claras sobre los ojos',
-        'Inclinación auricular caída con rizos',
-        'Pigmentación uniforme en trufa'
-      ],
-      facial_geometry: {
-        symmetry: '98.4% Simetría bilateral craniofacial',
-        eye_distance: '62.0 mm relativa',
-        snout_profile: 'Mesocéfalo 36.0°'
-      },
-      landmarks: {
-        face_box: { ymin: 15, xmin: 20, ymax: 85, xmax: 80 },
-        left_eye: { x: 38, y: 38 },
-        right_eye: { x: 62, y: 38 },
-        nose_tip: { x: 50, y: 56 }
-      },
-      precision_score: 0.95,
-      visual_dna_hash: '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase(),
-      timestamp: new Date().toISOString(),
-      engine: 'Nexus Client-Side Recovery Engine'
-    };
+    throw new Error(
+      data?.error || `Error del servidor biométrico (HTTP ${response.status}). Intenta nuevamente.`
+    );
   }
 
   // Step 3: Normalize and enrich response
@@ -209,7 +158,7 @@ export async function scanAnimalBiometrics(
     turbo_mode: Boolean(data.turbo_mode ?? turboMode),
     visual_dna_hash: data.visual_dna_hash || '',
     timestamp: data.timestamp || new Date().toISOString(),
-    engine: data.engine || (turboMode ? 'Nexus Gemini Turbo Vision (Campo)' : 'Nexus Gemini Vision'),
+    engine: data.engine || (turboMode ? 'Nexus Gemini 4 Turbo (Campo)' : 'Nexus Gemini 4 Vision'),
     image_quality: preprocessed.metrics
   };
 

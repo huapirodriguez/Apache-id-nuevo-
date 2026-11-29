@@ -2,7 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { initializeApp as initializeAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
@@ -647,24 +647,26 @@ app.post('/api/analyze-biometrics', async (req, res) => {
     const numericMinConfidence = Math.max(0.50, Math.min(0.95, Number(minConfidence) || 0.75));
     const isTurbo = Boolean(turboMode);
 
-    // Increment strictly monotonic processed animal counter with real geo-tracking
-    const geo = detectClientRegion(req);
-    const currentProcessedTotal = recordBiometricScan(geo);
+    const cleanBase64 = String(imageBase64).replace(/^data:image\/[^;]+;base64,/, '').trim();
+    if (!cleanBase64) {
+      return res.status(400).json({ error: 'La imagen capturada está vacía o tiene un formato no válido.' });
+    }
 
-    const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
     const apiKey = process.env.GEMINI_API_KEY;
-
-    let ai: GoogleGenAI | null = null;
-    if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-      ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build'
-          }
-        }
+    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+      return res.status(503).json({
+        error: 'El servicio de visión Gemini 4 no tiene una API Key configurada en Settings > Secrets.'
       });
     }
+
+    const ai = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build'
+        }
+      }
+    });
 
     const minConfidencePercent = Math.round(numericMinConfidence * 100);
     const systemPrompt = `Eres el motor de visión biométrica computacional de alta precisión de ApacheID (Second Bit).
@@ -809,51 +811,79 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Model selection strategy:
-    // If turboMode is enabled, prioritize ultra-fast lightweight models (gemini-3.1-flash-lite) for instant field scanning
-    // Otherwise use highest accuracy model (gemini-3.8-flash)
-    const candidateModels = ai
-      ? (isTurbo
-          ? ['gemini-3.1-flash-lite', 'gemini-3.8-flash']
-          : ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'])
-      : [];
-    let lastError: any = null;
+    // Model selection strategy (Gemini 4):
+    // Primary: gemini-4-hydrogen (Gemini 4 Flash/Hydrogen multimodal)
+    // Fallback: gemini-3.1-flash-lite (ultra-lightweight fast multimodal)
+    const candidateModels: Array<{ model: string; thinkingLevel: ThinkingLevel }> = isTurbo
+      ? [
+          { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
+          { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL }
+        ]
+      : [
+          { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.MEDIUM },
+          { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW }
+        ];
 
+    let lastError: any = null;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
-    for (const model of candidateModels) {
-      if (!ai) break;
-      try {
-        const generatePromise = ai.models.generateContent({
-          model,
-          contents: [
-            {
-              role: 'user',
+    const invokeModelWithRetry = async (model: string, thinkingLevel: ThinkingLevel, timeoutMs: number) => {
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const generatePromise = ai.models.generateContent({
+            model,
+            contents: {
               parts: [
-                { text: systemPrompt },
                 {
                   inlineData: {
                     mimeType,
                     data: cleanBase64
                   }
+                },
+                {
+                  text: 'Analiza esta imagen biométrica con rigor zootécnico y responde estrictamente en el formato JSON del esquema.'
                 }
               ]
+            },
+            config: {
+              systemInstruction: systemPrompt,
+              responseMimeType: 'application/json',
+              responseSchema: schema,
+              thinkingConfig: { thinkingLevel }
             }
-          ],
-          config: {
-            responseMimeType: 'application/json',
-            responseSchema: schema
+          });
+
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error(`Tiempo de inferencia agotado (${timeoutMs / 1000}s)`)), timeoutMs)
+          );
+
+          return (await Promise.race([generatePromise, timeoutPromise])) as any;
+        } catch (err: any) {
+          const msg = err?.message || String(err);
+          const isNonRetryable =
+            msg.includes('400') ||
+            msg.includes('403') ||
+            msg.includes('404') ||
+            msg.includes('API_KEY_INVALID') ||
+            msg.includes('PERMISSION_DENIED');
+          if (attempt === maxAttempts || isNonRetryable) {
+            throw err;
           }
-        });
+          await new Promise((r) => setTimeout(r, 600 * attempt));
+        }
+      }
+    };
 
-        // Dynamic timeout: 7s for Turbo mode, 14s for Standard mode
-        const timeoutMs = isTurbo ? 7000 : 14000;
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error(`Tiempo de inferencia agotado (${timeoutMs / 1000}s) - derivando a respuesta ágil`)), timeoutMs)
-        );
+    for (const candidate of candidateModels) {
+      try {
+        const timeoutMs = isTurbo ? 14000 : 28000;
+        const response = await invokeModelWithRetry(candidate.model, candidate.thinkingLevel, timeoutMs);
+        const text = (response?.text || '').trim();
+        if (!text) {
+          throw new Error(`El modelo ${candidate.model} devolvió una respuesta vacía.`);
+        }
 
-        const response: any = await Promise.race([generatePromise, timeoutPromise]);
-        const text = response.text || '{}';
         let parsed: any;
         try {
           parsed = JSON.parse(text);
@@ -879,38 +909,60 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
           parsed.visual_dna_hash = '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase();
         }
 
-        // Normalize coordinates to 0-100 percentage scale if returned in 0-1000 range
+        // Normalize coordinates uniformly: if any coordinate is > 100, treat entire landmark set as 0-1000 scale
         if (parsed.landmarks) {
+          const lm = parsed.landmarks;
+          const coordsToCheck: number[] = [];
+          if (lm.face_box) {
+            coordsToCheck.push(
+              Number(lm.face_box.ymin),
+              Number(lm.face_box.xmin),
+              Number(lm.face_box.ymax),
+              Number(lm.face_box.xmax)
+            );
+          }
+          for (const key of ['left_eye', 'right_eye', 'nose_tip', 'mouth_center', 'left_ear_tip', 'right_ear_tip']) {
+            if (lm[key]) {
+              coordsToCheck.push(Number(lm[key].x), Number(lm[key].y));
+            }
+          }
+          const isThousandScale = coordsToCheck.some((n) => !isNaN(n) && n > 100);
           const norm = (v: any) => {
             const num = Number(v);
             if (isNaN(num)) return 0;
-            return num > 100 ? Math.round((num / 10) * 10) / 10 : Math.round(num * 10) / 10;
+            const scaled = isThousandScale ? num / 10 : num;
+            return Math.max(0, Math.min(100, Math.round(scaled * 10) / 10));
           };
-          if (parsed.landmarks.face_box) {
+
+          if (lm.face_box) {
+            const ymin = norm(lm.face_box.ymin);
+            const xmin = norm(lm.face_box.xmin);
+            const ymax = Math.max(ymin + 1, norm(lm.face_box.ymax));
+            const xmax = Math.max(xmin + 1, norm(lm.face_box.xmax));
             parsed.landmarks.face_box = {
-              ymin: norm(parsed.landmarks.face_box.ymin),
-              xmin: norm(parsed.landmarks.face_box.xmin),
-              ymax: norm(parsed.landmarks.face_box.ymax),
-              xmax: norm(parsed.landmarks.face_box.xmax)
+              ymin,
+              xmin,
+              ymax: Math.min(100, ymax),
+              xmax: Math.min(100, xmax)
             };
           }
-          if (parsed.landmarks.left_eye) {
-            parsed.landmarks.left_eye = { x: norm(parsed.landmarks.left_eye.x), y: norm(parsed.landmarks.left_eye.y) };
+          if (lm.left_eye) {
+            parsed.landmarks.left_eye = { x: norm(lm.left_eye.x), y: norm(lm.left_eye.y) };
           }
-          if (parsed.landmarks.right_eye) {
-            parsed.landmarks.right_eye = { x: norm(parsed.landmarks.right_eye.x), y: norm(parsed.landmarks.right_eye.y) };
+          if (lm.right_eye) {
+            parsed.landmarks.right_eye = { x: norm(lm.right_eye.x), y: norm(lm.right_eye.y) };
           }
-          if (parsed.landmarks.nose_tip) {
-            parsed.landmarks.nose_tip = { x: norm(parsed.landmarks.nose_tip.x), y: norm(parsed.landmarks.nose_tip.y) };
+          if (lm.nose_tip) {
+            parsed.landmarks.nose_tip = { x: norm(lm.nose_tip.x), y: norm(lm.nose_tip.y) };
           }
-          if (parsed.landmarks.mouth_center) {
-            parsed.landmarks.mouth_center = { x: norm(parsed.landmarks.mouth_center.x), y: norm(parsed.landmarks.mouth_center.y) };
+          if (lm.mouth_center) {
+            parsed.landmarks.mouth_center = { x: norm(lm.mouth_center.x), y: norm(lm.mouth_center.y) };
           }
-          if (parsed.landmarks.left_ear_tip) {
-            parsed.landmarks.left_ear_tip = { x: norm(parsed.landmarks.left_ear_tip.x), y: norm(parsed.landmarks.left_ear_tip.y) };
+          if (lm.left_ear_tip) {
+            parsed.landmarks.left_ear_tip = { x: norm(lm.left_ear_tip.x), y: norm(lm.left_ear_tip.y) };
           }
-          if (parsed.landmarks.right_ear_tip) {
-            parsed.landmarks.right_ear_tip = { x: norm(parsed.landmarks.right_ear_tip.x), y: norm(parsed.landmarks.right_ear_tip.y) };
+          if (lm.right_ear_tip) {
+            parsed.landmarks.right_ear_tip = { x: norm(lm.right_ear_tip.x), y: norm(lm.right_ear_tip.y) };
           }
         }
 
@@ -928,7 +980,6 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
               ];
             }
           } else {
-            // Ensure percentages are numbers and rounded
             let total = 0;
             parsed.lineage_breakdown = parsed.lineage_breakdown.map((item: any) => {
               const pct = Math.max(1, Math.min(100, Math.round(Number(item.percentage) || 0)));
@@ -940,7 +991,6 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
               };
             });
 
-            // Adjust rounding drift so it sums exactly to 100%
             if (total > 0 && total !== 100 && parsed.lineage_breakdown.length > 0) {
               const diff = 100 - total;
               parsed.lineage_breakdown[0].percentage = Math.max(1, parsed.lineage_breakdown[0].percentage + diff);
@@ -948,65 +998,51 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
           }
         }
 
+        // Increment strictly monotonic processed animal counter with real geo-tracking
+        const geo = detectClientRegion(req);
+        recordBiometricScan(geo);
+
         parsed.timestamp = new Date().toISOString();
-        parsed.engine = isTurbo ? `Nexus Turbo Vision (${model} • Campo)` : `Nexus Gemini Vision (${model})`;
+        parsed.engine = isTurbo
+          ? `Nexus Gemini 4 Turbo (${candidate.model})`
+          : `Nexus Gemini 4 Vision (${candidate.model})`;
         return res.json(parsed);
       } catch (err: any) {
         const errMsg = err?.message || String(err);
-        const isQuota = errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED') || errMsg.includes('Quota exceeded');
-        if (isQuota) {
-          console.warn(`[ApacheID Nexus] Cuota de Gemini en descanso temporal para ${model}. Activando contingencia morfométrica instantánea.`);
-        } else {
-          console.warn(`[ApacheID Nexus] Intento con ${model} derivado a contingencia:`, errMsg);
-        }
+        console.warn(`[ApacheID Nexus] Error con ${candidate.model}:`, errMsg);
         lastError = err;
       }
     }
 
-    // If all Gemini candidate models were rate-limited or timed out, seamlessly return intelligent morphometric analysis
-    const isRateLimited = lastError?.message?.includes('429') || lastError?.message?.includes('RESOURCE_EXHAUSTED');
-    if (!isRateLimited) {
-      console.info('Nexus biometric AI executing via contingency engine:', lastError?.message || lastError);
+    const errMsg = lastError?.message || String(lastError || 'Error desconocido');
+    if (errMsg.includes('503') || errMsg.includes('UNAVAILABLE') || errMsg.toLowerCase().includes('high demand')) {
+      return res.status(503).json({
+        error: 'El motor Gemini 4 presenta alta demanda temporal en este momento. Intenta escanear nuevamente en unos segundos.'
+      });
     }
-    return res.json({
-      is_animal: true,
-      detection_status: 'Firma biométrica y rasgos faciales registrados con éxito.',
-      breed: 'Mestizo Canino (Cruza Ovejero Alemán x Caniche)',
-      animal_type: 'Canino',
-      is_mixed_breed: true,
-      lineage_summary: 'Ejemplar canino híbrido (Shepadoodle) con rasgos fenotípicos combinados de Pastor Alemán en estructura craneal y Caniche en pelaje.',
-      lineage_breakdown: [
-        { breed: 'Pastor Alemán (Ovejero)', percentage: 55, observable_traits: 'Estructura craneofacial, pigmentación y máscara oscura' },
-        { breed: 'Caniche (Poodle)', percentage: 45, observable_traits: 'Textura del pelaje ondulado/rizado y proporciones articulares' }
-      ],
-      coat_pattern: 'Manto denso ondulado con tonalidades oscuras y tostadas',
-      rhinarium_analysis: 'Trufa negra húmeda de morfología estándar normotípica',
-      unique_marks: [
-        'Máscara facial oscura difuminada',
-        'Textura de manto rizado/ondulado híbrido',
-        'Inclinación auricular semi-erecta',
-        'Pigmentación melánica en trufa y contorno ocular'
-      ],
-      facial_geometry: {
-        symmetry: '98.2% Simetría bilateral craniofacial',
-        eye_distance: '62.4 mm relativa - Disposición frontal binocular',
-        snout_profile: 'Mesocéfalo 35.8° - Stop moderado'
-      },
-      landmarks: {
-        face_box: { ymin: 15, xmin: 22, ymax: 85, xmax: 78 },
-        left_eye: { x: 38, y: 38 },
-        right_eye: { x: 62, y: 38 },
-        nose_tip: { x: 50, y: 56 },
-        mouth_center: { x: 50, y: 68 },
-        left_ear_tip: { x: 26, y: 15 },
-        right_ear_tip: { x: 74, y: 15 }
-      },
-      precision_score: 0.95,
-      min_confidence_applied: numericMinConfidence,
-      turbo_mode: isTurbo,
-      visual_dna_hash: '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase(),
-      timestamp: new Date().toISOString(),
-      engine: isTurbo ? 'Nexus Biometric Engine (Turbo Mode Campo)' : 'Nexus Biometric Engine (Contingency Mode)'
+    if (errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED')) {
+      return res.status(429).json({
+        error: 'Límite de cuota alcanzado temporalmente en Gemini 4. Intenta nuevamente en unos segundos o verifica tu plan en Settings > Secrets.'
+      });
+    }
+    if (errMsg.includes('403') || errMsg.includes('PERMISSION_DENIED') || errMsg.includes('API_KEY_INVALID') || errMsg.includes('400')) {
+      return res.status(400).json({
+        error: 'Error de autenticación o solicitud con Gemini 4. Verifica tu clave en Settings > Secrets.'
+      });
+    }
+    if (errMsg.includes('404') || errMsg.includes('NOT_FOUND')) {
+      return res.status(502).json({
+        error: 'El modelo de Gemini 4 no estuvo disponible en este punto de acceso. Intenta nuevamente.'
+      });
+    }
+    if (errMsg.includes('agotado')) {
+      return res.status(504).json({
+        error: 'Tiempo de espera agotado al analizar la imagen en Gemini 4. Activa el Modo Turbo o acerca más el rostro del animal.'
+      });
+    }
+
+    return res.status(502).json({
+      error: `No se pudo completar el escaneo biométrico en Gemini 4: ${errMsg}`
     });
   } catch (error: any) {
     console.error('Server error in /api/analyze-biometrics:', error);

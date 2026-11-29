@@ -95,6 +95,8 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   } = useAuth();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const staticImageRef = useRef<string | null>(shepadoodleImg);
 
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [biometrics, setBiometrics] = useState<AnimalBiometricsResult | null>(null);
@@ -102,6 +104,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState<string>('');
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [isCameraPermissionDenied, setIsCameraPermissionDenied] = useState(false);
   const [staticImage, setStaticImage] = useState<string | null>(shepadoodleImg);
   const [selectedSampleName, setSelectedSampleName] = useState<string>('Cruza Boyero de Berna x Caniche');
@@ -268,26 +271,55 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
     });
   };
 
+  // Keep refs synchronized with state
+  const updateStaticImage = (val: string | null) => {
+    staticImageRef.current = val;
+    setStaticImage(val);
+  };
+
+  const stopActiveStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setStream(null);
+  };
+
   // Initialize camera stream
-  const startCamera = async (isManualRequest = false) => {
+  const startCamera = async (isManualRequest = false): Promise<boolean> => {
     setCameraError(null);
+    setScanError(null);
     setIsCameraPermissionDenied(false);
     setPreprocessedData(null);
     setBiometrics(null);
+    stopActiveStream();
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      updateStaticImage(shepadoodleImg);
+      setSelectedSampleName('Cruza Boyero de Berna x Caniche');
+      setIsSampleMixed(true);
+      setCameraError('Cámara no soportada en este navegador. Sujeto de prueba cargado para escaneo.');
+      return false;
+    }
+
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: 'environment',
+          facingMode: { ideal: 'environment' },
           width: { ideal: 1280 },
           height: { ideal: 720 }
-        }
+        },
+        audio: false
       });
+      streamRef.current = mediaStream;
       setStream(mediaStream);
-      setStaticImage(null);
+      updateStaticImage(null);
       setIsCameraPermissionDenied(false);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        videoRef.current.play().catch(() => {});
       }
+      return true;
     } catch (err: any) {
       console.warn('Camera access could not be acquired:', err);
       const isDenied =
@@ -299,32 +331,40 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       if (isDenied) {
         setIsCameraPermissionDenied(true);
         setCameraError('Permiso de cámara bloqueado o denegado por el navegador.');
-        // If manual click, keep camera view focused on permission resolution
         if (isManualRequest) {
-          setStaticImage(null);
+          updateStaticImage(null);
         }
       } else {
         setIsCameraPermissionDenied(false);
-        setStaticImage(shepadoodleImg);
-        setSelectedSampleName('Ovejero cruza Caniche (Shepadoodle)');
+        updateStaticImage(shepadoodleImg);
+        setSelectedSampleName('Cruza Boyero de Berna x Caniche');
         setIsSampleMixed(true);
         setCameraError('Cámara en reposo o no disponible en este dispositivo. Sujeto cargado listo para escaneo.');
       }
+      return false;
     }
   };
 
   useEffect(() => {
-    startCamera();
-    // Auto-scan initial sample image after short delay for instant intuitive results
-    const autoScanTimer = setTimeout(() => {
-      analyzeBiometrics();
-    }, 350);
+    let mounted = true;
+    let autoScanTimer: ReturnType<typeof setTimeout> | null = null;
+
+    startCamera(false).then((liveCameraStarted) => {
+      if (!mounted) return;
+      // Only run initial demo scan if live camera did not start and sample image is active
+      if (!liveCameraStarted && staticImageRef.current) {
+        autoScanTimer = setTimeout(() => {
+          if (mounted && staticImageRef.current) {
+            analyzeBiometrics(staticImageRef.current);
+          }
+        }, 200);
+      }
+    });
 
     return () => {
-      clearTimeout(autoScanTimer);
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
-      }
+      mounted = false;
+      if (autoScanTimer) clearTimeout(autoScanTimer);
+      stopActiveStream();
     };
   }, []);
 
@@ -335,68 +375,79 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       const reader = new FileReader();
       reader.onload = (event) => {
         const result = event.target?.result as string;
-        setStaticImage(result);
+        updateStaticImage(result);
         setSelectedSampleName(file.name.replace(/\.[^/.]+$/, ''));
         setIsSampleMixed(false);
         setBiometrics(null);
         setPreprocessedData(null);
-        if (stream) {
-          stream.getTracks().forEach((t) => t.stop());
-          setStream(null);
-        }
+        setScanError(null);
+        setCameraError(null);
+        stopActiveStream();
         setTimeout(() => {
-          analyzeBiometrics();
-        }, 80);
+          analyzeBiometrics(result);
+        }, 60);
       };
       reader.readAsDataURL(file);
     }
+    e.target.value = '';
   };
 
   const selectSample = async (sample: (typeof SAMPLE_SUBJECTS)[0]) => {
     try {
-      setStaticImage(sample.url);
+      updateStaticImage(sample.url);
       setSelectedSampleName(sample.name);
       setIsSampleMixed(!!sample.isMixed);
       setBiometrics(null);
       setPreprocessedData(null);
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-        setStream(null);
-      }
+      setScanError(null);
+      setCameraError(null);
+      stopActiveStream();
       setTimeout(() => {
-        analyzeBiometrics();
-      }, 80);
+        analyzeBiometrics(sample.url);
+      }, 60);
     } catch (e) {
       console.error(e);
     }
   };
 
   // Run Biometrics Scanner with Image Pre-processing Service
-  const analyzeBiometrics = async () => {
+  const analyzeBiometrics = async (overrideSource?: string) => {
     setAnalyzing(true);
-    setCameraError(null);
+    setScanError(null);
     setAnalysisStatus('Capturando fotograma óptico...');
 
     try {
-      let captureSource = '';
+      let captureSource = typeof overrideSource === 'string' ? overrideSource : (staticImageRef.current || '');
 
-      if (staticImage) {
-        captureSource = staticImage;
-      } else if (videoRef.current) {
-        const vw = videoRef.current.videoWidth || 640;
-        const vh = videoRef.current.videoHeight || 480;
+      if (!captureSource && videoRef.current) {
+        const video = videoRef.current;
+        if (video.readyState < 2 || video.videoWidth === 0) {
+          await new Promise<void>((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error('La cámara aún está enfocando. Espera un instante e intenta nuevamente.')), 1500);
+            const onReady = () => {
+              clearTimeout(timeout);
+              resolve();
+            };
+            video.addEventListener('loadeddata', onReady, { once: true });
+          });
+        }
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        if (!vw || !vh) {
+          throw new Error('La cámara no entregó una imagen válida todavía. Intenta nuevamente.');
+        }
+
         const canvas = document.createElement('canvas');
         canvas.width = vw;
         canvas.height = vh;
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
           captureSource = canvas.toDataURL('image/jpeg', 0.92);
-          setStaticImage(captureSource);
-          if (stream) {
-            stream.getTracks().forEach((t) => t.stop());
-            setStream(null);
-          }
+          updateStaticImage(captureSource);
+          setSelectedSampleName('Captura de Cámara en Vivo');
+          stopActiveStream();
         }
       }
 
@@ -423,7 +474,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       }
     } catch (err: any) {
       console.error('Error in ApacheID analysis:', err);
-      setCameraError('Error en el análisis ApacheID: ' + (err.message || 'Error desconocido'));
+      setScanError(err?.message || 'Error desconocido al analizar con Gemini 4.');
     } finally {
       setAnalyzing(false);
       setAnalysisStatus('');
@@ -741,7 +792,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
           </div>
 
           <p className="text-white/60 text-sm mb-6 max-w-sm leading-relaxed">
-            Motor de biometría animal por ADN Visual. Pre-procesamiento de contraste adaptativo y morfometría facial computacional asistida por Gemini 3.8.
+            Motor de biometría animal por ADN Visual. Pre-procesamiento de contraste adaptativo y morfometría facial computacional asistida por Gemini 4.
           </p>
 
           {/* Optical Viewfinder */}
@@ -815,10 +866,11 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
                   <button
                     onClick={() => {
-                      setStaticImage(shepadoodleImg);
-                      setSelectedSampleName('Ovejero cruza Caniche (Shepadoodle)');
+                      updateStaticImage(shepadoodleImg);
+                      setSelectedSampleName('Cruza Boyero de Berna x Caniche');
                       setIsSampleMixed(true);
                       setCameraError(null);
+                      setScanError(null);
                       setIsCameraPermissionDenied(false);
                     }}
                     className="px-3 py-2 rounded-xl bg-black/50 hover:bg-black/80 text-white/70 hover:text-white text-xs font-mono transition-all border border-white/10 cursor-pointer"
@@ -838,14 +890,119 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
               className={`w-full h-full object-cover transition-opacity ${staticImage ? 'hidden' : 'block'}`}
             />
 
-            {/* Static Image / Sample Display (With toggle for enhanced view) */}
+            {/* Static Image / Sample Display (centered exact-aspect wrapper so landmark % align 1:1) */}
             {currentDisplayImage && (
-              <img
-                src={currentDisplayImage}
-                alt="Sujeto de prueba"
-                crossOrigin="anonymous"
-                className="w-full h-full object-cover"
-              />
+              <div className="w-full h-full flex items-center justify-center bg-black">
+                <div className="relative inline-flex items-center justify-center max-w-full max-h-full">
+                  <img
+                    src={currentDisplayImage}
+                    alt="Sujeto de prueba"
+                    crossOrigin="anonymous"
+                    className="max-w-full max-h-full w-auto h-auto object-contain block"
+                  />
+
+                  {/* BIOMETRIC LANDMARKS OVERLAY (Aligned 1:1 with the analyzed image) */}
+                  {biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && (
+                    <div className="absolute inset-0 z-10 pointer-events-none">
+                      {/* Face Bounding Box */}
+                      {biometrics.landmarks.face_box && (
+                        <div
+                          className="absolute border border-emerald-400/80 bg-emerald-400/5 rounded-lg shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all duration-500"
+                          style={{
+                            top: `${biometrics.landmarks.face_box.ymin}%`,
+                            left: `${biometrics.landmarks.face_box.xmin}%`,
+                            width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
+                            height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
+                          }}
+                        >
+                          <div className="absolute -top-5 left-1 text-[9px] font-mono text-emerald-400 bg-black/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
+                            ROSTRO • [{(biometrics.precision_score * 100).toFixed(0)}%]
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Left Eye Reticle */}
+                      {biometrics.landmarks.left_eye && (
+                        <div
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                          style={{
+                            left: `${biometrics.landmarks.left_eye.x}%`,
+                            top: `${biometrics.landmarks.left_eye.y}%`
+                          }}
+                        >
+                          <div className="w-5 h-5 rounded-full border border-cyan-400 animate-ping opacity-75" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_cyan]" />
+                          <span className="absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/70 px-1 rounded whitespace-nowrap">
+                            OJO IZQ
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Right Eye Reticle */}
+                      {biometrics.landmarks.right_eye && (
+                        <div
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                          style={{
+                            left: `${biometrics.landmarks.right_eye.x}%`,
+                            top: `${biometrics.landmarks.right_eye.y}%`
+                          }}
+                        >
+                          <div className="w-5 h-5 rounded-full border border-cyan-400 animate-ping opacity-75" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_cyan]" />
+                          <span className="absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/70 px-1 rounded whitespace-nowrap">
+                            OJO DER
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Inter-pupillary Connecting Line */}
+                      {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && (
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                          <line
+                            x1={`${biometrics.landmarks.left_eye.x}%`}
+                            y1={`${biometrics.landmarks.left_eye.y}%`}
+                            x2={`${biometrics.landmarks.right_eye.x}%`}
+                            y2={`${biometrics.landmarks.right_eye.y}%`}
+                            stroke="#22d3ee"
+                            strokeWidth="1.5"
+                            strokeDasharray="3 3"
+                          />
+                        </svg>
+                      )}
+
+                      {/* Nose Tip / Rhinarium Reticle */}
+                      {biometrics.landmarks.nose_tip && (
+                        <div
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                          style={{
+                            left: `${biometrics.landmarks.nose_tip.x}%`,
+                            top: `${biometrics.landmarks.nose_tip.y}%`
+                          }}
+                        >
+                          <div className="w-3.5 h-3.5 rounded-full border-2 border-emerald-400 bg-emerald-400/30 shadow-[0_0_10px_#10b981]" />
+                          <span className="absolute top-3 text-[8px] font-mono text-emerald-300 bg-black/70 px-1 rounded whitespace-nowrap">
+                            TRUFA / RHINARIUM
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Craniofacial Bridge Vector (Eyes Midpoint to Nose) */}
+                      {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && biometrics.landmarks.nose_tip && (
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                          <line
+                            x1={`${(biometrics.landmarks.left_eye.x + biometrics.landmarks.right_eye.x) / 2}%`}
+                            y1={`${(biometrics.landmarks.left_eye.y + biometrics.landmarks.right_eye.y) / 2}%`}
+                            x2={`${biometrics.landmarks.nose_tip.x}%`}
+                            y2={`${biometrics.landmarks.nose_tip.y}%`}
+                            stroke="#10b981"
+                            strokeWidth="1.5"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
 
             {/* Cybernetic HUD Targeting Reticle & Scanning Beam */}
@@ -941,7 +1098,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                         className="bg-black/80 border border-emerald-500/50 text-emerald-400 text-[9px] font-mono px-2 py-0.5 rounded flex items-center gap-1.5 shadow"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>BIO-SCAN ACTIVO: GEMINI 3.8</span>
+                        <span>BIO-SCAN ACTIVO: GEMINI 4</span>
                       </motion.div>
                     </div>
 
@@ -955,107 +1112,6 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       </motion.div>
                     </div>
                   </>
-                )}
-
-                {/* BIOMETRIC LANDMARKS OVERLAY (Generated by AI / Morphometry) */}
-                {biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && (
-                  <div className="absolute inset-0 z-10 pointer-events-none">
-                    {/* Face Bounding Box */}
-                    {biometrics.landmarks.face_box && (
-                      <div
-                        className="absolute border border-emerald-400/80 bg-emerald-400/5 rounded-lg shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all duration-500"
-                        style={{
-                          top: `${biometrics.landmarks.face_box.ymin}%`,
-                          left: `${biometrics.landmarks.face_box.xmin}%`,
-                          width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
-                          height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
-                        }}
-                      >
-                        <div className="absolute -top-5 left-1 text-[9px] font-mono text-emerald-400 bg-black/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
-                          ROSTRO • [{(biometrics.precision_score * 100).toFixed(0)}%]
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Left Eye Reticle */}
-                    {biometrics.landmarks.left_eye && (
-                      <div
-                        className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                        style={{
-                          left: `${biometrics.landmarks.left_eye.x}%`,
-                          top: `${biometrics.landmarks.left_eye.y}%`
-                        }}
-                      >
-                        <div className="w-5 h-5 rounded-full border border-cyan-400 animate-ping opacity-75" />
-                        <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_cyan]" />
-                        <span className="absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/70 px-1 rounded whitespace-nowrap">
-                          OJO IZQ
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Right Eye Reticle */}
-                    {biometrics.landmarks.right_eye && (
-                      <div
-                        className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                        style={{
-                          left: `${biometrics.landmarks.right_eye.x}%`,
-                          top: `${biometrics.landmarks.right_eye.y}%`
-                        }}
-                      >
-                        <div className="w-5 h-5 rounded-full border border-cyan-400 animate-ping opacity-75" />
-                        <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_cyan]" />
-                        <span className="absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/70 px-1 rounded whitespace-nowrap">
-                          OJO DER
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Inter-pupillary Connecting Line */}
-                    {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && (
-                      <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                        <line
-                          x1={`${biometrics.landmarks.left_eye.x}%`}
-                          y1={`${biometrics.landmarks.left_eye.y}%`}
-                          x2={`${biometrics.landmarks.right_eye.x}%`}
-                          y2={`${biometrics.landmarks.right_eye.y}%`}
-                          stroke="#22d3ee"
-                          strokeWidth="1.5"
-                          strokeDasharray="3 3"
-                        />
-                      </svg>
-                    )}
-
-                    {/* Nose Tip / Rhinarium Reticle */}
-                    {biometrics.landmarks.nose_tip && (
-                      <div
-                        className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                        style={{
-                          left: `${biometrics.landmarks.nose_tip.x}%`,
-                          top: `${biometrics.landmarks.nose_tip.y}%`
-                        }}
-                      >
-                        <div className="w-3.5 h-3.5 rounded-full border-2 border-emerald-400 bg-emerald-400/30 shadow-[0_0_10px_#10b981]" />
-                        <span className="absolute top-3 text-[8px] font-mono text-emerald-300 bg-black/70 px-1 rounded whitespace-nowrap">
-                          TRUFA / RHINARIUM
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Craniofacial Bridge Vector (Eyes Midpoint to Nose) */}
-                    {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && biometrics.landmarks.nose_tip && (
-                      <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                        <line
-                          x1={`${(biometrics.landmarks.left_eye.x + biometrics.landmarks.right_eye.x) / 2}%`}
-                          y1={`${(biometrics.landmarks.left_eye.y + biometrics.landmarks.right_eye.y) / 2}%`}
-                          x2={`${biometrics.landmarks.nose_tip.x}%`}
-                          y2={`${biometrics.landmarks.nose_tip.y}%`}
-                          stroke="#10b981"
-                          strokeWidth="1.5"
-                        />
-                      </svg>
-                    )}
-                  </div>
                 )}
               </div>
             </div>
@@ -1281,10 +1337,31 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             </div>
           )}
 
+          {/* Visible Scan Error Alert (when Gemini 4 / network returns an error) */}
+          {scanError && (
+            <div className="mb-4 bg-red-500/10 border border-red-500/30 rounded-xl p-3.5 flex items-start gap-3 text-xs">
+              <TriangleAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <div className="flex-1 text-red-200 leading-relaxed">
+                <div className="font-bold text-red-300 font-mono uppercase text-[10px] mb-0.5">
+                  Error en Escaneo Biométrico (Gemini 4)
+                </div>
+                <span>{scanError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setScanError(null)}
+                className="text-red-300/70 hover:text-white cursor-pointer"
+                aria-label="Cerrar error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           {/* Action Button: Scan */}
           <button
             id="btn-scan-adn"
-            onClick={analyzeBiometrics}
+            onClick={() => analyzeBiometrics()}
             disabled={analyzing || (!stream && !staticImage)}
             className="w-full bg-emerald-500 text-black px-6 py-4 rounded-xl font-bold text-sm tracking-tight hover:scale-[1.01] active:scale-95 transition-all shadow-xl shadow-emerald-500/20 disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-3 cursor-pointer"
           >
@@ -1296,7 +1373,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             ) : (
               <>
                 <Crosshair className="w-5 h-5" />
-                <span>INICIAR ESCANEO BIOMÉTRICO (AI)</span>
+                <span>INICIAR ESCANEO BIOMÉTRICO (GEMINI 4)</span>
               </>
             )}
           </button>
@@ -1644,7 +1721,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       {biometrics.is_mixed_breed ? (
                         <span className="text-[10px] font-mono font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
                           <GitMerge className="w-3 h-3 text-amber-400" />
-                          Cruza Detectada: Boyero de Berna x Caniche
+                          Cruza Detectada: {biometrics.breed}
                         </span>
                       ) : (
                         <span className="text-[10px] font-mono font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
@@ -1659,10 +1736,10 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                         src={currentDisplayImage || staticImage || shepadoodleImg}
                         alt={`Fotograma de ${biometrics.breed}`}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                       />
 
-                      {/* Cybernetic HUD Target Crosshairs on Scanned Dog */}
+                      {/* Cybernetic HUD Target Crosshairs on Scanned Animal */}
                       <div className="absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-emerald-400 pointer-events-none" />
                       <div className="absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-emerald-400 pointer-events-none" />
                       <div className="absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-emerald-400 pointer-events-none" />
@@ -1685,7 +1762,8 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl flex items-start gap-2.5">
                         <GitMerge className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                         <div className="text-xs text-amber-200/90 leading-relaxed font-sans">
-                          <span className="font-bold text-amber-300">Cruza / Mestizaje Identificado:</span> Patrón fenotípico mixto evidente en el fotograma analizado (por ejemplo, conformación cráneo-facial y manto híbrido de Ovejero Alemán con Caniche).
+                          <span className="font-bold text-amber-300">Cruza / Mestizaje Identificado:</span>{' '}
+                          {biometrics.lineage_summary || 'Patrón fenotípico mixto detectado en el fotograma analizado.'}
                         </div>
                       </div>
                     )}
@@ -2277,7 +2355,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   </div>
                   <ul className="list-disc list-inside text-xs text-white/70 space-y-1.5">
                     <li><strong className="text-white">Firma HMAC SHA-256 Inmutable:</strong> Cada mascota registrada recibe un hash criptográfico único derivado de su ADN visual y la API Key privada del usuario.</li>
-                    <li><strong className="text-white">Zero Secret Leakage:</strong> Las llamadas al motor Gemini 3.8 se ejecutan 100% en backend aislado con cabeceras de seguridad; la API Key maestra nunca viaja al navegador.</li>
+                    <li><strong className="text-white">Zero Secret Leakage:</strong> Las llamadas al motor Gemini 4 se ejecutan 100% en backend aislado con cabeceras de seguridad; la API Key maestra nunca viaja al navegador.</li>
                     <li><strong className="text-white">Conteo Monotónico Real:</strong> Registro de escaneos continuo y persistente que nunca vuelve a cero y audita cada solicitud zootécnica.</li>
                   </ul>
                 </div>

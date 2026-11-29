@@ -1,10 +1,10 @@
 {
-  "totalProcessedAnimals": 1432,
+  "totalProcessedAnimals": 1433,
   "scansByCountry": {
     "AR": {
       "name": "Argentina",
       "code": "AR",
-      "count": 896,
+      "count": 897,
       "regionName": "Nodo Cono Sur"
     },
     "CL": {
@@ -45,7 +45,7 @@
     }
   },
   "scansByRegion": {
-    "Nodo Cono Sur": 1174,
+    "Nodo Cono Sur": 1175,
     "Nodo Andino": 192,
     "Nodo Internacional": 66
   }

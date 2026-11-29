@@ -18,33 +18,43 @@ export interface PreprocessedImageResult {
 }
 
 /**
- * Loads an image from any URL or Base64 into an HTMLImageElement safely
+ * Loads an image from any URL or Base64 into an HTMLImageElement safely,
+ * converting remote URLs to blob/data URLs if CORS blocks direct canvas access.
  */
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    // Try anonymous crossOrigin first for remote URLs
-    if (src.startsWith('http://') || src.startsWith('https://')) {
-      img.crossOrigin = 'anonymous';
+async function loadImage(src: string): Promise<HTMLImageElement> {
+  const tryLoad = (url: string, withCors: boolean) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      if (withCors && (url.startsWith('http://') || url.startsWith('https://'))) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Image load failed'));
+      img.src = url;
+    });
+
+  try {
+    return await tryLoad(src, true);
+  } catch {
+    if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/')) {
+      try {
+        const resp = await fetch(src);
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          try {
+            const loaded = await tryLoad(objectUrl, false);
+            return loaded;
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        }
+      } catch {
+        // continue to non-CORS retry
+      }
     }
-    img.onload = () => resolve(img);
-    img.onerror = () => {
-      // If CORS anonymous failed, try without crossOrigin attribute
-      const retryImg = new Image();
-      retryImg.onload = () => resolve(retryImg);
-      retryImg.onerror = () => {
-        // Fallback: create an empty dummy image so process never crashes
-        const dummyCanvas = document.createElement('canvas');
-        dummyCanvas.width = 400;
-        dummyCanvas.height = 300;
-        const dummyImg = new Image();
-        dummyImg.onload = () => resolve(dummyImg);
-        dummyImg.src = dummyCanvas.toDataURL();
-      };
-      retryImg.src = src;
-    };
-    img.src = src;
-  });
+    return await tryLoad(src, false);
+  }
 }
 
 /**
@@ -170,10 +180,14 @@ export async function preprocessBiometricImage(
   let targetWidth = img.naturalWidth || img.width;
   let targetHeight = img.naturalHeight || img.height;
 
+  if (!targetWidth || !targetHeight) {
+    throw new Error('No se pudieron leer las dimensiones de la imagen seleccionada.');
+  }
+
   if (targetWidth > maxWidth || targetHeight > maxHeight) {
     const ratio = Math.min(maxWidth / targetWidth, maxHeight / targetHeight);
-    targetWidth = Math.round(targetWidth * ratio);
-    targetHeight = Math.round(targetHeight * ratio);
+    targetWidth = Math.max(1, Math.round(targetWidth * ratio));
+    targetHeight = Math.max(1, Math.round(targetHeight * ratio));
   }
 
   // Create high-fidelity canvas
@@ -219,17 +233,19 @@ export async function preprocessBiometricImage(
     console.warn('Canvas pixel manipulation bypassed (CORS / tainted):', canvasErr);
   }
 
-  const mimeType = 'image/jpeg';
+  let mimeType = 'image/jpeg';
   let processedDataUrl = imageSrc;
   let processedBase64 = '';
 
   try {
     processedDataUrl = canvas.toDataURL(mimeType, quality);
-    processedBase64 = processedDataUrl.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
+    processedBase64 = processedDataUrl.replace(/^data:image\/[^;]+;base64,/, '');
   } catch (taintedErr) {
     console.warn('Canvas toDataURL bypassed:', taintedErr);
     if (imageSrc.startsWith('data:image')) {
-      processedBase64 = imageSrc.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
+      const mimeMatch = imageSrc.match(/^data:(image\/[^;]+);base64,/);
+      if (mimeMatch) mimeType = mimeMatch[1];
+      processedBase64 = imageSrc.replace(/^data:image\/[^;]+;base64,/, '');
     }
   }
 
@@ -237,17 +253,28 @@ export async function preprocessBiometricImage(
   if (!processedBase64 && (imageSrc.startsWith('http://') || imageSrc.startsWith('https://') || imageSrc.startsWith('/'))) {
     try {
       const resp = await fetch(imageSrc);
-      const blob = await resp.blob();
-      const readerData = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(blob);
-      });
-      processedDataUrl = readerData;
-      processedBase64 = readerData.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
+      if (resp.ok) {
+        const blob = await resp.blob();
+        if (blob.type && blob.type.startsWith('image/')) {
+          mimeType = blob.type;
+        }
+        const readerData = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+        const mimeMatch = readerData.match(/^data:(image\/[^;]+);base64,/);
+        if (mimeMatch) mimeType = mimeMatch[1];
+        processedDataUrl = readerData;
+        processedBase64 = readerData.replace(/^data:image\/[^;]+;base64,/, '');
+      }
     } catch (fetchErr) {
       console.warn('Could not fetch image blob for base64:', fetchErr);
     }
+  }
+
+  if (!processedBase64) {
+    throw new Error('No se pudo codificar la imagen para el escaneo. Intenta subir otra fotografía o usar la cámara.');
   }
 
   const metrics: ImageQualityMetrics = {

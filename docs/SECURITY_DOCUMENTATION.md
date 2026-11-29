@@ -12,7 +12,7 @@ ApacheID es una infraestructura de biometría animal y control de titularidad in
 
 El sistema fusiona:
 1. **Pre-procesamiento Óptico Adaptativo**: Calibración en cliente de contraste dinámico, nitidez de alta frecuencia y análisis de simetría craniofacial.
-2. **Inferencia Multimodal Gemini 3.8**: Detección biométrica asistida de marcas únicas, trufa (*rhinarium*), cálculo morfométrico de simetría bilateral e identificación de cruzas/linajes híbridos con desglose porcentual.
+2. **Inferencia Multimodal Gemini 4**: Detección biométrica asistida de marcas únicas, trufa (*rhinarium*), cálculo morfométrico de simetría bilateral e identificación de cruzas/linajes híbridos con desglose porcentual.
 3. **Firma Criptográfica HMAC & ADN Visual**: Sellado digital inmutable mediante clave de seguridad del usuario (API Key) y codificación SHA-256 / HMAC.
 4. **Telemetría y Conteo Monotónico Real**: Conteo estricto y persistente desde el día cero almacenado en almacenamiento seguro.
 
@@ -21,7 +21,7 @@ El sistema fusiona:
 ## 2. PILARES DE SEGURIDAD Y PRIVACIDAD
 
 ### 2.1. Protección de Datos y Privacidad del Usuario (GDPR / Leyes Locales)
-- **Zero-Secret Exposure en Cliente**: Todas las credenciales maestras y llamadas al modelo Gemini 3.8 residen exclusivamente en el entorno seguro de backend (`server.ts`). El frontend nunca recibe ni almacena claves privadas del sistema.
+- **Zero-Secret Exposure en Cliente**: Todas las credenciales maestras y llamadas al modelo Gemini 4 residen exclusivamente en el entorno seguro de backend (`server.ts`). El frontend nunca recibe ni almacena claves privadas del sistema.
 - **API Keys Individuales de Usuario**: Cada titular registrado genera de manera determinista una clave criptográfica de 256 bits (`ak_live_...`) que permite firmar digitalmente cada certificado de titularidad. El titular puede revocar y regenerar su clave en cualquier momento.
 - **Sanitización de Datos**: Toda información sensible (hashes de contraseña, sales criptográficas y tokens de sesión) es eliminada de las respuestas API públicas mediante la función `sanitizeUser()`.
 
@@ -84,7 +84,7 @@ Para que la aplicación funcione en pantalla completa sin barra de navegación d
    - **Idioma predeterminado**: Español
    - **Tipo**: Aplicación (Gratis / Con servicios premium)
 3. Subir el archivo generado `app-release-bundle.aab`.
-4. Completar la ficha de Play Store con capturas de pantalla, descripción de Gemini 3.8 y enlace a la política de privacidad.
+4. Completar la ficha de Play Store con capturas de pantalla, descripción de Gemini 4 y enlace a la política de privacidad.
 5. Enviar a revisión para publicación a nivel mundial.
 
 ---

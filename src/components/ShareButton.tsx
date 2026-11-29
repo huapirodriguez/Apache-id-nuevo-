@@ -8,7 +8,7 @@ export function ShareButton() {
     const shareUrl = window.location.href;
     const shareData = {
       title: 'ApacheID v2.0 - Second Bit',
-      text: 'Identificación Biométrica de Animales y Cruzas con IA Gemini 3.8. Registrá y certificá a tu mascota en la red ApacheID.',
+      text: 'Identificación Biométrica de Animales y Cruzas con IA Gemini 4. Registrá y certificá a tu mascota en la red ApacheID.',
       url: shareUrl
     };
 
