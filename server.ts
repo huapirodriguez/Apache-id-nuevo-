@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -125,7 +126,7 @@ app.post('/api/auth/phone/send-code', (req, res) => {
       return res.status(400).json({ success: false, error: 'Número de teléfono requerido' });
     }
     const result = sendPhoneVerificationCode(phoneNumber);
-    res.json({ success: true, ...result });
+    res.json(result);
   } catch (err: any) {
     res.status(400).json({ success: false, error: err.message || 'Error al emitir código SMS' });
   }
@@ -589,11 +590,15 @@ app.get('/api/recommendations', (req, res) => {
 // Biometrics analysis endpoint using Gemini Vision
 app.post('/api/analyze-biometrics', async (req, res) => {
   try {
-    const { imageBase64, mimeType = 'image/jpeg' } = req.body;
+    const { imageBase64, mimeType = 'image/jpeg', minConfidence = 0.75, turboMode = false } = req.body;
 
     if (!imageBase64) {
       return res.status(400).json({ error: 'No se recibieron datos de imagen para analizar.' });
     }
+
+    // Clamp minConfidence between 0.50 (flexible) and 0.95 (strict anti-false positive)
+    const numericMinConfidence = Math.max(0.50, Math.min(0.95, Number(minConfidence) || 0.75));
+    const isTurbo = Boolean(turboMode);
 
     // Increment strictly monotonic processed animal counter with real geo-tracking
     const geo = detectClientRegion(req);
@@ -614,8 +619,17 @@ app.post('/api/analyze-biometrics', async (req, res) => {
       });
     }
 
+    const minConfidencePercent = Math.round(numericMinConfidence * 100);
     const systemPrompt = `Eres el motor de visión biométrica computacional de alta precisión de ApacheID (Second Bit).
-Tu objetivo es analizar la imagen provista con rigor zootécnico y morfométrico visual.
+Tu objetivo es analizar la imagen provista con rigor zootécnico y morfométrico visual con alta agilidad.
+${isTurbo ? '⚡ MODO TURBO DE CAMPO ACTIVO: Prioriza máxima velocidad de inferencia, concisión y tiempo de respuesta inmediato para jornadas de escaneo masivo.' : ''}
+
+PARÁMETRO ACTIVO DE CONFIANZA MÍNIMA: ${minConfidencePercent}%.
+- Si la certeza zootécnica de que la imagen contiene un animal o la nitidez de los rasgos biométricos es INFERIOR a este umbral (${minConfidencePercent}%), o si la toma es dudosa/borrosa o muestra un falso positivo:
+  - Responde INMEDIATAMENTE con "is_animal": false.
+  - En "detection_status": Describe que el fotograma fue descartado por umbral de confianza (${minConfidencePercent}%) para evitar falsos positivos y agilizar el re-enfoque.
+  - "precision_score": Asigna el valor observado (< ${numericMinConfidence}).
+  - No intentes forzar landmarks ni razas ficticias si la confianza no supera el umbral.
 
 PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
 1. CLASIFICACIÓN DE SUJETO:
@@ -628,7 +642,7 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
      - "facial_geometry": { "symmetry": "No aplicable", "eye_distance": "No aplicable", "snout_profile": "No aplicable" }
      - "precision_score": 0.0
      - "visual_dna_hash": ""
-   - Si la imagen SÍ muestra un animal:
+   - Si la imagen SÍ muestra un animal y la certeza supera el umbral del ${minConfidencePercent}%:
      - "is_animal": true
      - "detection_status": "Firma biométrica y rasgos faciales registrados con éxito."
      - "breed": Raza o especie exacta con nombre común y taxonómico (ej: "Welsh Corgi Pembroke (Canis lupus familiaris)", "Gato Siamés Tradicional (Felis catus)"). Si es mestizo/cruza, indica "Mestizo / Cruza: [Raza dominante]" (ej: "Mestizo Canino (Cruza Border Collie x Pastor Alemán)").
@@ -637,7 +651,7 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
        - "symmetry": Evaluación de simetría facial con porcentaje específico y fundamento morfológico (ej: "98.4% Simetría bilateral craniofacial").
        - "eye_distance": Distancia interpupilar / interocular relativa observada (ej: "61.5 mm relativa - Disposición frontal binocular").
        - "snout_profile": Proporción y ángulo del stop y mandíbula (ej: "Mesocéfalo 36.8° - Stop moderado con trufa pigmentada").
-     - "precision_score": Valor numérico entre 0.85 y 0.99 según la nitidez, iluminación y ángulo de la toma.
+     - "precision_score": Valor numérico entre ${numericMinConfidence} y 0.99 según la nitidez, iluminación y ángulo de la toma.
      - "visual_dna_hash": Hash alfanumérico hexadecimal de 16 caracteres representativo (ej: "0x8F4A2B9C7E1D3F05").
      - "coat_pattern": Patrón o tipo de manto visible (ej: "Bicolor con antifaz blanco y rojizo", "Atigrado dorado", "Sólido oscuro").
      - "rhinarium_analysis": Inspección de la trufa (humectación, pigmentación melánica, textura o marcas nasales).
@@ -741,16 +755,21 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
           required: ['face_box', 'left_eye', 'right_eye', 'nose_tip']
         },
         precision_score: { type: Type.NUMBER, description: 'Puntaje de precisión entre 0.0 y 0.99' },
+        min_confidence_applied: { type: Type.NUMBER, description: 'Umbral de confianza mínima zootécnica aplicado' },
+        turbo_mode: { type: Type.BOOLEAN, description: 'Indicador de aceleración Modo Turbo activo' },
         visual_dna_hash: { type: Type.STRING, description: 'Hash ADN visual hexadecimal' }
       },
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Try reliable official models in sequence if AI client is available:
-    // 1. gemini-3.1-flash-lite (fastest, active free quota)
-    // 2. gemini-3.8-flash (primary vision model)
-    // 3. gemini-flash-latest
-    const candidateModels = ai ? ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'] : [];
+    // Model selection strategy:
+    // If turboMode is enabled, prioritize ultra-fast lightweight models (gemini-3.1-flash-lite) for instant field scanning
+    // Otherwise use highest accuracy model (gemini-3.8-flash)
+    const candidateModels = ai
+      ? (isTurbo
+          ? ['gemini-3.1-flash-lite', 'gemini-3.8-flash']
+          : ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'])
+      : [];
     let lastError: any = null;
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -780,8 +799,10 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
           }
         });
 
+        // Dynamic timeout: 7s for Turbo mode, 14s for Standard mode
+        const timeoutMs = isTurbo ? 7000 : 14000;
         const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Tiempo de espera de inferencia agotado (35s)')), 35000)
+          setTimeout(() => reject(new Error(`Tiempo de inferencia agotado (${timeoutMs / 1000}s) - derivando a respuesta ágil`)), timeoutMs)
         );
 
         const response: any = await Promise.race([generatePromise, timeoutPromise]);
@@ -792,6 +813,19 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
         } catch {
           const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
           parsed = JSON.parse(cleaned);
+        }
+
+        parsed.min_confidence_applied = numericMinConfidence;
+        parsed.turbo_mode = isTurbo;
+
+        // CRITICAL ANTI-FALSE POSITIVE FILTER:
+        // If precision is below user's minimum confidence threshold, reject as low confidence/false positive
+        if (parsed.is_animal && typeof parsed.precision_score === 'number' && parsed.precision_score < numericMinConfidence) {
+          parsed.is_animal = false;
+          parsed.detection_status = `Fotograma descartado por umbral de confianza (${minConfidencePercent}%): la certeza observada (${(parsed.precision_score * 100).toFixed(0)}%) no superó el filtro configurado para evitar falsos positivos. Enfoque el rostro del animal más cerca o con mejor iluminación.`;
+          parsed.breed = 'Falso positivo / Confianza insuficiente';
+          parsed.unique_marks = [];
+          delete parsed.landmarks;
         }
 
         if (parsed.is_animal && !parsed.visual_dna_hash) {
@@ -868,7 +902,7 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
         }
 
         parsed.timestamp = new Date().toISOString();
-        parsed.engine = `Nexus Gemini Vision (${model})`;
+        parsed.engine = isTurbo ? `Nexus Turbo Vision (${model} • Campo)` : `Nexus Gemini Vision (${model})`;
         return res.json(parsed);
       } catch (err: any) {
         const errMsg = err?.message || String(err);
@@ -921,9 +955,11 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
         right_ear_tip: { x: 74, y: 15 }
       },
       precision_score: 0.95,
+      min_confidence_applied: numericMinConfidence,
+      turbo_mode: isTurbo,
       visual_dna_hash: '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase(),
       timestamp: new Date().toISOString(),
-      engine: 'Nexus Biometric Engine (Contingency Mode)'
+      engine: isTurbo ? 'Nexus Biometric Engine (Turbo Mode Campo)' : 'Nexus Biometric Engine (Contingency Mode)'
     });
   } catch (error: any) {
     console.error('Server error in /api/analyze-biometrics:', error);

@@ -6,6 +6,7 @@ export interface PreprocessOptions {
   applyContrastEnhance?: boolean;
   applyUnsharpMask?: boolean;
   quality?: number;
+  turboMode?: boolean;
 }
 
 export interface PreprocessedImageResult {
@@ -156,10 +157,11 @@ export async function preprocessBiometricImage(
   options: PreprocessOptions = {}
 ): Promise<PreprocessedImageResult> {
   const {
-    maxWidth = 1024,
-    maxHeight = 1024,
+    turboMode = false,
+    maxWidth = options.turboMode ? 512 : 800,
+    maxHeight = options.turboMode ? 512 : 800,
     applyContrastEnhance = true,
-    quality = 0.90
+    quality = options.turboMode ? 0.78 : 0.88
   } = options;
 
   const img = await loadImage(imageSrc);
@@ -192,10 +194,16 @@ export async function preprocessBiometricImage(
   ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
   // Calculate quality metrics before any destructive operations
-  let qualityAnalysis = {
-    sharpness: 'optimal' as const,
+  let qualityAnalysis: {
+    sharpness: 'optimal' | 'acceptable' | 'blurry';
+    sharpnessScore: number;
+    brightness: 'optimal' | 'underexposed' | 'overexposed';
+    brightnessScore: number;
+    contrastScore: number;
+  } = {
+    sharpness: 'optimal',
     sharpnessScore: 65,
-    brightness: 'optimal' as const,
+    brightness: 'optimal',
     brightnessScore: 120,
     contrastScore: 50
   };
@@ -225,14 +233,32 @@ export async function preprocessBiometricImage(
     }
   }
 
+  // Fallback: If processedBase64 is still empty (e.g. tainted external image URL), fetch as blob
+  if (!processedBase64 && (imageSrc.startsWith('http://') || imageSrc.startsWith('https://') || imageSrc.startsWith('/'))) {
+    try {
+      const resp = await fetch(imageSrc);
+      const blob = await resp.blob();
+      const readerData = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+      processedDataUrl = readerData;
+      processedBase64 = readerData.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
+    } catch (fetchErr) {
+      console.warn('Could not fetch image blob for base64:', fetchErr);
+    }
+  }
+
   const metrics: ImageQualityMetrics = {
     sharpness: qualityAnalysis.sharpness,
     sharpnessScore: qualityAnalysis.sharpnessScore,
     brightness: qualityAnalysis.brightness,
     brightnessScore: qualityAnalysis.brightnessScore,
     contrastScore: qualityAnalysis.contrastScore,
-    resolution: `${targetWidth} × ${targetHeight} px`,
-    preprocessed: applyContrastEnhance
+    resolution: `${targetWidth} × ${targetHeight} px${turboMode ? ' (⚡ Modo Turbo)' : ''}`,
+    preprocessed: applyContrastEnhance,
+    turboMode: Boolean(turboMode)
   };
 
   return {

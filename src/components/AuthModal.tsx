@@ -626,7 +626,9 @@ export default function AuthModal() {
                       {otpDigits.map((digit, idx) => (
                         <input
                           key={idx}
-                          ref={(el) => (otpInputsRef.current[idx] = el)}
+                          ref={(el) => {
+                            otpInputsRef.current[idx] = el;
+                          }}
                           type="text"
                           inputMode="numeric"
                           maxLength={1}

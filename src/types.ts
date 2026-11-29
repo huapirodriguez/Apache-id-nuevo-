@@ -28,6 +28,7 @@ export interface ImageQualityMetrics {
   contrastScore: number;
   resolution: string;
   preprocessed: boolean;
+  turboMode?: boolean;
 }
 
 export interface BreedLineageItem {
@@ -56,6 +57,8 @@ export interface AnimalBiometricsResult {
   };
   landmarks?: BiometricLandmarks;
   precision_score: number;
+  min_confidence_applied?: number;
+  turbo_mode?: boolean;
   visual_dna_hash?: string;
   confidence_rating?: string;
   timestamp?: string;

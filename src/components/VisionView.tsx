@@ -29,7 +29,8 @@ import {
   MapPin,
   TrendingUp,
   FileText,
-  HelpCircle
+  HelpCircle,
+  Zap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -229,6 +230,43 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [showMesh, setShowMesh] = useState(true);
   const [showEnhancedView, setShowEnhancedView] = useState(false);
   const [autoEnhance, setAutoEnhance] = useState(true);
+  const [minConfidence, setMinConfidence] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('apacheid_min_confidence');
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 0.50 && parsed <= 0.95) return parsed;
+      }
+    } catch {}
+    return 0.75;
+  });
+
+  const handleMinConfidenceChange = (val: number) => {
+    const clamped = Math.max(0.50, Math.min(0.95, Math.round(val * 100) / 100));
+    setMinConfidence(clamped);
+    try {
+      localStorage.setItem('apacheid_min_confidence', String(clamped));
+    } catch {}
+  };
+
+  // Turbo Mode for rapid field scanning (reduces capture resolution to 512px)
+  const [turboMode, setTurboMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('apacheid_turbo_mode') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleTurboModeToggle = () => {
+    setTurboMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('apacheid_turbo_mode', String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   // Initialize camera stream
   const startCamera = async (isManualRequest = false) => {
@@ -368,6 +406,8 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
       const { result, preprocessed } = await scanAnimalBiometrics(captureSource, {
         enableEnhancement: autoEnhance,
+        minConfidence,
+        turboMode,
         onProgress: (_step, detail) => {
           if (detail) setAnalysisStatus(detail);
         }
@@ -1027,6 +1067,25 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   FILTRO BIOMÉTRICO ACTIVO
                 </span>
               )}
+              {/* Turbo Mode Active HUD Tag */}
+              {turboMode && (
+                <div
+                  className="bg-amber-500/20 border border-amber-400/80 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg backdrop-blur-md flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.35)] animate-pulse"
+                  title="Modo Turbo activo: resolución reducida a 512px para captura masiva veloz en campo"
+                >
+                  <Zap className="w-3 h-3 text-amber-400 fill-amber-400" />
+                  <span>TURBO • 512px</span>
+                </div>
+              )}
+              {/* Active Confidence Threshold HUD Tag */}
+              <div
+                className="bg-black/75 border border-emerald-500/30 text-[10px] font-mono px-2.5 py-1 rounded-lg backdrop-blur-md flex items-center gap-1.5 shadow"
+                title="Umbral de confianza mínima activo para descartar falsos positivos y acelerar el escaneo"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-white/60">UMBRAL:</span>
+                <span className="text-emerald-400 font-bold">{Math.round(minConfidence * 100)}%</span>
+              </div>
               {staticImage && (
                 <button
                   onClick={() => startCamera(true)}
@@ -1039,41 +1098,148 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             </div>
           </div>
 
-          {/* VIEW CONTROLS & ENHANCEMENT BAR */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white/5 border border-white/10 p-3 rounded-xl text-xs">
-            <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 text-white/80 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={autoEnhance}
-                  onChange={(e) => setAutoEnhance(e.target.checked)}
-                  className="rounded border-white/20 text-emerald-500 focus:ring-emerald-500/20 bg-black/40 cursor-pointer"
-                />
-                <span className="font-mono text-[11px]">Realce de Contraste Automático</span>
-              </label>
+          {/* VIEW CONTROLS & ADJUSTABLE MINIMUM CONFIDENCE THRESHOLD BAR */}
+          <div className="mb-4 bg-white/5 border border-white/10 p-3.5 rounded-xl space-y-3">
+            {/* Top Row: Visual Aids, Turbo Mode & Mesh Toggles */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs border-b border-white/5 pb-2.5">
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Turbo Mode Field Toggle Switch */}
+                <button
+                  id="btn-toggle-turbo-mode"
+                  type="button"
+                  onClick={handleTurboModeToggle}
+                  className={`text-xs px-2.5 py-1 rounded-lg border font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+                    turboMode
+                      ? 'bg-amber-500/25 border-amber-400 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)] ring-1 ring-amber-400/50'
+                      : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:bg-white/10'
+                  }`}
+                  title="Modo Turbo para campo: reduce la resolución a 512px para maximizar la velocidad en escaneos masivos"
+                >
+                  <Zap className={`w-3.5 h-3.5 ${turboMode ? 'text-amber-400 fill-amber-400 animate-bounce' : 'text-white/40'}`} />
+                  <span className="font-bold">Modo Turbo</span>
+                  <span
+                    className={`text-[9px] px-1.5 py-0.5 rounded font-bold transition-colors ${
+                      turboMode ? 'bg-amber-500 text-black shadow-sm' : 'bg-white/10 text-white/50'
+                    }`}
+                  >
+                    {turboMode ? '512px ACTIVO' : '800px'}
+                  </span>
+                </button>
 
-              {biometrics?.landmarks && (
                 <label className="flex items-center gap-2 text-white/80 cursor-pointer select-none">
                   <input
                     type="checkbox"
-                    checked={showMesh}
-                    onChange={(e) => setShowMesh(e.target.checked)}
+                    checked={autoEnhance}
+                    onChange={(e) => setAutoEnhance(e.target.checked)}
                     className="rounded border-white/20 text-emerald-500 focus:ring-emerald-500/20 bg-black/40 cursor-pointer"
                   />
-                  <span className="font-mono text-[11px] text-emerald-400 font-bold">Malla Biométrica HUD</span>
+                  <span className="font-mono text-[11px]">Realce Auto</span>
                 </label>
+
+                {biometrics?.landmarks && (
+                  <label className="flex items-center gap-2 text-white/80 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={showMesh}
+                      onChange={(e) => setShowMesh(e.target.checked)}
+                      className="rounded border-white/20 text-emerald-500 focus:ring-emerald-500/20 bg-black/40 cursor-pointer"
+                    />
+                    <span className="font-mono text-[11px] text-emerald-400 font-bold">Malla HUD</span>
+                  </label>
+                )}
+              </div>
+
+              {preprocessedData && (
+                <button
+                  onClick={() => setShowEnhancedView(!showEnhancedView)}
+                  className="text-[11px] font-mono text-white/70 hover:text-white px-2 py-1 rounded bg-white/5 border border-white/10 flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <Layers className="w-3 h-3 text-emerald-400" />
+                  {showEnhancedView ? 'Ver Original' : 'Ver Pre-procesada'}
+                </button>
               )}
             </div>
 
-            {preprocessedData && (
-              <button
-                onClick={() => setShowEnhancedView(!showEnhancedView)}
-                className="text-[11px] font-mono text-white/70 hover:text-white px-2 py-1 rounded bg-white/5 border border-white/10 flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                <Layers className="w-3 h-3 text-emerald-400" />
-                {showEnhancedView ? 'Ver Original' : 'Ver Pre-procesada'}
-              </button>
-            )}
+            {/* Adjustable Minimum Confidence Threshold Parameter */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="text-xs font-mono font-bold text-white tracking-wide">
+                    Confianza Mínima:
+                  </span>
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                    {Math.round(minConfidence * 100)}%
+                  </span>
+                  <span className="text-[10px] font-mono text-white/50 hidden sm:inline">
+                    {minConfidence <= 0.65
+                      ? '• Flexible / Tomas con Sombra'
+                      : minConfidence <= 0.80
+                      ? '• Balance Óptimo (Recomendado)'
+                      : '• Ultra Rápido / Cero Falsos Positivos'}
+                  </span>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-mono text-white/40 mr-1 hidden xs:inline">Presets:</span>
+                  <button
+                    type="button"
+                    onClick={() => handleMinConfidenceChange(0.60)}
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all cursor-pointer ${
+                      Math.abs(minConfidence - 0.60) < 0.01
+                        ? 'bg-emerald-500 text-black font-bold shadow'
+                        : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10 border border-white/10'
+                    }`}
+                    title="Permisivo para ángulos lejanos o baja iluminación"
+                  >
+                    60% Flexible
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMinConfidenceChange(0.75)}
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all cursor-pointer ${
+                      Math.abs(minConfidence - 0.75) < 0.01
+                        ? 'bg-emerald-500 text-black font-bold shadow'
+                        : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10 border border-white/10'
+                    }`}
+                    title="Recomendado: balance óptimo de velocidad y precisión"
+                  >
+                    75% Equilibrado
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMinConfidenceChange(0.85)}
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all cursor-pointer ${
+                      Math.abs(minConfidence - 0.85) < 0.01
+                        ? 'bg-emerald-500 text-black font-bold shadow'
+                        : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10 border border-white/10'
+                    }`}
+                    title="Alta precisión: descarta de inmediato falsos positivos para acelerar la captura"
+                  >
+                    85% Rápido
+                  </button>
+                </div>
+              </div>
+
+              {/* Responsive Range Slider */}
+              <div className="flex items-center gap-3 pt-0.5">
+                <span className="text-[10px] font-mono text-white/40 shrink-0">50%</span>
+                <input
+                  type="range"
+                  min="0.50"
+                  max="0.95"
+                  step="0.05"
+                  value={minConfidence}
+                  onChange={(e) => handleMinConfidenceChange(parseFloat(e.target.value))}
+                  className="w-full h-1.5 bg-black/60 rounded-lg appearance-none cursor-pointer accent-emerald-400 border border-white/10 hover:border-emerald-500/40 transition-colors"
+                />
+                <span className="text-[10px] font-mono text-white/40 shrink-0">95%</span>
+              </div>
+              <p className="text-[10px] text-white/50 font-mono leading-normal">
+                Permite que el escáner se enfoque rápidamente en las características biométricas, evitando falsos positivos que ralentizan la captura.
+              </p>
+            </div>
           </div>
 
           {/* Active Subject Loaded Info Banner */}
@@ -1199,9 +1365,17 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 <Sliders className="w-3.5 h-3.5 text-cyan-400" />
                 Diagnóstico Óptico del Fotograma
               </h4>
-              <span className="text-[10px] font-mono text-cyan-400">
-                {biometrics.image_quality.preprocessed ? 'PRE-PROCESAMIENTO ACTIVO' : 'SIN FILTRO'}
-              </span>
+              <div className="flex items-center gap-2">
+                {biometrics.image_quality.turboMode && (
+                  <span className="text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded font-bold flex items-center gap-1 shadow-sm">
+                    <Zap className="w-2.5 h-2.5 fill-amber-400" />
+                    TURBO 512px
+                  </span>
+                )}
+                <span className="text-[10px] font-mono text-cyan-400">
+                  {biometrics.image_quality.preprocessed ? 'PRE-PROCESAMIENTO ACTIVO' : 'SIN FILTRO'}
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-center">
@@ -1230,7 +1404,15 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 <div className="text-xs font-bold text-white font-mono truncate">
                   {biometrics.image_quality.resolution}
                 </div>
-                <div className="text-[9px] text-white/60 mt-0.5">Escala AI 1:1</div>
+                <div className="text-[9px] mt-0.5">
+                  {biometrics.image_quality.turboMode ? (
+                    <span className="text-amber-400 font-bold flex items-center justify-center gap-0.5">
+                      <Zap className="w-2.5 h-2.5 fill-amber-400" /> Modo Turbo
+                    </span>
+                  ) : (
+                    <span className="text-white/60">Escala AI 1:1</span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -1242,57 +1424,121 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         <AnimatePresence mode="wait">
           {biometrics ? (
             biometrics.is_animal === false ? (
-              <motion.div
-                key="non-animal-result"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                className="bg-amber-500/10 border border-amber-500/30 p-8 rounded-2xl shadow-xl relative backdrop-blur-sm"
-              >
-                <div className="flex items-start gap-4 mb-5">
-                  <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
-                    <TriangleAlert className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-mono text-amber-400 uppercase tracking-widest mb-1 flex items-center gap-1.5">
-                      FILTRO BIOMÉTRICO • SUJETO NO ANIMAL
-                    </h3>
-                    <div className="text-xl font-bold text-white tracking-tight">
-                      No se detectó un animal en la toma
-                    </div>
-                  </div>
-                </div>
+              (() => {
+                const isFilteredByConfidence = Boolean(
+                  biometrics.detection_status?.toLowerCase().includes('umbral') ||
+                  biometrics.detection_status?.toLowerCase().includes('confianza') ||
+                  biometrics.breed?.toLowerCase().includes('falso positivo')
+                );
 
-                <div className="bg-black/50 border border-white/10 rounded-xl p-4 mb-6 text-sm text-amber-200/90 leading-relaxed font-sans">
-                  {biometrics.detection_status ||
-                    'El sistema de visión por IA no identificó rasgos morfológicos de un animal doméstico o silvestre en esta imagen.'}
-                </div>
-
-                <div className="space-y-2.5 mb-6">
-                  <div className="text-[11px] uppercase tracking-wider font-mono text-white/50">
-                    Pautas para un escaneo exitoso:
-                  </div>
-                  <ul className="text-xs text-white/70 space-y-2 list-disc list-inside font-sans leading-relaxed">
-                    <li>Apunta directamente al rostro o perfil completo de tu mascota o animal.</li>
-                    <li>Verifica que ambos ojos y el hocico estén despejados y enfocados.</li>
-                    <li>Evita fotos de personas, manos u objetos de oficina.</li>
-                    <li>También puedes presionar cualquiera de las muestras a la izquierda para probar el motor.</li>
-                  </ul>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => {
-                      setBiometrics(null);
-                      setPreprocessedData(null);
-                    }}
-                    className="w-full bg-amber-500 hover:bg-amber-400 text-black py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                return (
+                  <motion.div
+                    key="non-animal-result"
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    className={`border p-8 rounded-2xl shadow-xl relative backdrop-blur-sm ${
+                      isFilteredByConfidence
+                        ? 'bg-cyan-950/30 border-cyan-500/30'
+                        : 'bg-amber-500/10 border-amber-500/30'
+                    }`}
                   >
-                    <RefreshCw className="w-4 h-4" />
-                    Intentar Nuevo Escaneo
-                  </button>
-                </div>
-              </motion.div>
+                    <div className="flex items-start gap-4 mb-5">
+                      <div
+                        className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${
+                          isFilteredByConfidence
+                            ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
+                            : 'bg-amber-500/20 border-amber-500/40 text-amber-400'
+                        }`}
+                      >
+                        {isFilteredByConfidence ? <Sliders className="w-6 h-6" /> : <TriangleAlert className="w-6 h-6" />}
+                      </div>
+                      <div>
+                        <h3
+                          className={`text-xs font-mono uppercase tracking-widest mb-1 flex items-center gap-1.5 font-bold ${
+                            isFilteredByConfidence ? 'text-cyan-400' : 'text-amber-400'
+                          }`}
+                        >
+                          {isFilteredByConfidence
+                            ? 'FILTRO DE CONFIANZA ACTIVO • PREVENCIÓN DE FALSOS POSITIVOS'
+                            : 'FILTRO BIOMÉTRICO • SUJETO NO ANIMAL'}
+                        </h3>
+                        <div className="text-xl font-bold text-white tracking-tight">
+                          {isFilteredByConfidence
+                            ? `Fotograma descartado por umbral (${Math.round((biometrics.min_confidence_applied || minConfidence) * 100)}%)`
+                            : 'No se detectó un animal en la toma'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`border rounded-xl p-4 mb-6 text-sm leading-relaxed font-sans ${
+                        isFilteredByConfidence
+                          ? 'bg-black/60 border-cyan-500/20 text-cyan-100/90'
+                          : 'bg-black/50 border-white/10 text-amber-200/90'
+                      }`}
+                    >
+                      {biometrics.detection_status ||
+                        'El sistema de visión por IA descartó el fotograma porque la certeza está por debajo del umbral configurado.'}
+                    </div>
+
+                    <div className="space-y-2.5 mb-6">
+                      <div className="text-[11px] uppercase tracking-wider font-mono text-white/50">
+                        {isFilteredByConfidence ? 'Optimización de captura y re-enfoque:' : 'Pautas para un escaneo exitoso:'}
+                      </div>
+                      <ul className="text-xs text-white/70 space-y-2 list-disc list-inside font-sans leading-relaxed">
+                        {isFilteredByConfidence ? (
+                          <>
+                            <li>El umbral activo ({Math.round((biometrics.min_confidence_applied || minConfidence) * 100)}%) evitó un falso positivo para mantener la agilidad del registro.</li>
+                            <li>Acerca la cámara al rostro de tu mascota para que cubra al menos un 40% del encuadre.</li>
+                            <li>Si la toma tiene sombras o el animal está en movimiento, puedes reducir el umbral a 60% (Flexible).</li>
+                            <li>Asegúrate de que la trufa y ambos ojos reciban luz frontal sin reflejos severos.</li>
+                          </>
+                        ) : (
+                          <>
+                            <li>Apunta directamente al rostro o perfil completo de tu mascota o animal.</li>
+                            <li>Verifica que ambos ojos y el hocico estén despejados y enfocados.</li>
+                            <li>Evita fotos de personas, manos u objetos inanimados.</li>
+                            <li>También puedes presionar cualquiera de las muestras a la izquierda para probar el motor.</li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      {isFilteredByConfidence && minConfidence > 0.65 && (
+                        <button
+                          onClick={() => {
+                            handleMinConfidenceChange(0.60);
+                            setBiometrics(null);
+                            setTimeout(() => {
+                              analyzeBiometrics();
+                            }, 120);
+                          }}
+                          className="bg-cyan-500 hover:bg-cyan-400 text-black py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-cyan-500/20 font-mono"
+                        >
+                          <Sliders className="w-4 h-4" />
+                          Ajustar a 60% (Flexible) y Reintentar
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => {
+                          setBiometrics(null);
+                          setPreprocessedData(null);
+                          setTimeout(() => {
+                            analyzeBiometrics();
+                          }, 100);
+                        }}
+                        className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors font-mono"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                        Reintentar Escaneo Inmediato
+                      </button>
+                    </div>
+                  </motion.div>
+                );
+              })()
             ) : (
               <motion.div
                 key="result"

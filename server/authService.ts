@@ -203,6 +203,10 @@ export function authenticateUser(email: string, password: string) {
     throw new Error('Credenciales incorrectas: usuario no encontrado');
   }
 
+  if (!user.salt || !user.passwordHash) {
+    throw new Error('Esta cuenta fue registrada mediante Google o Teléfono. Inicia sesión utilizando dicho proveedor.');
+  }
+
   const computedHash = hashPassword(password, user.salt);
   if (computedHash !== user.passwordHash) {
     throw new Error('Credenciales incorrectas: contraseña no válida');

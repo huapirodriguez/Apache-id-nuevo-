@@ -4,6 +4,8 @@ import { getBreedReference } from '../utils/breedImages.ts';
 
 export interface ScanOptions {
   enableEnhancement?: boolean;
+  minConfidence?: number; // Minimum confidence threshold (0.50 to 0.95, default 0.75)
+  turboMode?: boolean; // Turbo mode: downscales capture to 512px for high-throughput field scans
   onProgress?: (step: 'preprocessing' | 'analyzing' | 'complete', detail?: string) => void;
 }
 
@@ -65,18 +67,30 @@ export async function scanAnimalBiometrics(
   imageSource: string,
   options: ScanOptions = {}
 ): Promise<{ result: AnimalBiometricsResult; preprocessed: PreprocessedImageResult }> {
-  const { enableEnhancement = true, onProgress } = options;
+  const { enableEnhancement = true, minConfidence = 0.75, turboMode = false, onProgress } = options;
 
-  // Step 1: Pre-process image (contrast stretch, lighting analysis, sharpness evaluation)
-  onProgress?.('preprocessing', 'Calibrando contraste dinámico y evaluando nitidez focal...');
+  // Step 1: Pre-process image (contrast stretch, lighting analysis, sharpness evaluation, turbo downscaling)
+  onProgress?.(
+    'preprocessing',
+    turboMode
+      ? '⚡ Modo Turbo: Comprimiendo fotograma (512px) para máxima velocidad de campo...'
+      : 'Calibrando contraste dinámico y evaluando nitidez focal...'
+  );
   const preprocessed = await preprocessBiometricImage(imageSource, {
-    maxWidth: 1024,
-    maxHeight: 1024,
-    applyContrastEnhance: enableEnhancement
+    maxWidth: turboMode ? 512 : 800,
+    maxHeight: turboMode ? 512 : 800,
+    applyContrastEnhance: enableEnhancement,
+    quality: turboMode ? 0.78 : 0.88,
+    turboMode
   });
 
-  // Step 2: Send optimized image payload to AI Biometrics API
-  onProgress?.('analyzing', 'Analizando morfometría facial, marcas de pelaje y trufa en Gemini...');
+  // Step 2: Send optimized image payload to AI Biometrics API with minimum confidence threshold and turbo mode
+  onProgress?.(
+    'analyzing',
+    turboMode
+      ? `⚡ Modo Turbo: Inferencia instantánea en Gemini (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+      : `Analizando morfometría facial en Gemini (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+  );
   const response = await fetch('/api/analyze-biometrics', {
     method: 'POST',
     headers: {
@@ -85,7 +99,9 @@ export async function scanAnimalBiometrics(
     body: JSON.stringify({
       imageBase64: preprocessed.processedBase64,
       mimeType: preprocessed.mimeType,
-      imageQuality: preprocessed.metrics
+      imageQuality: preprocessed.metrics,
+      minConfidence,
+      turboMode
     })
   });
 
@@ -189,9 +205,11 @@ export async function scanAnimalBiometrics(
     },
     landmarks,
     precision_score: typeof data.precision_score === 'number' ? data.precision_score : 0.95,
+    min_confidence_applied: typeof data.min_confidence_applied === 'number' ? data.min_confidence_applied : minConfidence,
+    turbo_mode: Boolean(data.turbo_mode ?? turboMode),
     visual_dna_hash: data.visual_dna_hash || '',
     timestamp: data.timestamp || new Date().toISOString(),
-    engine: data.engine || 'Nexus Gemini Vision',
+    engine: data.engine || (turboMode ? 'Nexus Gemini Turbo Vision (Campo)' : 'Nexus Gemini Vision'),
     image_quality: preprocessed.metrics
   };
 
