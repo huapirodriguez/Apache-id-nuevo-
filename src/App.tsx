@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AnimatePresence } from 'motion/react';
 import {
   Zap,
@@ -8,7 +8,9 @@ import {
   Smartphone,
   ImageDown,
   X,
-  Scan
+  Scan,
+  Shield,
+  TriangleAlert
 } from 'lucide-react';
 import CentinelaView from './components/CentinelaView';
 import VisionView from './components/VisionView';
@@ -21,6 +23,8 @@ import { HeaderGlobalCounter } from './components/HeaderGlobalCounter';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ActiveTab } from './types';
+import { registerFcmServiceWorker, subscribeToForegroundFcm } from './services/fcmService';
+import { useRealtimeStream } from './hooks/useRealtimeStream';
 
 const HeaderGoogleIcon = () => (
   <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
@@ -44,9 +48,56 @@ const HeaderGoogleIcon = () => (
 );
 
 function AppContent() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('apacheid');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam === '2bits' || tabParam === 'my-animals' || tabParam === 'apacheid') {
+        return tabParam;
+      }
+    } catch {
+      // Fallback
+    }
+    return 'apacheid';
+  });
   const [isPlayStoreModalOpen, setIsPlayStoreModalOpen] = useState(false);
   const { user, isAuthenticated, logout, openAuthModal, registeredAnimals } = useAuth();
+  const { liveAlerts } = useRealtimeStream();
+  const [dismissedAlertId, setDismissedAlertId] = useState<string | null>(null);
+  const [foregroundPushToast, setForegroundPushToast] = useState<{ title: string; body: string } | null>(null);
+
+  useEffect(() => {
+    registerFcmServiceWorker().catch(() => {});
+
+    let unsubFcm = () => {};
+    subscribeToForegroundFcm((payload) => {
+      const title = payload?.notification?.title || payload?.data?.title || 'Alerta Crítica Centinela';
+      const body = payload?.notification?.body || payload?.data?.body || 'Anomalía detectada en telemetría.';
+      setForegroundPushToast({ title, body });
+    }).then((unsub) => {
+      unsubFcm = unsub;
+    });
+
+    const swNavListener = (event: MessageEvent) => {
+      if (event.data?.type === 'NAVIGATE_CENTINELA') {
+        setActiveTab('2bits');
+      }
+    };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', swNavListener);
+    }
+
+    return () => {
+      unsubFcm();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', swNavListener);
+      }
+    };
+  }, []);
+
+  const latestCriticalAlert = liveAlerts.find(
+    (a) => a.severity === 'critical' && a.id !== dismissedAlertId
+  );
 
   return (
     <div className="min-h-screen bg-[#07090E] text-slate-100 font-sans selection:bg-emerald-500/30 flex flex-col">
@@ -85,6 +136,23 @@ function AppContent() {
             >
               <Scan className="w-3.5 h-3.5 shrink-0" />
               <span>Escáner</span>
+            </button>
+
+            <button
+              id="tab-centinela"
+              type="button"
+              onClick={() => setActiveTab('2bits')}
+              className={`min-h-[36px] px-4 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+                activeTab === '2bits'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5 shrink-0" />
+              <span>Centinela</span>
+              {latestCriticalAlert && (
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+              )}
             </button>
 
             <button
@@ -173,6 +241,49 @@ function AppContent() {
       {/* Offline Status Indicator */}
       <OfflineIndicator />
 
+      {/* Real-Time Critical FCM / SSE Alert Toast Banner */}
+      {(foregroundPushToast || (latestCriticalAlert && activeTab !== '2bits')) && (
+        <div
+          id="centinela-global-alert-banner"
+          className="fixed top-20 right-4 z-50 max-w-sm w-[calc(100%-2rem)] bg-[#0F141D] border border-red-500/50 rounded-xl p-3.5 shadow-2xl flex items-start gap-3"
+        >
+          <div className="w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
+            <TriangleAlert className="w-4 h-4 animate-pulse" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-bold text-white truncate">
+              {foregroundPushToast ? foregroundPushToast.title : latestCriticalAlert?.title}
+            </div>
+            <p className="text-[11px] text-slate-300 mt-0.5 line-clamp-2">
+              {foregroundPushToast ? foregroundPushToast.body : latestCriticalAlert?.description}
+            </p>
+            <div className="mt-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('2bits');
+                  setForegroundPushToast(null);
+                  if (latestCriticalAlert) setDismissedAlertId(latestCriticalAlert.id);
+                }}
+                className="px-2.5 py-1 rounded-md bg-red-500 hover:bg-red-400 text-slate-950 font-semibold text-[11px] cursor-pointer"
+              >
+                Abrir Centinela
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setForegroundPushToast(null);
+                  if (latestCriticalAlert) setDismissedAlertId(latestCriticalAlert.id);
+                }}
+                className="px-2 py-1 rounded-md bg-slate-800 text-slate-300 text-[11px] hover:text-white cursor-pointer"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto pt-5 safe-area-main w-full flex-1 flex flex-col">
         <div className="flex-1">
@@ -216,7 +327,7 @@ function AppContent() {
         aria-label="Navegación móvil"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#07090E]/95 border-t border-slate-800 safe-area-footer pt-1.5"
       >
-        <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
           <button
             id="mobile-tab-apacheid"
             type="button"
@@ -232,6 +343,23 @@ function AppContent() {
           </button>
 
           <button
+            id="mobile-tab-centinela"
+            type="button"
+            onClick={() => setActiveTab('2bits')}
+            className={`min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer relative ${
+              activeTab === '2bits'
+                ? 'text-emerald-400 bg-emerald-500/10'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Shield className="w-4 h-4" />
+            <span>Centinela</span>
+            {latestCriticalAlert && (
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 absolute top-1.5 right-3 animate-ping" />
+            )}
+          </button>
+
+          <button
             id="mobile-tab-my-animals"
             type="button"
             onClick={() => setActiveTab('my-animals')}
@@ -242,8 +370,8 @@ function AppContent() {
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
-            <span className="tabular-nums">
-              Mis Animales{registeredAnimals.length > 0 ? ` (${registeredAnimals.length})` : ''}
+            <span className="tabular-nums truncate max-w-full px-1">
+              Animales{registeredAnimals.length > 0 ? ` (${registeredAnimals.length})` : ''}
             </span>
           </button>
 

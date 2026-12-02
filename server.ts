@@ -386,6 +386,113 @@ function savePersistentStats(stats: RegionalScanStats): void {
 
 let globalStats = getPersistentStats();
 
+interface SseClient {
+  id: string;
+  res: express.Response;
+}
+
+const sseClients = new Set<SseClient>();
+const recentCentinelaAlerts: Array<{
+  id: string;
+  timestamp: string;
+  isoTimestamp: string;
+  severity: 'critical' | 'warning' | 'info' | 'success';
+  title: string;
+  description: string;
+  anomalyType: string;
+  telemetry?: { alpha: number; beta: number; gamma: number };
+  gForce?: number;
+  fcmStatus?: string;
+  operatorName?: string;
+}> = [];
+
+function buildTelemetrySnapshot(extraGeo?: { country: string; countryCode: string; regionName: string }) {
+  const realActiveUsers = Math.max(1, activeClientSessions.size);
+  const connectedByRegion: Record<string, { count: number; countries: Record<string, number> }> = {
+    'Nodo Cono Sur (AR/CL/UY)': { count: 0, countries: {} },
+    'Nodo Andino (CO/PE)': { count: 0, countries: {} },
+    'Nodo Internacional (MX/ES/US)': { count: 0, countries: {} }
+  };
+
+  for (const session of activeClientSessions.values()) {
+    let targetKey = 'Nodo Cono Sur (AR/CL/UY)';
+    if (session.regionName === 'Nodo Andino') {
+      targetKey = 'Nodo Andino (CO/PE)';
+    } else if (session.regionName === 'Nodo Internacional') {
+      targetKey = 'Nodo Internacional (MX/ES/US)';
+    }
+    connectedByRegion[targetKey].count += 1;
+    connectedByRegion[targetKey].countries[session.country] =
+      (connectedByRegion[targetKey].countries[session.country] || 0) + 1;
+  }
+
+  const countryList = Object.values(globalStats.scansByCountry || {}).sort((a, b) => b.count - a.count);
+  const topCountry = countryList[0] || { name: 'Argentina', code: 'AR', count: 894 };
+  const topRegionName =
+    Object.entries(globalStats.scansByRegion || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Nodo Cono Sur';
+  const activeProcessingNow = Math.min(realActiveUsers, Math.max(1, Math.round(realActiveUsers * 0.4)));
+
+  return {
+    success: true,
+    connectedUsers: realActiveUsers,
+    totalProcessedAnimals: globalStats.totalProcessedAnimals,
+    activeProcessingNow,
+    localCount: realActiveUsers,
+    peakToday: Math.max(realActiveUsers, 32),
+    timestamp: new Date().toISOString(),
+    regions: [
+      {
+        name: 'Nodo Cono Sur (AR/CL/UY)',
+        count: connectedByRegion['Nodo Cono Sur (AR/CL/UY)'].count,
+        scansCount: globalStats.scansByRegion['Nodo Cono Sur'] || 1172,
+        isPrimary: topRegionName === 'Nodo Cono Sur'
+      },
+      {
+        name: 'Nodo Andino (CO/PE)',
+        count: connectedByRegion['Nodo Andino (CO/PE)'].count,
+        scansCount: globalStats.scansByRegion['Nodo Andino'] || 192,
+        isPrimary: topRegionName === 'Nodo Andino'
+      },
+      {
+        name: 'Nodo Internacional (MX/ES/US)',
+        count: connectedByRegion['Nodo Internacional (MX/ES/US)'].count,
+        scansCount: globalStats.scansByRegion['Nodo Internacional'] || 66,
+        isPrimary: topRegionName === 'Nodo Internacional'
+      }
+    ],
+    topScanningCountry: {
+      name: topCountry.name,
+      code: topCountry.code,
+      totalScans: topCountry.count,
+      percentage: Math.round((topCountry.count / Math.max(1, globalStats.totalProcessedAnimals)) * 100),
+      region: topRegionName
+    },
+    topScanningRegion: {
+      name: topRegionName,
+      totalScans: globalStats.scansByRegion[topRegionName] || 1172
+    },
+    clientDetectedLocation: extraGeo
+      ? {
+          country: extraGeo.country,
+          code: extraGeo.countryCode,
+          region: extraGeo.regionName
+        }
+      : undefined
+  };
+}
+
+function broadcastRealtimeEvent(eventName: string, payload: unknown) {
+  if (sseClients.size === 0) return;
+  const serialized = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.res.write(serialized);
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+}
+
 export function recordBiometricScan(clientGeo?: { country: string; countryCode: string; regionName: string }): number {
   globalStats.totalProcessedAnimals += 1;
   const cCode = clientGeo?.countryCode || 'AR';
@@ -402,18 +509,133 @@ export function recordBiometricScan(clientGeo?: { country: string; countryCode: 
   globalStats.scansByRegion[regName] = (globalStats.scansByRegion[regName] || 0) + 1;
 
   savePersistentStats(globalStats);
+  broadcastRealtimeEvent('scan-completed', buildTelemetrySnapshot(clientGeo));
   return globalStats.totalProcessedAnimals;
 }
 
 // Clean up stale client sessions every 10 seconds
 setInterval(() => {
   const now = Date.now();
+  let removed = false;
   for (const [clientId, session] of activeClientSessions.entries()) {
-    if (now - session.lastSeen > 25000) {
+    if (now - session.lastSeen > 35000) {
       activeClientSessions.delete(clientId);
+      removed = true;
     }
   }
+  if (removed) {
+    broadcastRealtimeEvent('telemetry', buildTelemetrySnapshot());
+  }
 }, 10000);
+
+// Real-time Server-Sent Events (SSE) stream for live telemetry, scan counters, and Centinela alerts
+app.get('/api/realtime/stream', (req, res) => {
+  const clientId = String(req.query.clientId || req.ip || `sse_${Date.now()}`).slice(0, 100);
+  const geo = detectClientRegion(req);
+
+  activeClientSessions.set(clientId, {
+    lastSeen: Date.now(),
+    ip: req.ip || '',
+    country: geo.country,
+    countryCode: geo.countryCode,
+    regionName: geo.regionName
+  });
+
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders?.();
+
+  const sseClient: SseClient = { id: clientId, res };
+  sseClients.add(sseClient);
+
+  // Send immediate telemetry snapshot to the connecting client and notify all clients
+  const snapshot = buildTelemetrySnapshot(geo);
+  res.write(`event: telemetry\ndata: ${JSON.stringify(snapshot)}\n\n`);
+  for (const recentAlert of recentCentinelaAlerts.slice(0, 5)) {
+    res.write(`event: centinela-alert\ndata: ${JSON.stringify({ alert: recentAlert })}\n\n`);
+  }
+  broadcastRealtimeEvent('telemetry', snapshot);
+
+  const heartbeat = setInterval(() => {
+    const session = activeClientSessions.get(clientId);
+    if (session) {
+      session.lastSeen = Date.now();
+    }
+    try {
+      res.write(`: heartbeat ${Date.now()}\n\n`);
+    } catch {
+      clearInterval(heartbeat);
+      sseClients.delete(sseClient);
+    }
+  }, 15000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    sseClients.delete(sseClient);
+    activeClientSessions.delete(clientId);
+    broadcastRealtimeEvent('telemetry', buildTelemetrySnapshot());
+  });
+});
+
+// Real-time Centinela anomaly broadcast endpoint
+app.post('/api/realtime/centinela-alert', (req, res) => {
+  const body = req.body || {};
+  const user = extractUserFromRequest(req);
+
+  const severityRaw = String(body.severity || 'critical');
+  const severity: 'critical' | 'warning' | 'info' | 'success' =
+    severityRaw === 'warning' || severityRaw === 'info' || severityRaw === 'success' ? severityRaw : 'critical';
+
+  const title = String(body.title || 'Anomalía Detectada por Centinela').trim().slice(0, 160);
+  const description = String(body.description || 'Evento telemétrico registrado en tiempo real.').trim().slice(0, 600);
+  const anomalyType = String(body.anomalyType || 'gravitational_impact').slice(0, 60);
+  const id = String(body.id || `alert_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`)
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .slice(0, 128);
+
+  const rawOri = body.telemetry || {};
+  const telemetry = {
+    alpha: Math.max(-360, Math.min(360, Number(rawOri.alpha) || 0)),
+    beta: Math.max(-180, Math.min(180, Number(rawOri.beta) || 0)),
+    gamma: Math.max(-180, Math.min(180, Number(rawOri.gamma) || 0))
+  };
+
+  const alertRecord = {
+    id,
+    timestamp: new Date().toLocaleTimeString('es-AR', { hour12: false }),
+    isoTimestamp: new Date().toISOString(),
+    severity,
+    title,
+    description,
+    anomalyType,
+    telemetry,
+    gForce: Math.max(0, Math.min(20, Number(body.gForce) || 1)),
+    fcmStatus: String(body.fcmStatus || 'logged_only').slice(0, 40),
+    operatorName: user?.name || String(body.operatorName || 'Operador Centinela').slice(0, 80)
+  };
+
+  recentCentinelaAlerts.unshift(alertRecord);
+  if (recentCentinelaAlerts.length > 30) {
+    recentCentinelaAlerts.pop();
+  }
+
+  broadcastRealtimeEvent('centinela-alert', {
+    alert: alertRecord,
+    telemetry: buildTelemetrySnapshot()
+  });
+
+  res.status(201).json({
+    success: true,
+    alert: alertRecord,
+    activeSubscribers: sseClients.size
+  });
+});
+
+app.get('/api/realtime/centinela-alerts', (_req, res) => {
+  res.json({ success: true, alerts: recentCentinelaAlerts });
+});
 
 app.get('/api/realtime/connected-users', (req, res) => {
   const clientId = (req.query.clientId as string) || req.ip || 'anon-client';
@@ -1072,6 +1294,22 @@ async function start() {
     process.env.NODE_ENV === 'production' ||
     (process.env.PORT !== undefined && process.env.PORT !== '3000');
 
+  app.use((req, res, next) => {
+    if (
+      req.path === '/' ||
+      req.path.endsWith('.html') ||
+      req.path === '/sw.js' ||
+      req.path === '/firebase-messaging-sw.js' ||
+      req.path === '/manifest.json' ||
+      req.path === '/manifest.webmanifest'
+    ) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+    next();
+  });
+
   if (!isProduction) {
     const vite = await createViteServer({
       server: {
@@ -1083,8 +1321,17 @@ async function start() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          }
+        }
+      })
+    );
     app.get('*', (req, res) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

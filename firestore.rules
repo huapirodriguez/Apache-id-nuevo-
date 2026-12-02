@@ -62,6 +62,95 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidFcmToken(data) {
+      return data.keys().hasAll(['uid', 'token', 'deviceLabel', 'permissionStatus', 'platform', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'token', 'deviceLabel', 'permissionStatus', 'platform', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() > 0
+        && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.token is string
+        && data.token.size() >= 20
+        && data.token.size() <= 512
+        && data.deviceLabel is string
+        && data.deviceLabel.size() >= 1
+        && data.deviceLabel.size() <= 120
+        && data.permissionStatus is string
+        && data.permissionStatus in ['granted', 'default', 'denied']
+        && data.platform is string
+        && data.platform.size() >= 1
+        && data.platform.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCentinelaAlert(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'severity',
+          'title',
+          'description',
+          'anomalyType',
+          'alpha',
+          'beta',
+          'gamma',
+          'gForce',
+          'acknowledged',
+          'fcmStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'severity',
+          'title',
+          'description',
+          'anomalyType',
+          'alpha',
+          'beta',
+          'gamma',
+          'gForce',
+          'acknowledged',
+          'fcmStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.ownerUid is string
+        && data.ownerUid.size() > 0
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.severity is string
+        && data.severity in ['critical', 'warning', 'info', 'success']
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.description is string
+        && data.description.size() >= 1
+        && data.description.size() <= 600
+        && data.anomalyType is string
+        && data.anomalyType in ['gravitational_impact', 'tilt_threshold', 'manual_simulation', 'emergency_dispatch', 'system_notice']
+        && data.alpha is number
+        && data.alpha >= -360
+        && data.alpha <= 360
+        && data.beta is number
+        && data.beta >= -180
+        && data.beta <= 180
+        && data.gamma is number
+        && data.gamma >= -180
+        && data.gamma <= 180
+        && data.gForce is number
+        && data.gForce >= 0
+        && data.gForce <= 20
+        && data.acknowledged is bool
+        && data.fcmStatus is string
+        && data.fcmStatus in ['sent_sw', 'foreground_delivered', 'token_missing', 'permission_denied', 'logged_only']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Public-safe operator profile (strictly owner-scoped)
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
@@ -102,6 +191,71 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'authProvider', 'updatedAt']);
       }
+
+      // FCM Push device tokens subcollection (Master Gate checks parent /users/{userId} on single-doc ops)
+      match /fcmTokens/{tokenId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isVerifiedUser()
+          && request.auth.uid == userId
+          && existing().uid == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && isValidFcmToken(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && isValidFcmToken(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['token', 'deviceLabel', 'permissionStatus', 'platform', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+
+    // Real-time Agente Centinela anomaly alerts (strictly owner-scoped)
+    match /centinela_alerts/{alertId} {
+      allow get: if isVerifiedUser()
+        && isValidId(alertId)
+        && existing().ownerUid == request.auth.uid;
+      allow list: if isVerifiedUser()
+        && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(alertId)
+        && isValidCentinelaAlert(incoming())
+        && incoming().id == alertId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isVerifiedUser()
+        && isValidId(alertId)
+        && existing().ownerUid == request.auth.uid
+        && existing().acknowledged == false
+        && isValidCentinelaAlert(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['acknowledged', 'fcmStatus', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(alertId)
+        && existing().ownerUid == request.auth.uid;
     }
   }
 }

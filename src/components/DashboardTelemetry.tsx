@@ -33,6 +33,7 @@ import {
   Users
 } from 'lucide-react';
 import { OrientationData } from '../types';
+import { useRealtimeStream } from '../hooks/useRealtimeStream';
 
 interface TelemetryPoint {
   id: number;
@@ -88,45 +89,17 @@ export default function DashboardTelemetry({
   impactActive,
   countdown
 }: DashboardTelemetryProps) {
+  const { telemetry: liveTelemetry } = useRealtimeStream();
   const [dataStream, setDataStream] = useState<TelemetryPoint[]>([]);
   const [isPaused, setIsPaused] = useState(false);
   const [activeTab, setActiveTab] = useState<'triaxial' | 'gforce' | 'stability'>('triaxial');
   const [anomaliesCount, setAnomaliesCount] = useState(0);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
-  const [connectedUsers, setConnectedUsers] = useState<number>(16);
-  const [connectedRegions, setConnectedRegions] = useState<Array<{ name: string; count: number }>>([
-    { name: 'Cono Sur', count: 7 },
-    { name: 'Andino', count: 4 },
-    { name: 'Internacional', count: 5 }
-  ]);
   const sampleCounterRef = useRef(0);
   const fullSessionLogsRef = useRef<TelemetryPoint[]>([]);
 
-  // Real-time connected users polling
-  useEffect(() => {
-    let isMounted = true;
-    const fetchConnectedUsers = async () => {
-      try {
-        const res = await fetch('/api/realtime/connected-users');
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && data.connectedUsers) {
-            setConnectedUsers(data.connectedUsers);
-            if (data.regions) setConnectedRegions(data.regions);
-          }
-        }
-      } catch {
-        // Fallback smooth value
-      }
-    };
-
-    fetchConnectedUsers();
-    const interval = setInterval(fetchConnectedUsers, 4000);
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, []);
+  const connectedUsers = liveTelemetry.connectedUsers;
+  const connectedRegions = liveTelemetry.regions;
 
   // Compute instantaneous dynamic metrics
   const vectorMagnitude = useMemo(() => {

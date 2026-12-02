@@ -69,6 +69,145 @@
         }
       },
       "required": ["uid", "email", "authProvider", "createdAt", "updatedAt"]
+    },
+    "FcmDeviceToken": {
+      "title": "FcmDeviceToken",
+      "description": "Registered Firebase Cloud Messaging (FCM) device push token for a verified operator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "token": {
+          "type": "string",
+          "description": "FCM Web Push registration token",
+          "minLength": 20,
+          "maxLength": 512
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Browser or device descriptor",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "permissionStatus": {
+          "type": "string",
+          "enum": ["granted", "default", "denied"],
+          "description": "Notification API permission status"
+        },
+        "platform": {
+          "type": "string",
+          "description": "Runtime platform identifier",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["uid", "token", "deviceLabel", "permissionStatus", "platform", "createdAt", "updatedAt"]
+    },
+    "CentinelaAlert": {
+      "title": "CentinelaAlert",
+      "description": "Critical anomaly or telemetry alert triggered by Agente Centinela and synced in real time.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic or UUID alert document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the operator receiving the alert",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "warning", "info", "success"],
+          "description": "Alert severity level"
+        },
+        "title": {
+          "type": "string",
+          "description": "Alert headline",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed anomaly description and protocol telemetry",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "anomalyType": {
+          "type": "string",
+          "enum": ["gravitational_impact", "tilt_threshold", "manual_simulation", "emergency_dispatch", "system_notice"],
+          "description": "Classification of the telemetry anomaly"
+        },
+        "alpha": {
+          "type": "number",
+          "description": "Gyroscope Alpha Z-axis reading in degrees"
+        },
+        "beta": {
+          "type": "number",
+          "description": "Gyroscope Beta X-axis reading in degrees"
+        },
+        "gamma": {
+          "type": "number",
+          "description": "Gyroscope Gamma Y-axis reading in degrees"
+        },
+        "gForce": {
+          "type": "number",
+          "description": "Estimated G-Force magnitude"
+        },
+        "acknowledged": {
+          "type": "boolean",
+          "description": "Whether the operator acknowledged the critical alert"
+        },
+        "fcmStatus": {
+          "type": "string",
+          "enum": ["sent_sw", "foreground_delivered", "token_missing", "permission_denied", "logged_only"],
+          "description": "FCM push delivery status on the client device"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "severity",
+        "title",
+        "description",
+        "anomalyType",
+        "alpha",
+        "beta",
+        "gamma",
+        "gForce",
+        "acknowledged",
+        "fcmStatus",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -79,6 +218,14 @@
     "/users/{userId}/private/{docId}": {
       "schema": { "$ref": "#/entities/UserPrivateInfo" },
       "description": "Isolated PII subcollection restricted strictly to the owning user."
+    },
+    "/users/{userId}/fcmTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmDeviceToken" },
+      "description": "FCM Web Push device tokens owned strictly by the authenticated operator."
+    },
+    "/centinela_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/CentinelaAlert" },
+      "description": "Real-time critical anomaly alerts registered by Agente Centinela."
     }
   }
 }

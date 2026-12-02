@@ -55,9 +55,18 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json}'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//],
+          globIgnores: ['firebase-messaging-sw.js'],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/\.well-known\//,
+            /^\/firebase-messaging-sw\.js$/,
+            /^\/firebase-cloud-messaging-push-scope\//,
+          ],
         },
         devOptions: {
           enabled: false,

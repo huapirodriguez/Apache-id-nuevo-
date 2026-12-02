@@ -35,6 +35,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { scanAnimalBiometrics } from '../services/biometricService.ts';
 import { PreprocessedImageResult } from '../services/imagePreprocessingService.ts';
 import { getBreedReference } from '../utils/breedImages.ts';
+import { useRealtimeStream } from '../hooks/useRealtimeStream.ts';
 import shepadoodleImg from '../assets/images/shepadoodle_dog_1790366061065.jpg';
 import corgiSampleImg from '../assets/images/corgi_pembroke_sample_1795933076506.jpg';
 import goldenSampleImg from '../assets/images/golden_retriever_sample_1795933077790.jpg';
@@ -111,62 +112,12 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [isSecurityDocOpen, setIsSecurityDocOpen] = useState(false);
-  const [liveUsersCount, setLiveUsersCount] = useState<number>(1);
-  const [totalProcessedAnimals, setTotalProcessedAnimals] = useState<number>(1430);
-  const [activeProcessingNow, setActiveProcessingNow] = useState<number>(1);
-  const [telemetryRegions, setTelemetryRegions] = useState<
-    Array<{ name: string; count: number; scansCount?: number; isPrimary?: boolean }>
-  >([
-    { name: 'Cono Sur', count: 1, scansCount: 1172, isPrimary: true },
-    { name: 'Andino', count: 0, scansCount: 192 },
-    { name: 'Global', count: 0, scansCount: 66 }
-  ]);
-  const [topScanningCountry, setTopScanningCountry] = useState<{
-    name: string;
-    code: string;
-    totalScans: number;
-    percentage: number;
-    region: string;
-  }>({
-    name: 'Argentina',
-    code: 'AR',
-    totalScans: 894,
-    percentage: 63,
-    region: 'Nodo Cono Sur'
-  });
-
-  const fetchRealtimeStats = React.useCallback(async () => {
-    try {
-      const clientTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      const res = await fetch(`/api/realtime/connected-users?tz=${encodeURIComponent(clientTz)}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (typeof data.connectedUsers === 'number') {
-          setLiveUsersCount(data.connectedUsers);
-        }
-        if (typeof data.totalProcessedAnimals === 'number') {
-          setTotalProcessedAnimals(data.totalProcessedAnimals);
-        }
-        if (typeof data.activeProcessingNow === 'number') {
-          setActiveProcessingNow(data.activeProcessingNow);
-        }
-        if (Array.isArray(data.regions)) {
-          setTelemetryRegions(data.regions);
-        }
-        if (data.topScanningCountry) {
-          setTopScanningCountry(data.topScanningCountry);
-        }
-      }
-    } catch {
-      // Keep last known telemetry values
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchRealtimeStats();
-    const interval = setInterval(fetchRealtimeStats, 5000);
-    return () => clearInterval(interval);
-  }, [fetchRealtimeStats]);
+  const { telemetry: liveTelemetry } = useRealtimeStream();
+  const liveUsersCount = liveTelemetry.connectedUsers;
+  const totalProcessedAnimals = liveTelemetry.totalProcessedAnimals;
+  const activeProcessingNow = liveTelemetry.activeProcessingNow;
+  const telemetryRegions = liveTelemetry.regions;
+  const topScanningCountry = liveTelemetry.topScanningCountry;
 
   // Ownership Registration Modal State
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -455,7 +406,6 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       setPreprocessedData(preprocessed);
       setBiometrics(result);
       trackInteraction('biometrics_analysis');
-      fetchRealtimeStats();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('biometric-scan-completed'));
       }
