@@ -6,21 +6,7 @@ import {
   Messaging,
   MessagePayload
 } from 'firebase/messaging';
-import {
-  collection,
-  doc,
-  getDoc,
-  limit,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  where,
-  Timestamp
-} from 'firebase/firestore';
-import { User as FirebaseUser } from 'firebase/auth';
-import { app, auth, db, handleFirestoreError, OperationType } from '../firebase';
+import { app } from '../firebase';
 import { OrientationData } from '../types';
 import { realtimeStore } from '../hooks/useRealtimeStream';
 import { apiUrl } from '../config/api';
@@ -75,45 +61,6 @@ let cachedSwRegistration: ServiceWorkerRegistration | null = null;
 function sanitizeAlertId(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
   return cleaned || `alert_${Date.now()}`;
-}
-
-async function createTokenDocId(token: string): Promise<string> {
-  try {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
-    const hex = Array.from(new Uint8Array(buf))
-      .slice(0, 16)
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-    return `fcm_${hex}`;
-  } catch {
-    return `fcm_${token.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32)}`;
-  }
-}
-
-export async function ensureOperatorPublicDoc(fbUser: FirebaseUser): Promise<void> {
-  if (!fbUser?.uid || !fbUser.emailVerified) return;
-  const uid = fbUser.uid.slice(0, 128);
-  const publicRef = doc(db, 'users', uid);
-  const publicPath = `users/${uid}`;
-
-  try {
-    const snap = await getDoc(publicRef);
-    if (!snap.exists()) {
-      const displayName = (fbUser.displayName || fbUser.email?.split('@')[0] || 'Operador').trim().slice(0, 120);
-      const payload: Record<string, unknown> = {
-        uid,
-        displayName,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      };
-      if (fbUser.photoURL) {
-        payload.photoURL = fbUser.photoURL.slice(0, 512);
-      }
-      await setDoc(publicRef, payload);
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, publicPath);
-  }
 }
 
 export async function registerFcmServiceWorker(): Promise<ServiceWorkerRegistration | null> {
@@ -177,55 +124,6 @@ export async function getFcmCapabilities(): Promise<FcmStatusSnapshot> {
   };
 }
 
-export async function persistFcmTokenToFirestore(
-  fbUser: FirebaseUser,
-  fcmToken: string,
-  permissionStatus: 'granted' | 'default' | 'denied'
-): Promise<void> {
-  if (!fbUser?.uid || !fbUser.emailVerified) return;
-  if (!fcmToken || fcmToken.length < 20) return;
-
-  await ensureOperatorPublicDoc(fbUser);
-
-  const uid = fbUser.uid.slice(0, 128);
-  const tokenId = await createTokenDocId(fcmToken);
-  const tokenPath = `users/${uid}/fcmTokens/${tokenId}`;
-  const tokenRef = doc(db, 'users', uid, 'fcmTokens', tokenId);
-
-  const deviceLabel = (
-    typeof navigator !== 'undefined'
-      ? `${navigator.platform || 'Web'} · ${navigator.userAgent.includes('Mobile') ? 'Móvil' : 'Escritorio'}`
-      : 'Navegador Web'
-  ).slice(0, 120);
-
-  const platform = (typeof navigator !== 'undefined' ? navigator.platform || 'web' : 'web').slice(0, 60);
-
-  try {
-    const existingSnap = await getDoc(tokenRef);
-    if (!existingSnap.exists()) {
-      await setDoc(tokenRef, {
-        uid,
-        token: fcmToken.slice(0, 512),
-        deviceLabel,
-        permissionStatus,
-        platform,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await updateDoc(tokenRef, {
-        token: fcmToken.slice(0, 512),
-        deviceLabel,
-        permissionStatus,
-        platform,
-        updatedAt: serverTimestamp()
-      });
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, tokenPath);
-  }
-}
-
 export async function enableFcmAlerts(): Promise<FcmStatusSnapshot> {
   const vapidKey = (import.meta.env.VITE_FIREBASE_VAPID_KEY || '').trim();
   const hasNotification = typeof window !== 'undefined' && 'Notification' in window;
@@ -276,9 +174,6 @@ export async function enableFcmAlerts(): Promise<FcmStatusSnapshot> {
             localStorage.setItem(LOCAL_FCM_TOKEN_KEY, token);
           } catch {
             // Ignore storage restriction
-          }
-          if (auth.currentUser && auth.currentUser.emailVerified) {
-            await persistFcmTokenToFirestore(auth.currentUser, token, 'granted');
           }
         }
       } catch (err: any) {
@@ -460,93 +355,6 @@ export async function dispatchAndLogCentinelaAlert(params: {
     // Non-blocking if offline
   });
 
-  // 3. Persist directly in Firebase Firestore when user is verified via Firebase Auth
-  let persistedInFirestore = false;
-  const fbUser = auth.currentUser;
-  if (fbUser && fbUser.emailVerified) {
-    await ensureOperatorPublicDoc(fbUser);
-
-    const alertPath = `centinela_alerts/${alertId}`;
-    const alertRef = doc(db, 'centinela_alerts', alertId);
-    try {
-      await setDoc(alertRef, {
-        id: alertId,
-        ownerUid: fbUser.uid.slice(0, 128),
-        severity: params.severity,
-        title: params.title.trim().slice(0, 160),
-        description: params.description.trim().slice(0, 600),
-        anomalyType: params.anomalyType,
-        alpha,
-        beta,
-        gamma,
-        gForce,
-        acknowledged: false,
-        fcmStatus,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      persistedInFirestore = true;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, alertPath);
-    }
-  }
-
-  return { alertId, persistedInFirestore, fcmStatus };
-}
-
-export function subscribeToFirestoreCentinelaAlerts(
-  uid: string,
-  onAlerts: (alerts: CentinelaAlertRecord[]) => void
-): () => void {
-  const path = 'centinela_alerts';
-  const q = query(collection(db, path), where('ownerUid', '==', uid), limit(50));
-
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const items: CentinelaAlertRecord[] = snapshot.docs.map((d) => {
-        const data = d.data();
-        const ts = data.createdAt as Timestamp | undefined;
-        const createdAtMs = ts && typeof ts.toMillis === 'function' ? ts.toMillis() : Date.now();
-        return {
-          id: String(data.id || d.id),
-          ownerUid: String(data.ownerUid || uid),
-          severity: data.severity || 'info',
-          title: String(data.title || 'Evento Centinela'),
-          description: String(data.description || ''),
-          anomalyType: data.anomalyType || 'system_notice',
-          alpha: Number(data.alpha ?? 0),
-          beta: Number(data.beta ?? 0),
-          gamma: Number(data.gamma ?? 0),
-          gForce: Number(data.gForce ?? 1),
-          acknowledged: Boolean(data.acknowledged),
-          fcmStatus: (data.fcmStatus as FcmDeliveryStatus) || 'logged_only',
-          createdAtMs,
-          createdAtLabel: new Date(createdAtMs).toLocaleTimeString('es-AR', { hour12: false })
-        };
-      });
-
-      items.sort((a, b) => b.createdAtMs - a.createdAtMs);
-      onAlerts(items);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
-}
-
-export async function acknowledgeFirestoreAlert(alertId: string): Promise<void> {
-  const fbUser = auth.currentUser;
-  if (!fbUser || !fbUser.emailVerified) return;
-
-  const cleanId = sanitizeAlertId(alertId);
-  const path = `centinela_alerts/${cleanId}`;
-  try {
-    await updateDoc(doc(db, 'centinela_alerts', cleanId), {
-      acknowledged: true,
-      updatedAt: serverTimestamp()
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  // Integración con Firestore deshabilitada; solo despacho local, SSE y FCM
+  return { alertId, persistedInFirestore: false, fcmStatus };
 }

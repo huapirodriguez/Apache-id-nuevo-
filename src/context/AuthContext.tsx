@@ -2,8 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { User, UserPreferences, UserInteractions, RegisteredAnimal } from '../types';
 import {
   signInWithGooglePopup,
-  signOutFirebase,
-  syncGoogleProfileToFirestore
+  signOutFirebase
 } from '../firebase';
 import { apiUrl } from '../config/api';
 
@@ -312,7 +311,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loginWithGoogle = async (): Promise<boolean> => {
     setError(null);
     try {
-      const { user: fbUser, idToken } = await signInWithGooglePopup();
+      const { idToken } = await signInWithGooglePopup();
 
       const res = await fetch(apiUrl('/api/auth/google'), {
         method: 'POST',
@@ -324,11 +323,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Error al autenticar con Cuenta de Google');
       }
-
-      // Sync verified profile to Firestore (non-blocking for app UX)
-      syncGoogleProfileToFirestore(fbUser).catch((fsErr) => {
-        console.warn('Firestore profile sync warning:', fsErr);
-      });
 
       setToken(data.token);
       setUser(data.user);
@@ -354,7 +348,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     setError(null);
     try {
-      const { user: fbUser, idToken } = await signInWithGooglePopup();
+      const { idToken } = await signInWithGooglePopup();
 
       const res = await fetch(apiUrl('/api/user/link-google'), {
         method: 'POST',
@@ -369,10 +363,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Error al vincular cuenta de Google');
       }
-
-      syncGoogleProfileToFirestore(fbUser).catch((fsErr) => {
-        console.warn('Firestore profile sync warning:', fsErr);
-      });
 
       setUser(data.user);
       localStorage.setItem(USER_KEY, JSON.stringify(data.user));

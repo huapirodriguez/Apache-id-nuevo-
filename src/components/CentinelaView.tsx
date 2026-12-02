@@ -11,21 +11,15 @@ import {
   Users,
   Bell,
   BellRing,
-  CheckCircle2,
-  Cloud,
-  CloudOff
+  DatabaseZap
 } from 'lucide-react';
 import { OrientationData, CentinelaEvent } from '../types';
 import { useAuth } from '../context/AuthContext';
-import { auth, onAuthStateChanged } from '../firebase';
 import {
-  acknowledgeFirestoreAlert,
-  CentinelaAlertRecord,
   dispatchAndLogCentinelaAlert,
   enableFcmAlerts,
   FcmStatusSnapshot,
-  getFcmCapabilities,
-  subscribeToFirestoreCentinelaAlerts
+  getFcmCapabilities
 } from '../services/fcmService';
 import { mapAlertBroadcastToEvent, useRealtimeStream } from '../hooks/useRealtimeStream';
 import DashboardTelemetry from './DashboardTelemetry';
@@ -81,7 +75,7 @@ function ProtocolItem({ active, title, desc, icon }: ProtocolItemProps) {
 }
 
 export default function CentinelaView() {
-  const { trackInteraction, user, token, openAuthModal } = useAuth();
+  const { trackInteraction, user, token } = useAuth();
   const { telemetry: liveTelemetry, liveAlerts, connectionState, clearLiveAlerts } = useRealtimeStream();
   const liveUsersCount = liveTelemetry.connectedUsers;
 
@@ -93,11 +87,6 @@ export default function CentinelaView() {
   const [isScanning, setIsScanning] = useState(false);
   const [lastScanSnapshot, setLastScanSnapshot] = useState<string | null>(null);
 
-  // Firebase Auth & Real-Time Firestore / FCM State
-  const [firebaseUid, setFirebaseUid] = useState<string | null>(() =>
-    auth.currentUser?.emailVerified ? auth.currentUser.uid : null
-  );
-  const [firestoreAlerts, setFirestoreAlerts] = useState<CentinelaAlertRecord[]>([]);
   const [fcmStatus, setFcmStatus] = useState<FcmStatusSnapshot>({
     supported: true,
     permission: typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported',
@@ -113,7 +102,7 @@ export default function CentinelaView() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastImpactSentAtRef = useRef<number>(0);
 
-  // Local baseline events (merged with Firestore real-time & SSE events)
+  // Local baseline events (merged with SSE real-time events)
   const [localEvents, setLocalEvents] = useState<CentinelaEvent[]>([
     {
       id: 'evt-init-01',
@@ -125,19 +114,6 @@ export default function CentinelaView() {
     }
   ]);
 
-  // Monitor Firebase Auth state for real-time Firestore alert subscription
-  useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
-      if (fbUser && fbUser.emailVerified) {
-        setFirebaseUid(fbUser.uid);
-      } else {
-        setFirebaseUid(null);
-        setFirestoreAlerts([]);
-      }
-    });
-    return () => unsubAuth();
-  }, []);
-
   // Load initial FCM capabilities
   useEffect(() => {
     getFcmCapabilities()
@@ -145,29 +121,9 @@ export default function CentinelaView() {
       .catch(() => {});
   }, []);
 
-  // Subscribe to Firestore centinela_alerts in REAL TIME (onSnapshot)
-  useEffect(() => {
-    if (!firebaseUid) return;
-    const unsubAlerts = subscribeToFirestoreCentinelaAlerts(firebaseUid, (items) => {
-      setFirestoreAlerts(items);
-    });
-    return () => unsubAlerts();
-  }, [firebaseUid]);
-
-  // Merge Firestore alerts, SSE liveAlerts, and local events without duplicates
+  // Merge SSE liveAlerts and local events without duplicates
   const mergedEvents = useMemo<CentinelaEvent[]>(() => {
     const map = new Map<string, CentinelaEvent>();
-
-    for (const item of firestoreAlerts) {
-      map.set(item.id, {
-        id: item.id,
-        timestamp: item.createdAtLabel,
-        severity: item.severity,
-        title: item.title,
-        description: `${item.description}${item.acknowledged ? ' (Confirmada)' : ''}`,
-        telemetry: { alpha: item.alpha, beta: item.beta, gamma: item.gamma }
-      });
-    }
 
     for (const sseAlert of liveAlerts) {
       if (!map.has(sseAlert.id)) {
@@ -182,12 +138,7 @@ export default function CentinelaView() {
     }
 
     return Array.from(map.values()).slice(0, 60);
-  }, [firestoreAlerts, liveAlerts, localEvents]);
-
-  const unacknowledgedCriticalAlerts = useMemo(
-    () => firestoreAlerts.filter((a) => a.severity === 'critical' && !a.acknowledged),
-    [firestoreAlerts]
-  );
+  }, [liveAlerts, localEvents]);
 
   const addLocalEvent = (
     severity: 'critical' | 'warning' | 'info' | 'success',
@@ -244,7 +195,7 @@ export default function CentinelaView() {
       if (nextStatus.permission === 'granted') {
         setFcmFeedback(
           nextStatus.token
-            ? 'Alertas críticas FCM activadas y registradas en Firebase.'
+            ? 'Alertas críticas FCM activadas en este dispositivo.'
             : nextStatus.lastError || 'Notificaciones del sistema activadas en tiempo real.'
         );
       } else {
@@ -289,11 +240,7 @@ export default function CentinelaView() {
       authToken: token
     })
       .then((result) => {
-        if (result.persistedInFirestore) {
-          setFcmFeedback(`Alerta crítica #${result.alertId.slice(-6)} guardada en Firebase y notificada.`);
-        } else {
-          setFcmFeedback('Alerta crítica enviada en tiempo real (inicia sesión con Google para respaldo en Firebase).');
-        }
+        setFcmFeedback(`Alerta crítica #${result.alertId.slice(-6)} enviada en tiempo real y notificada.`);
       })
       .catch((err) => {
         console.warn('Centinela alert dispatch warning:', err);
@@ -429,15 +376,6 @@ export default function CentinelaView() {
     );
   };
 
-  const handleAcknowledgeAlert = async (alertId: string) => {
-    try {
-      await acknowledgeFirestoreAlert(alertId);
-      setFcmFeedback('Alerta crítica marcada como atendida en Firebase.');
-    } catch (err) {
-      console.warn('No se pudo confirmar alerta en Firestore:', err);
-    }
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -446,7 +384,7 @@ export default function CentinelaView() {
       className="space-y-6"
       id="centinela-container"
     >
-      {/* FCM & Real-Time Firebase Synchronization Control Bar */}
+      {/* FCM & Real-Time SSE Control Bar */}
       <div className="bg-[#0F141D] border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div
@@ -474,38 +412,21 @@ export default function CentinelaView() {
               >
                 {connectionState === 'live' ? 'STREAM EN TIEMPO REAL ACTIVO' : 'RECONECTANDO...'}
               </span>
-              {firebaseUid ? (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 flex items-center gap-1">
-                  <Cloud className="w-3 h-3" />
-                  Firebase Firestore Sync
-                </span>
-              ) : (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1">
-                  <CloudOff className="w-3 h-3" />
-                  Solo sesión local (conecta Google para Firebase)
-                </span>
-              )}
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1">
+                <DatabaseZap className="w-3 h-3 text-slate-400" />
+                Firestore deshabilitado (SSE + Local)
+              </span>
             </div>
             <p className="text-xs text-slate-400">
               {fcmFeedback ||
                 (fcmStatus.permission === 'granted'
-                  ? 'Las anomalías críticas generan notificaciones push instantáneas y se registran automáticamente en Firebase.'
+                  ? 'Las anomalías críticas generan notificaciones push instantáneas y se transmiten por SSE en tiempo real.'
                   : 'Activa las notificaciones push (FCM) para recibir alertas inmediatas cuando Centinela detecte impactos.')}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {!firebaseUid && (
-            <button
-              type="button"
-              onClick={openAuthModal}
-              className="min-h-[38px] px-3.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-medium transition-colors cursor-pointer"
-            >
-              Conectar Google / Firebase
-            </button>
-          )}
-
           <button
             id="btn-enable-fcm"
             type="button"
@@ -538,42 +459,6 @@ export default function CentinelaView() {
           </button>
         </div>
       </div>
-
-      {/* Unacknowledged Firestore Critical Alerts Banner */}
-      {unacknowledgedCriticalAlerts.length > 0 && (
-        <div className="bg-red-500/10 border border-red-500/40 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-red-400 flex items-center gap-2">
-              <TriangleAlert className="w-4 h-4 animate-pulse" />
-              {unacknowledgedCriticalAlerts.length} Alerta(s) Crítica(s) Registrada(s) en Firebase sin confirmar
-            </span>
-          </div>
-          <div className="space-y-2">
-            {unacknowledgedCriticalAlerts.slice(0, 3).map((alert) => (
-              <div
-                key={alert.id}
-                className="bg-[#07090E]/90 border border-red-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <span>{alert.title}</span>
-                    <span className="text-[10px] font-mono text-slate-400">{alert.createdAtLabel}</span>
-                  </div>
-                  <p className="text-xs text-slate-300 mt-0.5">{alert.description}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleAcknowledgeAlert(alert.id)}
-                  className="min-h-[34px] px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Confirmar recepción</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Left Column: Metrics & Protocols */}
@@ -721,7 +606,7 @@ export default function CentinelaView() {
                 active={impactActive}
                 icon={<TriangleAlert className="w-4 h-4 text-red-400" />}
                 title="Detección de Impacto & FCM"
-                desc="Despacho inmediato a Firebase Firestore y notificación crítica FCM."
+                desc="Despacho inmediato por canal SSE en tiempo real y notificación crítica FCM."
               />
               <ProtocolItem
                 active={impactActive}
