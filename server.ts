@@ -50,11 +50,14 @@ function extractUserFromRequest(req: express.Request) {
   return null;
 }
 
-// CORS headers for PWA validation tools, PWABuilder, and remote verification
+// CORS headers for PWA validation tools, PWABuilder, Capacitor Android WebView, and remote verification
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', '*');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
   next();
 });
 

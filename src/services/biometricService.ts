@@ -1,6 +1,7 @@
 import { AnimalBiometricsResult, ImageQualityMetrics, BiometricLandmarks } from '../types.ts';
 import { preprocessBiometricImage, PreprocessedImageResult } from './imagePreprocessingService.ts';
 import { getBreedReference } from '../utils/breedImages.ts';
+import { apiUrl } from '../config/api.ts';
 
 export interface ScanOptions {
   enableEnhancement?: boolean;
@@ -91,7 +92,7 @@ export async function scanAnimalBiometrics(
       ? `⚡ Modo Turbo: Inferencia instantánea en Gemini 4 (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
       : `Analizando morfometría facial en Gemini 4 (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
   );
-  const response = await fetch('/api/analyze-biometrics', {
+  const response = await fetch(apiUrl('/api/analyze-biometrics'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'

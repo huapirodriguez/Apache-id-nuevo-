@@ -5,6 +5,7 @@ import {
   signOutFirebase,
   syncGoogleProfileToFirestore
 } from '../firebase';
+import { apiUrl } from '../config/api';
 
 export interface AuthContextType {
   user: User;
@@ -131,7 +132,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const activeToken = localStorage.getItem(TOKEN_KEY);
     if (activeToken) {
       try {
-        const res = await fetch('/api/animals/my-animals', {
+        const res = await fetch(apiUrl('/api/animals/my-animals'), {
           headers: { Authorization: `Bearer ${activeToken}` }
         });
         if (res.ok) {
@@ -177,7 +178,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       try {
-        const res = await fetch('/api/auth/me', {
+        const res = await fetch(apiUrl('/api/auth/me'), {
           headers: {
             Authorization: `Bearer ${storedToken}`
           }
@@ -222,7 +223,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const login = async (email: string, password: string): Promise<boolean> => {
     setError(null);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -260,7 +261,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   ): Promise<boolean> => {
     setError(null);
     try {
-      const res = await fetch('/api/auth/signup', {
+      const res = await fetch(apiUrl('/api/auth/signup'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password, name, identificationNumber, birthDate })
@@ -313,7 +314,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const { user: fbUser, idToken } = await signInWithGooglePopup();
 
-      const res = await fetch('/api/auth/google', {
+      const res = await fetch(apiUrl('/api/auth/google'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken })
@@ -355,7 +356,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const { user: fbUser, idToken } = await signInWithGooglePopup();
 
-      const res = await fetch('/api/user/link-google', {
+      const res = await fetch(apiUrl('/api/user/link-google'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -386,7 +387,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!token) return false;
     setError(null);
     try {
-      const res = await fetch('/api/user/unlink-google', {
+      const res = await fetch(apiUrl('/api/user/unlink-google'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`
@@ -412,7 +413,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   ): Promise<{ success: boolean; message?: string; code?: string; error?: string }> => {
     setError(null);
     try {
-      const res = await fetch('/api/auth/phone/send-code', {
+      const res = await fetch(apiUrl('/api/auth/phone/send-code'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phoneNumber })
@@ -442,7 +443,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   ): Promise<boolean> => {
     setError(null);
     try {
-      const res = await fetch('/api/auth/phone/verify', {
+      const res = await fetch(apiUrl('/api/auth/phone/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phoneNumber, code, name })
@@ -473,7 +474,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = async () => {
     try {
       if (token) {
-        await fetch('/api/auth/logout', {
+        await fetch(apiUrl('/api/auth/logout'), {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -498,7 +499,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const regenerateApiKey = async (): Promise<string | null> => {
     if (!token) return null;
     try {
-      const res = await fetch('/api/user/regenerate-api-key', {
+      const res = await fetch(apiUrl('/api/user/regenerate-api-key'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -537,7 +538,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       throw new Error('Debes iniciar sesión con tu cuenta y tu API Key propia para registrar la propiedad legal de este animal.');
     }
 
-    const res = await fetch('/api/animals/register', {
+    const res = await fetch(apiUrl('/api/animals/register'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -559,7 +560,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const deleteRegisteredAnimal = async (animalId: string): Promise<boolean> => {
     if (token) {
       try {
-        const res = await fetch(`/api/animals/${animalId}`, {
+        const res = await fetch(apiUrl(`/api/animals/${animalId}`), {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -597,7 +598,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     if (token) {
       try {
-        const res = await fetch('/api/auth/preferences', {
+        const res = await fetch(apiUrl('/api/auth/preferences'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -671,7 +672,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (token) {
         try {
-          const res = await fetch('/api/auth/track-interaction', {
+          const res = await fetch(apiUrl('/api/auth/track-interaction'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

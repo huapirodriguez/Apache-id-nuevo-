@@ -23,6 +23,7 @@ import { User as FirebaseUser } from 'firebase/auth';
 import { app, auth, db, handleFirestoreError, OperationType } from '../firebase';
 import { OrientationData } from '../types';
 import { realtimeStore } from '../hooks/useRealtimeStream';
+import { apiUrl } from '../config/api';
 
 export type FcmDeliveryStatus =
   | 'sent_sw'
@@ -438,7 +439,7 @@ export async function dispatchAndLogCentinelaAlert(params: {
   });
 
   // Notify server SSE endpoint so all connected operators see the anomaly instantaneously
-  fetch('/api/realtime/centinela-alert', {
+  fetch(apiUrl('/api/realtime/centinela-alert'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

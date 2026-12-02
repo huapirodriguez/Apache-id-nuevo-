@@ -1,0 +1,111 @@
+name: Build Android APK & AAB
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version Name (ej. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      version_code:
+        description: "Version Code entero incremental para Play Store (ej. 1)"
+        required: false
+        default: ""
+
+jobs:
+  build-android:
+    name: Compilar Web + Capacitor Android (APK Debug y AAB Release)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias con Bun (respetando bun.lock)
+        run: bun install --frozen-lockfile
+
+      - name: Verificar tipos TypeScript
+        run: bun run lint
+
+      - name: Compilar bundle web (dist) y sincronizar Capacitor Android
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '' }}
+          VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY || '' }}
+        run: |
+          bun run build
+          bunx cap sync android
+
+      - name: Dar permisos de ejecución a Gradle Wrapper
+        run: chmod +x android/gradlew
+
+      - name: Compilar APK de depuración (para pruebas)
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Preparar Keystore temporal si los secretos están configurados
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release-keystore.jks"
+            echo "is_signed=true" >> "$GITHUB_OUTPUT"
+            echo "Secretos de firma detectados: el AAB de release saldrá firmado."
+          else
+            echo "is_signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No se configuraron los 4 secretos de firma Android. Se generará un AAB de release SIN firmar (no publicable hasta firmarlo)."
+          fi
+
+      - name: Compilar AAB de release (para Google Play)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.signing.outputs.is_signed == 'true' && format('{0}/release-keystore.jks', runner.temp) || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION_CODE="${{ github.event.inputs.version_code || github.run_number }}"
+          VERSION_NAME="${{ github.event.inputs.version_name || '1.0.0' }}"
+          ./gradlew bundleRelease --no-daemon -PAPP_VERSION_CODE="$VERSION_CODE" -PAPP_VERSION_NAME="$VERSION_NAME"
+
+      - name: Limpiar Keystore temporal
+        if: always()
+        run: rm -f "${{ runner.temp }}/release-keystore.jks"
+
+      - name: Publicar APK de depuración como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: second-bit-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publicar AAB de release (${{ steps.signing.outputs.is_signed == 'true' && 'firmado' || 'sin-firmar' }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: second-bit-release-aab-${{ steps.signing.outputs.is_signed == 'true' && 'signed' || 'unsigned' }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

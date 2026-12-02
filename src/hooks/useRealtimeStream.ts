@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CentinelaEvent, OrientationData } from '../types';
+import { apiUrl } from '../config/api';
 
 export interface RealtimeRegion {
   name: string;
@@ -159,7 +160,7 @@ class RealtimeStore {
 
     const clientId = getClientId();
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    const url = `/api/realtime/stream?clientId=${encodeURIComponent(clientId)}&tz=${encodeURIComponent(tz)}`;
+    const url = apiUrl(`/api/realtime/stream?clientId=${encodeURIComponent(clientId)}&tz=${encodeURIComponent(tz)}`);
 
     try {
       const es = new EventSource(url);
