@@ -1,8 +1,9 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import dotenv from 'dotenv';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { initializeApp as initializeAdminApp, getApps as getAdminApps, getApp as getAdminApp } from 'firebase-admin/app';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
@@ -859,6 +860,25 @@ app.get('/api/recommendations', (req, res) => {
   res.json({ success: true, recommendations });
 });
 
+// Singleton Gemini client & short-lived biometric scan cache to eliminate repeated latency
+let cachedAiClient: { apiKey: string; client: GoogleGenAI } | null = null;
+function getGeminiClient(apiKey: string): GoogleGenAI {
+  if (!cachedAiClient || cachedAiClient.apiKey !== apiKey) {
+    cachedAiClient = {
+      apiKey,
+      client: new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+      })
+    };
+  }
+  return cachedAiClient.client;
+}
+
+const SCAN_CACHE_TTL_MS = 10 * 60 * 1000;
+const SCAN_CACHE_MAX_ENTRIES = 64;
+const biometricScanCache = new Map<string, { expiresAt: number; payload: any }>();
+
 // Biometrics analysis endpoint using Gemini Vision
 app.post('/api/analyze-biometrics', async (req, res) => {
   try {
@@ -884,227 +904,194 @@ app.post('/api/analyze-biometrics', async (req, res) => {
       });
     }
 
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build'
-        }
-      }
-    });
+    // Fast-path cache lookup for identical frame + parameters
+    const cacheKey = crypto
+      .createHash('sha256')
+      .update(`${cleanBase64}|${numericMinConfidence.toFixed(2)}|${isTurbo ? '1' : '0'}`)
+      .digest('hex');
+    const cachedEntry = biometricScanCache.get(cacheKey);
+    if (cachedEntry && cachedEntry.expiresAt > Date.now()) {
+      const geo = detectClientRegion(req);
+      recordBiometricScan(geo);
+      return res.json({
+        ...cachedEntry.payload,
+        timestamp: new Date().toISOString()
+      });
+    }
+    if (cachedEntry) {
+      biometricScanCache.delete(cacheKey);
+    }
+
+    const ai = getGeminiClient(apiKey);
 
     const minConfidencePercent = Math.round(numericMinConfidence * 100);
-    const systemPrompt = `Eres el motor de visión biométrica computacional de alta precisión de ApacheID (Second Bit).
-Tu objetivo es analizar la imagen provista con rigor zootécnico y morfométrico visual con alta agilidad.
-${isTurbo ? '⚡ MODO TURBO DE CAMPO ACTIVO: Prioriza máxima velocidad de inferencia, concisión y tiempo de respuesta inmediato para jornadas de escaneo masivo.' : ''}
-
-PARÁMETRO ACTIVO DE CONFIANZA MÍNIMA: ${minConfidencePercent}%.
-- Si la certeza zootécnica de que la imagen contiene un animal o la nitidez de los rasgos biométricos es INFERIOR a este umbral (${minConfidencePercent}%), o si la toma es dudosa/borrosa o muestra un falso positivo:
-  - Responde INMEDIATAMENTE con "is_animal": false.
-  - En "detection_status": Describe que el fotograma fue descartado por umbral de confianza (${minConfidencePercent}%) para evitar falsos positivos y agilizar el re-enfoque.
-  - "precision_score": Asigna el valor observado (< ${numericMinConfidence}).
-  - No intentes forzar landmarks ni razas ficticias si la confianza no supera el umbral.
-
-PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
-1. CLASIFICACIÓN DE SUJETO:
-   - Determina con certeza si el sujeto central y visible es un animal vivo (canino, felino, equino, bovino, ovino, ave, etc.).
-   - Si la imagen muestra una persona, una mano, un objeto inanimado (taza, mueble, computadora, pantalla, vehículo, pared, etc.), comida, o una superficie lisa/abstracta:
-     - "is_animal": false
-     - "detection_status": Describe con exactitud y respeto lo que observas en la toma (ej: "No se identificó ningún animal; la imagen muestra una persona / objeto inanimado"). Indica que para un registro biométrico válido se debe enfocar el rostro frontal de un animal o mascota.
-     - "breed": "Sujeto no animal"
-     - "unique_marks": []
-     - "facial_geometry": { "symmetry": "No aplicable", "eye_distance": "No aplicable", "snout_profile": "No aplicable" }
-     - "precision_score": 0.0
-     - "visual_dna_hash": ""
-   - Si la imagen SÍ muestra un animal y la certeza supera el umbral del ${minConfidencePercent}%:
-     - "is_animal": true
-     - "detection_status": "Firma biométrica y rasgos faciales registrados con éxito."
-     - "breed": Raza o especie exacta con nombre común y taxonómico (ej: "Welsh Corgi Pembroke (Canis lupus familiaris)", "Gato Siamés Tradicional (Felis catus)"). Si es mestizo/cruza, indica "Mestizo / Cruza: [Raza dominante]" (ej: "Mestizo Canino (Cruza Border Collie x Pastor Alemán)").
-     - "unique_marks": Lista de 3 a 5 marcas visuales reales identificables en ESTA foto específica (ej: patrón o manchas de pelaje, máscara periocular, color de ojos y heterocromía, inclinación auricular, manchas en la trufa o pecho).
-     - "facial_geometry":
-       - "symmetry": Evaluación de simetría facial con porcentaje específico y fundamento morfológico (ej: "98.4% Simetría bilateral craniofacial").
-       - "eye_distance": Distancia interpupilar / interocular relativa observada (ej: "61.5 mm relativa - Disposición frontal binocular").
-       - "snout_profile": Proporción y ángulo del stop y mandíbula (ej: "Mesocéfalo 36.8° - Stop moderado con trufa pigmentada").
-     - "precision_score": Valor numérico entre ${numericMinConfidence} y 0.99 según la nitidez, iluminación y ángulo de la toma.
-     - "visual_dna_hash": Hash alfanumérico hexadecimal de 16 caracteres representativo (ej: "0x8F4A2B9C7E1D3F05").
-     - "coat_pattern": Patrón o tipo de manto visible (ej: "Bicolor con antifaz blanco y rojizo", "Atigrado dorado", "Sólido oscuro").
-     - "rhinarium_analysis": Inspección de la trufa (humectación, pigmentación melánica, textura o marcas nasales).
-
-2. DETERMINACIÓN DE CRUZA, MESTIZAJE Y COMPOSICIÓN DE LINAJE (% DE MEZCLA):
-   - Evalúa con detalle zootécnico si el animal es de raza pura o si es un animal mestizo / criollo / cruza de múltiples razas.
-   - "is_mixed_breed": true si el animal presenta características morfológicas híbridas de más de una raza (ej: perro mestizo, cruza de pastor con labrador, etc.); false si corresponde a una raza definida y estándar puro.
-   - "lineage_summary": Explicación zootécnica de la mezcla fenotípica observada (ej: "Mestizo con predominio fenotípico de Border Collie en manto y ojos, combinado con estructura craneal y orejas erectas de Pastor Alemán").
-   - "lineage_breakdown": Array con el desglose porcentual de razas estimadas que componen la cruza. Los porcentajes deben sumar exactamente 100:
-     - Si es mestizo: Detalla 2 a 4 razas estimadas con su porcentaje de contribución fenotípica (ej: 60% Border Collie, 30% Pastor Alemán, 10% Desconocido/Criollo) e indica en "observable_traits" los rasgos visibles específicos que justifican dicho porcentaje (forma del cráneo, stop, pelaje, pigmentación, orejas).
-     - Si es de raza pura: 1 solo elemento con 100% de la raza (ej: 100% Golden Retriever) indicando conformación fenotípica canónica estándar.
-
-3. LANDMARKS FACIALES COMPUTACIONALES:
-     - Coordenadas normalizadas porcentuales (0 a 100) para visualización biométrica computacional:
-       - face_box: { ymin, xmin, ymax, xmax }
-       - left_eye: { x, y }
-       - right_eye: { x, y }
-       - nose_tip: { x, y }
-       - mouth_center: { x, y }
-       - left_ear_tip: { x, y }
-       - right_ear_tip: { x, y }`;
+    const systemPrompt = `Motor biométrico zootécnico ApacheID (Second Bit). Responde solo JSON estricto, breve y preciso.
+${isTurbo ? '⚡ MODO TURBO: máxima brevedad en todos los textos.' : ''}
+UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
+- Si NO es un animal vivo (humano, objeto, fondo) o la nitidez/certeza < ${minConfidencePercent}%:
+  is_animal=false, detection_status breve, breed="Sujeto no animal", unique_marks=[], facial_geometry={symmetry:"No aplicable",eye_distance:"No aplicable",snout_profile:"No aplicable"}, precision_score < ${numericMinConfidence}, visual_dna_hash="".
+- Si SÍ es animal y certeza >= ${minConfidencePercent}%:
+  is_animal=true, detection_status="Firma biométrica y rasgos faciales registrados con éxito.", breed="Nombre común (Nombre científico)" o "Mestizo / Cruza: ...", 3 unique_marks concretas, facial_geometry (symmetry con %, eye_distance mm, snout_profile), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern, rhinarium_analysis, is_mixed_breed, lineage_summary breve, lineage_breakdown (suma=100), y landmarks normalizados 0..100 (face_box, left_eye, right_eye, nose_tip, mouth_center, left_ear_tip, right_ear_tip).`;
 
     const schema = {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
-        is_animal: { type: Type.BOOLEAN, description: 'True si hay un animal en la imagen, false si es objeto, humano u otro' },
-        detection_status: { type: Type.STRING, description: 'Explicación del análisis o motivo si no es un animal' },
-        breed: { type: Type.STRING, description: 'Raza o especie identificada con nombre común y científico' },
-        is_mixed_breed: { type: Type.BOOLEAN, description: 'True si es mestizo o cruza de razas, false si es de raza pura' },
-        lineage_summary: { type: Type.STRING, description: 'Resumen zootécnico del linaje o cruza estimada' },
+        is_animal: { type: 'boolean' },
+        detection_status: { type: 'string' },
+        breed: { type: 'string' },
+        is_mixed_breed: { type: 'boolean' },
+        lineage_summary: { type: 'string' },
         lineage_breakdown: {
-          type: Type.ARRAY,
-          description: 'Desglose porcentual de razas de la cruza (suma 100%)',
+          type: 'array',
           items: {
-            type: Type.OBJECT,
+            type: 'object',
             properties: {
-              breed: { type: Type.STRING, description: 'Nombre de la raza identificada en la mezcla' },
-              percentage: { type: Type.NUMBER, description: 'Porcentaje estimado (0 a 100)' },
-              observable_traits: { type: Type.STRING, description: 'Rasgos fenotípicos visibles asociados a esta raza' }
+              breed: { type: 'string' },
+              percentage: { type: 'number' },
+              observable_traits: { type: 'string' }
             },
             required: ['breed', 'percentage']
           }
         },
-        coat_pattern: { type: Type.STRING, description: 'Patrón de pelaje o plumaje observado' },
-        rhinarium_analysis: { type: Type.STRING, description: 'Morfología e inspección de trufa/nariz' },
-        unique_marks: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING },
-          description: '3 a 5 marcas visuales reales detectadas en la foto'
-        },
+        coat_pattern: { type: 'string' },
+        rhinarium_analysis: { type: 'string' },
+        unique_marks: { type: 'array', items: { type: 'string' } },
         facial_geometry: {
-          type: Type.OBJECT,
+          type: 'object',
           properties: {
-            symmetry: { type: Type.STRING, description: 'Simetría facial con porcentaje' },
-            eye_distance: { type: Type.STRING, description: 'Distancia interocular relativa' },
-            snout_profile: { type: Type.STRING, description: 'Morfología y ángulo del hocico' }
+            symmetry: { type: 'string' },
+            eye_distance: { type: 'string' },
+            snout_profile: { type: 'string' }
           },
           required: ['symmetry', 'eye_distance', 'snout_profile']
         },
         landmarks: {
-          type: Type.OBJECT,
+          type: 'object',
           properties: {
             face_box: {
-              type: Type.OBJECT,
+              type: 'object',
               properties: {
-                ymin: { type: Type.NUMBER },
-                xmin: { type: Type.NUMBER },
-                ymax: { type: Type.NUMBER },
-                xmax: { type: Type.NUMBER }
+                ymin: { type: 'number' },
+                xmin: { type: 'number' },
+                ymax: { type: 'number' },
+                xmax: { type: 'number' }
               },
               required: ['ymin', 'xmin', 'ymax', 'xmax']
             },
             left_eye: {
-              type: Type.OBJECT,
-              properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER } },
+              type: 'object',
+              properties: { x: { type: 'number' }, y: { type: 'number' } },
               required: ['x', 'y']
             },
             right_eye: {
-              type: Type.OBJECT,
-              properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER } },
+              type: 'object',
+              properties: { x: { type: 'number' }, y: { type: 'number' } },
               required: ['x', 'y']
             },
             nose_tip: {
-              type: Type.OBJECT,
-              properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER } },
+              type: 'object',
+              properties: { x: { type: 'number' }, y: { type: 'number' } },
               required: ['x', 'y']
             },
             mouth_center: {
-              type: Type.OBJECT,
-              properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER } }
+              type: 'object',
+              properties: { x: { type: 'number' }, y: { type: 'number' } }
             },
             left_ear_tip: {
-              type: Type.OBJECT,
-              properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER } }
+              type: 'object',
+              properties: { x: { type: 'number' }, y: { type: 'number' } }
             },
             right_ear_tip: {
-              type: Type.OBJECT,
-              properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER } }
+              type: 'object',
+              properties: { x: { type: 'number' }, y: { type: 'number' } }
             }
           },
           required: ['face_box', 'left_eye', 'right_eye', 'nose_tip']
         },
-        precision_score: { type: Type.NUMBER, description: 'Puntaje de precisión entre 0.0 y 0.99' },
-        min_confidence_applied: { type: Type.NUMBER, description: 'Umbral de confianza mínima zootécnica aplicado' },
-        turbo_mode: { type: Type.BOOLEAN, description: 'Indicador de aceleración Modo Turbo activo' },
-        visual_dna_hash: { type: Type.STRING, description: 'Hash ADN visual hexadecimal' }
+        precision_score: { type: 'number' },
+        visual_dna_hash: { type: 'string' }
       },
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Model selection strategy (Gemini 4):
-    // Primary: gemini-4-hydrogen (Gemini 4 Flash/Hydrogen multimodal)
-    // Fallback: gemini-3.1-flash-lite (ultra-lightweight fast multimodal)
-    const candidateModels: Array<{ model: string; thinkingLevel: ThinkingLevel }> = isTurbo
+    // Estrategia de baja latencia:
+    // - Modo Turbo: prioriza gemini-3.5-flash-lite ('minimal', ~1.2s) con respaldo gemini-4-hydrogen ('low').
+    // - Modo Estándar: prioriza gemini-4-hydrogen ('low') con fail-fast en 11s y conmutación inmediata a gemini-3.5-flash-lite ('minimal').
+    type ThinkingLevelLiteral = 'minimal' | 'low' | 'medium';
+    const candidateModels: Array<{ model: string; thinkingLevel: ThinkingLevelLiteral; timeoutMs: number }> = isTurbo
       ? [
-          { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
-          { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL }
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 10000 },
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 15000 }
         ]
       : [
-          { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.MEDIUM },
-          { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW }
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 11000 },
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 12000 }
         ];
 
     let lastError: any = null;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
-    const invokeModelWithRetry = async (model: string, thinkingLevel: ThinkingLevel, timeoutMs: number) => {
-      const maxAttempts = 3;
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-          const generatePromise = ai.models.generateContent({
+    const invokeModelOnce = async (
+      model: string,
+      thinkingLevel: ThinkingLevelLiteral,
+      timeoutMs: number
+    ) => {
+      const controller = new AbortController();
+      let timedOut = false;
+      const timeoutTimer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+
+      try {
+        return await ai.interactions.create(
+          {
             model,
-            contents: {
-              parts: [
-                {
-                  inlineData: {
-                    mimeType,
-                    data: cleanBase64
-                  }
-                },
-                {
-                  text: 'Analiza esta imagen biométrica con rigor zootécnico y responde estrictamente en el formato JSON del esquema.'
-                }
-              ]
+            input: [
+              {
+                type: 'image',
+                mime_type: mimeType,
+                data: cleanBase64
+              },
+              {
+                type: 'text',
+                text: 'Analiza la imagen biométrica y devuelve JSON estricto.'
+              }
+            ],
+            system_instruction: systemPrompt,
+            generation_config: {
+              thinking_level: thinkingLevel
             },
-            config: {
-              systemInstruction: systemPrompt,
-              responseMimeType: 'application/json',
-              responseSchema: schema,
-              thinkingConfig: { thinkingLevel }
-            }
-          });
-
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error(`Tiempo de inferencia agotado (${timeoutMs / 1000}s)`)), timeoutMs)
-          );
-
-          return (await Promise.race([generatePromise, timeoutPromise])) as any;
-        } catch (err: any) {
-          const msg = err?.message || String(err);
-          const isNonRetryable =
-            msg.includes('400') ||
-            msg.includes('403') ||
-            msg.includes('404') ||
-            msg.includes('API_KEY_INVALID') ||
-            msg.includes('PERMISSION_DENIED');
-          if (attempt === maxAttempts || isNonRetryable) {
-            throw err;
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema
+            },
+            store: false
+          },
+          {
+            timeout: timeoutMs,
+            signal: controller.signal
           }
-          await new Promise((r) => setTimeout(r, 600 * attempt));
+        );
+      } catch (err: any) {
+        if (timedOut || controller.signal.aborted || err?.name === 'AbortError') {
+          throw new Error(`Tiempo de inferencia agotado (${Math.round(timeoutMs / 1000)}s)`);
         }
+        throw err;
+      } finally {
+        clearTimeout(timeoutTimer);
       }
     };
 
     for (const candidate of candidateModels) {
       try {
-        const timeoutMs = isTurbo ? 14000 : 28000;
-        const response = await invokeModelWithRetry(candidate.model, candidate.thinkingLevel, timeoutMs);
-        const text = (response?.text || '').trim();
+        const interaction = await invokeModelOnce(
+          candidate.model,
+          candidate.thinkingLevel,
+          candidate.timeoutMs
+        );
+        const text = (interaction?.output_text || '').trim();
         if (!text) {
           throw new Error(`El modelo ${candidate.model} devolvió una respuesta vacía.`);
         }
@@ -1229,8 +1216,18 @@ PAUTAS CRÍTICAS DE PRECISIÓN Y DISCRIMINACIÓN:
 
         parsed.timestamp = new Date().toISOString();
         parsed.engine = isTurbo
-          ? `Nexus Gemini 4 Turbo (${candidate.model})`
-          : `Nexus Gemini 4 Vision (${candidate.model})`;
+          ? `Nexus Turbo (${candidate.model})`
+          : `Nexus Vision (${candidate.model})`;
+
+        if (biometricScanCache.size >= SCAN_CACHE_MAX_ENTRIES) {
+          const oldestKey = biometricScanCache.keys().next().value;
+          if (oldestKey) biometricScanCache.delete(oldestKey);
+        }
+        biometricScanCache.set(cacheKey, {
+          expiresAt: Date.now() + SCAN_CACHE_TTL_MS,
+          payload: parsed
+        });
+
         return res.json(parsed);
       } catch (err: any) {
         const errMsg = err?.message || String(err);

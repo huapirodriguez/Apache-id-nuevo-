@@ -72,8 +72,8 @@ function analyzeImageData(imageData: ImageData): {
   let luminanceSum = 0;
   let luminanceSqSum = 0;
 
-  // Sampling for performance on large images
-  const step = Math.max(1, Math.floor(totalPixels / 25000));
+  // Sampling for ultra-fast luminance & Laplacian focus estimation
+  const step = Math.max(2, Math.floor(totalPixels / 12000));
   let sampledCount = 0;
 
   for (let i = 0; i < data.length; i += 4 * step) {
@@ -90,13 +90,13 @@ function analyzeImageData(imageData: ImageData): {
   const varianceLum = sampledCount > 0 ? Math.max(0, (luminanceSqSum / sampledCount) - (meanLum * meanLum)) : 400;
   const contrastScore = Math.min(100, Math.round(Math.sqrt(varianceLum) * 1.5));
 
-  // Fast Laplacian variance estimate for focus/sharpness
+  // Sub-sampled Laplacian variance estimate (stride 4) for instant sharpness check
   let laplacianSum = 0;
   let laplacianCount = 0;
   const rowStride = width * 4;
 
-  for (let y = 1; y < height - 1; y += 2) {
-    for (let x = 1; x < width - 1; x += 2) {
+  for (let y = 1; y < height - 1; y += 4) {
+    for (let x = 1; x < width - 1; x += 4) {
       const idx = (y * width + x) * 4;
       const center = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
       const top = 0.299 * data[idx - rowStride] + 0.587 * data[idx - rowStride + 1] + 0.114 * data[idx - rowStride + 2];
@@ -138,22 +138,24 @@ function analyzeImageData(imageData: ImageData): {
   };
 }
 
+// Precomputed 256-entry S-curve LUT (eliminates millions of floating-point ops per frame)
+const CONTRAST_LUT = new Uint8ClampedArray(256);
+for (let i = 0; i < 256; i++) {
+  const x = i / 255;
+  CONTRAST_LUT[i] = Math.round(x * x * (3 - 2 * x) * 255);
+}
+
 /**
- * Applies biometric adaptive contrast and feature enhancement to improve AI detection
+ * Applies biometric adaptive contrast and feature enhancement using an O(1) LUT
  */
 function applyBiometricFilters(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   const imgData = ctx.getImageData(0, 0, width, height);
   const data = imgData.data;
 
-  // 1. Adaptive contrast stretching (Sigmoid curve approximation)
-  // Enhances subtle facial landmarks, nose leather crevices, and pupil contrast
   for (let i = 0; i < data.length; i += 4) {
-    for (let c = 0; c < 3; c++) {
-      let val = data[i + c] / 255;
-      // S-curve contrast enhancement: 3*x^2 - 2*x^3
-      val = val * val * (3 - 2 * val);
-      data[i + c] = Math.min(255, Math.max(0, Math.round(val * 255)));
-    }
+    data[i] = CONTRAST_LUT[data[i]];
+    data[i + 1] = CONTRAST_LUT[data[i + 1]];
+    data[i + 2] = CONTRAST_LUT[data[i + 2]];
   }
 
   ctx.putImageData(imgData, 0, 0);
@@ -168,10 +170,10 @@ export async function preprocessBiometricImage(
 ): Promise<PreprocessedImageResult> {
   const {
     turboMode = false,
-    maxWidth = options.turboMode ? 512 : 800,
-    maxHeight = options.turboMode ? 512 : 800,
+    maxWidth = options.turboMode ? 448 : 640,
+    maxHeight = options.turboMode ? 448 : 640,
     applyContrastEnhance = true,
-    quality = options.turboMode ? 0.78 : 0.88
+    quality = options.turboMode ? 0.72 : 0.82
   } = options;
 
   const img = await loadImage(imageSrc);

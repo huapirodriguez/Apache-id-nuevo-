@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
-def parsedVersionCode = project.hasProperty('APP_VERSION_CODE') ? project.property('APP_VERSION_CODE').toInteger() : 1
-def parsedVersionName = project.hasProperty('APP_VERSION_NAME') ? project.property('APP_VERSION_NAME').toString() : "1.0.0"
+def parsedVersionCode = project.hasProperty('APP_VERSION_CODE') ? project.property('APP_VERSION_CODE').toInteger() : 2
+def parsedVersionName = project.hasProperty('APP_VERSION_NAME') ? project.property('APP_VERSION_NAME').toString() : "1.0.1"
 
 def capConfigFile = file("../../capacitor.config.ts")
 def resolvedAppId = "com.secondbit.app"
@@ -12,13 +12,24 @@ if (capConfigFile.exists()) {
     }
 }
 
-def envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-def envKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-def envKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
-def envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { stream ->
+        keystoreProps.load(stream)
+    }
+}
+
+def envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile")
+def envKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
+def envKeyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
+def envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
+def resolvedKeystoreFile = (envKeystorePath != null && !envKeystorePath.trim().isEmpty())
+    ? (file(envKeystorePath).exists() ? file(envKeystorePath) : rootProject.file(envKeystorePath))
+    : null
 def hasReleaseSigning = (
-    envKeystorePath != null && !envKeystorePath.trim().isEmpty() &&
-    file(envKeystorePath).exists() &&
+    resolvedKeystoreFile != null &&
+    resolvedKeystoreFile.exists() &&
     envKeystorePassword != null && !envKeystorePassword.isEmpty() &&
     envKeyAlias != null && !envKeyAlias.trim().isEmpty() &&
     envKeyPassword != null && !envKeyPassword.isEmpty()
@@ -42,7 +53,7 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             release {
-                storeFile file(envKeystorePath)
+                storeFile resolvedKeystoreFile
                 storePassword envKeystorePassword
                 keyAlias envKeyAlias
                 keyPassword envKeyPassword

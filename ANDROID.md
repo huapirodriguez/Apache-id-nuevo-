@@ -19,6 +19,8 @@ export VITE_API_BASE_URL="https://tu-servidor-backend.run.app"
 
 En **GitHub Actions**, crea una **Variable de repositorio** (Settings → Secrets and variables → Actions → **Variables**) llamada `VITE_API_BASE_URL` con la URL pública de tu backend (no guardes claves privadas ni secretos de servidor como `GEMINI_API_KEY` en variables `VITE_*` del cliente).
 
+- Si además quieres que el WebView cargue directamente un despliegue web remoto (por ejemplo, en **Vercel**), define opcionalmente `CAPACITOR_SERVER_URL="https://tu-app.vercel.app"` antes de ejecutar `bun run android:sync` (`capacitor.config.ts` leerá `server.url` sin hardcodearlo en Git). Por defecto se usa el bundle local `dist`.
+
 ---
 
 ## 2. Identificador Android (`applicationId`)
@@ -98,6 +100,19 @@ keytool -genkeypair -v \
 ```
 
 Guarda `secondbit-upload.jks` y sus contraseñas en un gestor seguro (fuera del repositorio).
+
+### Opción A: Firma local con `android/keystore.properties` (Android Studio o terminal)
+
+Copia `android/keystore.properties.example` a `android/keystore.properties` (está ignorado en Git) y completa tus valores:
+
+```properties
+storeFile=/ruta/absoluta/a/secondbit-upload.jks
+storePassword=TU_PASSWORD_KEYSTORE
+keyAlias=secondbit
+keyPassword=TU_PASSWORD_CLAVE
+```
+
+`android/app/build.gradle` detecta automáticamente `android/keystore.properties` o las variables de entorno `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` (con prioridad para las variables de entorno).
 
 ### Convertir el keystore a Base64 para GitHub Actions
 

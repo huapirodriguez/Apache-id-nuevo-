@@ -70,18 +70,18 @@ export async function scanAnimalBiometrics(
 ): Promise<{ result: AnimalBiometricsResult; preprocessed: PreprocessedImageResult }> {
   const { enableEnhancement = true, minConfidence = 0.75, turboMode = false, onProgress } = options;
 
-  // Step 1: Pre-process image (contrast stretch, lighting analysis, sharpness evaluation, turbo downscaling)
+  // Step 1: Pre-process image (fast LUT contrast stretch, sharpness evaluation, compact payload downscaling)
   onProgress?.(
     'preprocessing',
     turboMode
-      ? '⚡ Modo Turbo: Comprimiendo fotograma (512px) para máxima velocidad de campo...'
-      : 'Calibrando contraste dinámico y evaluando nitidez focal...'
+      ? '⚡ Modo Turbo: Optimizando fotograma (448px) para inferencia instantánea...'
+      : 'Calibrando contraste y optimizando fotograma (640px)...'
   );
   const preprocessed = await preprocessBiometricImage(imageSource, {
-    maxWidth: turboMode ? 512 : 800,
-    maxHeight: turboMode ? 512 : 800,
+    maxWidth: turboMode ? 448 : 640,
+    maxHeight: turboMode ? 448 : 640,
     applyContrastEnhance: enableEnhancement,
-    quality: turboMode ? 0.78 : 0.88,
+    quality: turboMode ? 0.72 : 0.82,
     turboMode
   });
 
@@ -89,22 +89,35 @@ export async function scanAnimalBiometrics(
   onProgress?.(
     'analyzing',
     turboMode
-      ? `⚡ Modo Turbo: Inferencia instantánea en Gemini 4 (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
-      : `Analizando morfometría facial en Gemini 4 (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+      ? `⚡ Modo Turbo: Escaneo ultrarrápido (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+      : `Analizando morfometría facial (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
   );
-  const response = await fetch(apiUrl('/api/analyze-biometrics'), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      imageBase64: preprocessed.processedBase64,
-      mimeType: preprocessed.mimeType,
-      imageQuality: preprocessed.metrics,
-      minConfidence,
-      turboMode
-    })
-  });
+  const controller = new AbortController();
+  const requestTimeout = setTimeout(() => controller.abort(), 30000);
+  let response: Response;
+  try {
+    response = await fetch(apiUrl('/api/analyze-biometrics'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        imageBase64: preprocessed.processedBase64,
+        mimeType: preprocessed.mimeType,
+        imageQuality: preprocessed.metrics,
+        minConfidence,
+        turboMode
+      })
+    });
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Tiempo de espera agotado al conectar con el servidor biométrico. Activa el Modo Turbo e intenta nuevamente.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(requestTimeout);
+  }
 
   let data: any = null;
   const rawText = await response.text().catch(() => '');

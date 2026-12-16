@@ -196,9 +196,10 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
   const [turboMode, setTurboMode] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('apacheid_turbo_mode') === 'true';
+      const saved = localStorage.getItem('apacheid_turbo_mode');
+      return saved === null ? true : saved === 'true';
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -320,9 +321,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         setScanError(null);
         setCameraError(null);
         stopActiveStream();
-        setTimeout(() => {
-          analyzeBiometrics(result);
-        }, 60);
+        analyzeBiometrics(result);
       };
       reader.readAsDataURL(file);
     }
@@ -339,9 +338,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       setScanError(null);
       setCameraError(null);
       stopActiveStream();
-      setTimeout(() => {
-        analyzeBiometrics(sample.url);
-      }, 60);
+      analyzeBiometrics(sample.url);
     } catch (e) {
       console.error(e);
     }
@@ -377,13 +374,15 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
           throw new Error('La cámara no entregó una imagen válida todavía. Intenta nuevamente.');
         }
 
+        const maxCaptureDim = turboMode ? 448 : 640;
+        const scale = Math.min(1, maxCaptureDim / Math.max(vw, vh));
         const canvas = document.createElement('canvas');
-        canvas.width = vw;
-        canvas.height = vh;
+        canvas.width = Math.max(1, Math.round(vw * scale));
+        canvas.height = Math.max(1, Math.round(vh * scale));
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          captureSource = canvas.toDataURL('image/jpeg', 0.92);
+          captureSource = canvas.toDataURL('image/jpeg', turboMode ? 0.78 : 0.86);
           updateStaticImage(captureSource);
           setSelectedSampleName('Captura de Cámara en Vivo');
           stopActiveStream();
@@ -903,10 +902,10 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 {turboMode && (
                   <span
                     className="bg-[#07090E]/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-semibold px-2 py-1 rounded flex items-center gap-1 tabular-nums"
-                    title="Modo Turbo: resolución de captura 512px"
+                    title="Modo Turbo: escaneo ultrarrápido 448px"
                   >
                     <Zap className="w-3 h-3 text-amber-400" />
-                    512px
+                    448px
                   </span>
                 )}
                 <span className="bg-[#07090E]/90 border border-slate-700 text-[10px] font-mono px-2 py-1 rounded text-slate-300 tabular-nums">
@@ -938,12 +937,12 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                         ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
                         : 'bg-[#0F141D] border-slate-800 text-slate-300 hover:border-slate-700'
                     }`}
-                    title="Reduce la resolución a 512px para escaneos rápidos en campo"
+                    title="Escaneo ultrarrápido a 448px (~1-2s)"
                   >
                     <Zap className={`w-3.5 h-3.5 ${turboMode ? 'text-amber-400' : 'text-slate-400'}`} />
                     <span className="font-semibold">Modo Turbo</span>
                     <span className="text-[10px] text-slate-400 tabular-nums">
-                      {turboMode ? '512px' : '800px'}
+                      {turboMode ? '448px' : '640px'}
                     </span>
                   </button>
 
@@ -1164,7 +1163,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   <span>Diagnóstico Óptico</span>
                 </h4>
                 <span className="text-[10px] font-mono text-cyan-400">
-                  {biometrics.image_quality.turboMode ? 'TURBO 512px · ' : ''}
+                  {biometrics.image_quality.turboMode ? 'TURBO 448px · ' : ''}
                   {biometrics.image_quality.preprocessed ? 'REALCE ACTIVO' : 'ESTÁNDAR'}
                 </span>
               </div>
