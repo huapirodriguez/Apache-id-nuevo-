@@ -27,7 +27,7 @@ En **GitHub Actions**, crea una **Variable de repositorio** (Settings → Secret
 
 El identificador único de la app está centralizado en un único lugar (`capacitor.config.ts`) y `android/app/build.gradle` lee `applicationId` directamente desde ese archivo:
 
-- `appId`: `com.secondbit.app`
+- `appId`: `com.secondbit.apacheid`
 - `appName`: `Second Bit`
 
 Si necesitas cambiarlo antes de publicar en Google Play (debe ser único en Play Store):

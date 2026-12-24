@@ -12,7 +12,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const remoteServerUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 
 const config: CapacitorConfig = {
-  appId: 'com.secondbit.app',
+  appId: 'com.secondbit.apacheid',
   appName: 'Second Bit',
   webDir: 'dist',
   server: {

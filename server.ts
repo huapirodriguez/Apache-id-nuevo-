@@ -868,7 +868,11 @@ function getGeminiClient(apiKey: string): GoogleGenAI {
       apiKey,
       client: new GoogleGenAI({
         apiKey,
-        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+        apiVersion: 'v1beta',
+        httpOptions: {
+          apiVersion: 'v1beta',
+          headers: { 'User-Agent': 'aistudio-build' }
+        }
       })
     };
   }
@@ -1230,29 +1234,64 @@ UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
 
         return res.json(parsed);
       } catch (err: any) {
+        const errStatus = Number(err?.status ?? err?.statusCode ?? 0);
+        const errBody = typeof err?.body === 'string' ? err.body : '';
         const errMsg = err?.message || String(err);
-        console.warn(`[ApacheID Nexus] Error con ${candidate.model}:`, errMsg);
+        const combined = `${errStatus} ${err?.name || ''} ${errMsg} ${errBody}`;
+        const isAuthError =
+          errStatus === 401 ||
+          errStatus === 403 ||
+          combined.includes('UNAUTHENTICATED') ||
+          combined.includes('AuthenticationError') ||
+          combined.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED') ||
+          combined.includes('API_KEY_INVALID') ||
+          combined.includes('PERMISSION_DENIED');
+
+        console.warn(`[ApacheID Nexus] Error con ${candidate.model} (${errStatus || 'sin código'}):`, isAuthError ? 'Error de autenticación con GEMINI_API_KEY' : errMsg);
         lastError = err;
+        if (isAuthError) {
+          break;
+        }
       }
     }
 
+    const lastStatus = Number(lastError?.status ?? lastError?.statusCode ?? 0);
+    const lastBody = typeof lastError?.body === 'string' ? lastError.body : '';
     const errMsg = lastError?.message || String(lastError || 'Error desconocido');
-    if (errMsg.includes('503') || errMsg.includes('UNAVAILABLE') || errMsg.toLowerCase().includes('high demand')) {
+    const combinedErr = `${lastStatus} ${lastError?.name || ''} ${errMsg} ${lastBody}`;
+
+    if (
+      lastStatus === 401 ||
+      combinedErr.includes('UNAUTHENTICATED') ||
+      combinedErr.includes('AuthenticationError') ||
+      combinedErr.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED') ||
+      combinedErr.includes('API_KEY_INVALID')
+    ) {
+      return res.status(401).json({
+        error: 'La clave GEMINI_API_KEY configurada no es válida o no es compatible. Verifica o selecciona una clave válida de Gemini en Settings > Secrets.'
+      });
+    }
+    if (lastStatus === 403 || combinedErr.includes('PERMISSION_DENIED')) {
+      return res.status(403).json({
+        error: 'Permiso denegado en Gemini 4. Verifica tu clave GEMINI_API_KEY y sus permisos en Settings > Secrets.'
+      });
+    }
+    if (lastStatus === 503 || combinedErr.includes('UNAVAILABLE') || combinedErr.toLowerCase().includes('high demand')) {
       return res.status(503).json({
         error: 'El motor Gemini 4 presenta alta demanda temporal en este momento. Intenta escanear nuevamente en unos segundos.'
       });
     }
-    if (errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED')) {
+    if (lastStatus === 429 || combinedErr.includes('RESOURCE_EXHAUSTED')) {
       return res.status(429).json({
         error: 'Límite de cuota alcanzado temporalmente en Gemini 4. Intenta nuevamente en unos segundos o verifica tu plan en Settings > Secrets.'
       });
     }
-    if (errMsg.includes('403') || errMsg.includes('PERMISSION_DENIED') || errMsg.includes('API_KEY_INVALID') || errMsg.includes('400')) {
+    if (lastStatus === 400) {
       return res.status(400).json({
-        error: 'Error de autenticación o solicitud con Gemini 4. Verifica tu clave en Settings > Secrets.'
+        error: 'Solicitud inválida enviada a Gemini 4. Verifica la imagen e intenta nuevamente.'
       });
     }
-    if (errMsg.includes('404') || errMsg.includes('NOT_FOUND')) {
+    if (lastStatus === 404 || combinedErr.includes('NOT_FOUND')) {
       return res.status(502).json({
         error: 'El modelo de Gemini 4 no estuvo disponible en este punto de acceso. Intenta nuevamente.'
       });

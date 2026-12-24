@@ -1,12 +1,12 @@
 apply plugin: 'com.android.application'
 
 def rawVersionCode = project.hasProperty('APP_VERSION_CODE') ? project.property('APP_VERSION_CODE')?.toString()?.trim() : ''
-def parsedVersionCode = (rawVersionCode && rawVersionCode.isInteger() && rawVersionCode.toInteger() > 0) ? rawVersionCode.toInteger() : 2
+def parsedVersionCode = (rawVersionCode && rawVersionCode.isInteger() && rawVersionCode.toInteger() > 0) ? rawVersionCode.toInteger() : 5
 def rawVersionName = project.hasProperty('APP_VERSION_NAME') ? project.property('APP_VERSION_NAME')?.toString()?.trim() : ''
-def parsedVersionName = rawVersionName ? rawVersionName : "1.0.1"
+def parsedVersionName = rawVersionName ? rawVersionName : "1.0.2"
 
 def capConfigFile = file("../../capacitor.config.ts")
-def resolvedAppId = "com.secondbit.app"
+def resolvedAppId = "com.secondbit.apacheid"
 if (capConfigFile.exists()) {
     def appIdMatch = (capConfigFile.getText('UTF-8') =~ /appId\s*:\s*['"]([^'"]+)['"]/)
     if (appIdMatch.find()) {
@@ -38,7 +38,7 @@ def hasReleaseSigning = (
 )
 
 android {
-    namespace = "com.secondbit.app"
+    namespace = "com.secondbit.apacheid"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId resolvedAppId

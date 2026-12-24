@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Version Name (ej. 1.0.1)"
+        description: "Version Name (ej. 1.0.2)"
         required: false
-        default: "1.0.1"
+        default: "1.0.2"
       version_code:
-        description: "Version Code entero incremental para Play Store (ej. 2)"
+        description: "Version Code entero incremental para Play Store (ej. 5)"
         required: false
         default: ""
 
@@ -101,7 +101,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          DEFAULT_CODE=$(( ${{ github.run_number }} + 1 ))
+          DEFAULT_CODE=$(( ${{ github.run_number }} + 4 ))
           RAW_VERSION_CODE="${{ github.event.inputs.version_code }}"
           VERSION_CODE="$(printf '%s' "$RAW_VERSION_CODE" | tr -d '[:space:]')"
           if [ -z "$VERSION_CODE" ]; then
@@ -111,7 +111,7 @@ jobs:
             echo "::error::version_code inválido ('$VERSION_CODE'). Debe ser un entero positivo."
             exit 1
           fi
-          VERSION_NAME="${{ github.event.inputs.version_name || '1.0.1' }}"
+          VERSION_NAME="${{ github.event.inputs.version_name || '1.0.2' }}"
           ./gradlew bundleRelease --no-daemon --stacktrace -PAPP_VERSION_CODE="$VERSION_CODE" -PAPP_VERSION_NAME="$VERSION_NAME"
 
       - name: Limpiar Keystore temporal

@@ -16,5 +16,5 @@
     @com.getcapacitor.PluginMethod <methods>;
 }
 -keep class org.apache.cordova.** { *; }
--keep class com.secondbit.app.MainActivity { *; }
+-keep class com.secondbit.apacheid.MainActivity { *; }
 -dontwarn org.apache.cordova.**

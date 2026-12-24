@@ -1,4 +1,4 @@
-package com.secondbit.app;
+package com.secondbit.apacheid;
 
 import com.getcapacitor.BridgeActivity;
 
