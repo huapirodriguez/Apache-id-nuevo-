@@ -49,8 +49,6 @@ jobs:
 
       - name: Configurar caché de Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-home-cache-cleanup: true
 
       - name: Instalar dependencias con Bun (respetando bun.lock)
         run: bun install --frozen-lockfile
