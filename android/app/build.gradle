@@ -1,7 +1,9 @@
 apply plugin: 'com.android.application'
 
-def parsedVersionCode = project.hasProperty('APP_VERSION_CODE') ? project.property('APP_VERSION_CODE').toInteger() : 2
-def parsedVersionName = project.hasProperty('APP_VERSION_NAME') ? project.property('APP_VERSION_NAME').toString() : "1.0.1"
+def rawVersionCode = project.hasProperty('APP_VERSION_CODE') ? project.property('APP_VERSION_CODE')?.toString()?.trim() : ''
+def parsedVersionCode = (rawVersionCode && rawVersionCode.isInteger() && rawVersionCode.toInteger() > 0) ? rawVersionCode.toInteger() : 2
+def rawVersionName = project.hasProperty('APP_VERSION_NAME') ? project.property('APP_VERSION_NAME')?.toString()?.trim() : ''
+def parsedVersionName = rawVersionName ? rawVersionName : "1.0.1"
 
 def capConfigFile = file("../../capacitor.config.ts")
 def resolvedAppId = "com.secondbit.app"
@@ -20,11 +22,11 @@ if (keystorePropsFile.exists()) {
     }
 }
 
-def envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile")
-def envKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
-def envKeyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
-def envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
-def resolvedKeystoreFile = (envKeystorePath != null && !envKeystorePath.trim().isEmpty())
+def envKeystorePath = (System.getenv("ANDROID_KEYSTORE_PATH")?.trim() ?: keystoreProps.getProperty("storeFile")?.trim())
+def envKeystorePassword = (System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword"))
+def envKeyAlias = (System.getenv("ANDROID_KEY_ALIAS")?.trim() ?: keystoreProps.getProperty("keyAlias")?.trim())
+def envKeyPassword = (System.getenv("ANDROID_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword"))
+def resolvedKeystoreFile = (envKeystorePath != null && !envKeystorePath.isEmpty())
     ? (file(envKeystorePath).exists() ? file(envKeystorePath) : rootProject.file(envKeystorePath))
     : null
 def hasReleaseSigning = (

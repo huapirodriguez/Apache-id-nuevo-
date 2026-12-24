@@ -16,6 +16,9 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
   build-android:
     name: Compilar Web + Capacitor Android (APK Debug y AAB Release)
@@ -39,8 +42,15 @@ jobs:
       - name: Configurar Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configurar Android SDK (API 36)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: Configurar caché de Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
 
       - name: Instalar dependencias con Bun (respetando bun.lock)
         run: bun install --frozen-lockfile
@@ -61,7 +71,7 @@ jobs:
 
       - name: Compilar APK de depuración (para pruebas)
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Preparar Keystore temporal si los secretos están configurados
         id: signing
@@ -71,8 +81,13 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          KEYSTORE_PATH="${{ runner.temp }}/release-keystore.jks"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release-keystore.jks"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+            if [ ! -s "$KEYSTORE_PATH" ]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 se decodificó vacío o inválido."
+              exit 1
+            fi
             echo "is_signed=true" >> "$GITHUB_OUTPUT"
             echo "Secretos de firma detectados: el AAB de release saldrá firmado."
           else
@@ -89,12 +104,17 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           DEFAULT_CODE=$(( ${{ github.run_number }} + 1 ))
-          VERSION_CODE="${{ github.event.inputs.version_code }}"
+          RAW_VERSION_CODE="${{ github.event.inputs.version_code }}"
+          VERSION_CODE="$(printf '%s' "$RAW_VERSION_CODE" | tr -d '[:space:]')"
           if [ -z "$VERSION_CODE" ]; then
             VERSION_CODE="$DEFAULT_CODE"
           fi
+          if ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || [ "$VERSION_CODE" -lt 1 ]; then
+            echo "::error::version_code inválido ('$VERSION_CODE'). Debe ser un entero positivo."
+            exit 1
+          fi
           VERSION_NAME="${{ github.event.inputs.version_name || '1.0.1' }}"
-          ./gradlew bundleRelease --no-daemon -PAPP_VERSION_CODE="$VERSION_CODE" -PAPP_VERSION_NAME="$VERSION_NAME"
+          ./gradlew bundleRelease --no-daemon --stacktrace -PAPP_VERSION_CODE="$VERSION_CODE" -PAPP_VERSION_NAME="$VERSION_NAME"
 
       - name: Limpiar Keystore temporal
         if: always()
