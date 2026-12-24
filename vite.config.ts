@@ -76,31 +76,9 @@ export default defineConfig(() => {
     ],
     build: {
       sourcemap: false,
-      minify: 'terser' as const,
       cssMinify: true,
       reportCompressedSize: false,
       chunkSizeWarningLimit: 1500,
-      terserOptions: {
-        compress: {
-          drop_console: true,
-          drop_debugger: true,
-          passes: 3,
-          pure_getters: true,
-          unsafe_arrows: true,
-          dead_code: true,
-          unused: true,
-        },
-        mangle: {
-          toplevel: true,
-          eval: true,
-          properties: {
-            regex: /^_/,
-          },
-        },
-        format: {
-          comments: false,
-        },
-      },
       rolldownOptions: {
         output: {
           chunkFileNames: 'assets/[hash].js',
@@ -111,7 +89,7 @@ export default defineConfig(() => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
