@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-globals */
 // Dedicated Service Worker for Firebase Cloud Messaging (FCM) & Agente Centinela Critical Alerts
 // Registered under /firebase-cloud-messaging-push-scope/ so it coexists cleanly with VitePWA's root SW.
 
