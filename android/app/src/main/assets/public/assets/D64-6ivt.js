@@ -35452,33 +35452,33 @@ registerMessagingInWindow();
 //#endregion
 //#region src/hooks/useRealtimeStream.ts
 var DEFAULT_TELEMETRY = {
-	connectedUsers: 1,
-	totalProcessedAnimals: 1430,
-	activeProcessingNow: 1,
-	peakToday: 32,
+	connectedUsers: 0,
+	totalProcessedAnimals: 0,
+	activeProcessingNow: 0,
+	peakToday: 0,
 	regions: [
 		{
 			name: "Nodo Cono Sur (AR/CL/UY)",
-			count: 1,
-			scansCount: 1172,
+			count: 0,
+			scansCount: 0,
 			isPrimary: true
 		},
 		{
 			name: "Nodo Andino (CO/PE)",
 			count: 0,
-			scansCount: 192
+			scansCount: 0
 		},
 		{
 			name: "Nodo Internacional (MX/ES/US)",
 			count: 0,
-			scansCount: 66
+			scansCount: 0
 		}
 	],
 	topScanningCountry: {
-		name: "Argentina",
-		code: "AR",
-		totalScans: 894,
-		percentage: 63,
+		name: "Sin datos",
+		code: "--",
+		totalScans: 0,
+		percentage: 0,
 		region: "Nodo Cono Sur"
 	},
 	timestamp: (/* @__PURE__ */ new Date()).toISOString()
@@ -55249,7 +55249,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./ESIIKPjM.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./DLbJBt4V.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -56416,7 +56416,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./C_85xByx.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./7vXjXuoZ.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;

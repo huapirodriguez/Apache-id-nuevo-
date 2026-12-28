@@ -294,6 +294,33 @@ interface RegionalScanStats {
 
 const STATS_FILE = path.join(process.cwd(), 'data', 'telemetry_stats.json');
 
+const KNOWN_REGIONS = ['Nodo Cono Sur', 'Nodo Andino', 'Nodo Internacional'] as const;
+
+const COUNTRY_MAP: Record<string, { name: string; regionName: string }> = {
+  AR: { name: 'Argentina', regionName: 'Nodo Cono Sur' },
+  CL: { name: 'Chile', regionName: 'Nodo Cono Sur' },
+  UY: { name: 'Uruguay', regionName: 'Nodo Cono Sur' },
+  BR: { name: 'Brasil', regionName: 'Nodo Cono Sur' },
+  CO: { name: 'Colombia', regionName: 'Nodo Andino' },
+  PE: { name: 'Perú', regionName: 'Nodo Andino' },
+  EC: { name: 'Ecuador', regionName: 'Nodo Andino' },
+  MX: { name: 'México', regionName: 'Nodo Internacional' },
+  ES: { name: 'España', regionName: 'Nodo Internacional' },
+  US: { name: 'Estados Unidos', regionName: 'Nodo Internacional' }
+};
+
+function createEmptyStats(): RegionalScanStats {
+  return {
+    totalProcessedAnimals: 0,
+    scansByCountry: {},
+    scansByRegion: {
+      'Nodo Cono Sur': 0,
+      'Nodo Andino': 0,
+      'Nodo Internacional': 0
+    }
+  };
+}
+
 function detectClientRegion(req: express.Request): { country: string; countryCode: string; regionName: string; city?: string } {
   // Check Cloudflare, App Engine, Cloud Run or standard headers
   const cfCountry = (req.headers['cf-ipcountry'] as string) || '';
@@ -302,9 +329,9 @@ function detectClientRegion(req: express.Request): { country: string; countryCod
   const timezone = (req.headers['x-client-timezone'] as string) || (req.query.tz as string) || '';
 
   // Determine country from headers or fallback
-  let code = (cfCountry || gcpRegion || '').toUpperCase();
-  
-  if (!code || code === 'XX' || code === 'T1') {
+  let code = (cfCountry || gcpRegion || '').toUpperCase().trim();
+
+  if (!code || code === 'XX' || code === 'T1' || !/^[A-Z]{2}$/.test(code)) {
     // Infer from timezone or accept-language
     if (timezone.includes('Argentina') || timezone.includes('Buenos_Aires') || acceptLang.includes('es-AR')) {
       code = 'AR';
@@ -327,68 +354,160 @@ function detectClientRegion(req: express.Request): { country: string; countryCod
     }
   }
 
-  const countryMap: Record<string, { name: string; regionName: string }> = {
-    AR: { name: 'Argentina', regionName: 'Nodo Cono Sur' },
-    CL: { name: 'Chile', regionName: 'Nodo Cono Sur' },
-    UY: { name: 'Uruguay', regionName: 'Nodo Cono Sur' },
-    BR: { name: 'Brasil', regionName: 'Nodo Cono Sur' },
-    CO: { name: 'Colombia', regionName: 'Nodo Andino' },
-    PE: { name: 'Perú', regionName: 'Nodo Andino' },
-    EC: { name: 'Ecuador', regionName: 'Nodo Andino' },
-    MX: { name: 'México', regionName: 'Nodo Internacional' },
-    ES: { name: 'España', regionName: 'Nodo Internacional' },
-    US: { name: 'Estados Unidos', regionName: 'Nodo Internacional' }
-  };
+  const match = COUNTRY_MAP[code];
+  if (match) {
+    return {
+      country: match.name,
+      countryCode: code,
+      regionName: match.regionName
+    };
+  }
 
-  const match = countryMap[code] || { name: 'Argentina', regionName: 'Nodo Cono Sur' };
   return {
-    country: match.name,
+    country: code,
     countryCode: code,
-    regionName: match.regionName
+    regionName: 'Nodo Internacional'
   };
+}
+
+function reconcileStats(raw: unknown): { stats: RegionalScanStats; repaired: boolean } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { stats: createEmptyStats(), repaired: true };
+  }
+
+  const input = raw as Partial<RegionalScanStats>;
+  const scansByCountry: RegionalScanStats['scansByCountry'] = {};
+  const scansByRegion: Record<string, number> = {
+    'Nodo Cono Sur': 0,
+    'Nodo Andino': 0,
+    'Nodo Internacional': 0
+  };
+  let repaired = false;
+  let computedTotal = 0;
+
+  if (input.scansByCountry && typeof input.scansByCountry === 'object' && !Array.isArray(input.scansByCountry)) {
+    for (const [rawCode, entry] of Object.entries(input.scansByCountry)) {
+      if (!entry || typeof entry !== 'object') {
+        repaired = true;
+        continue;
+      }
+      const code = String(entry.code || rawCode).toUpperCase().trim().slice(0, 8);
+      if (!code) {
+        repaired = true;
+        continue;
+      }
+      const rawCount = Number(entry.count);
+      const count = Number.isFinite(rawCount) && rawCount >= 0 ? Math.floor(rawCount) : 0;
+      if (count !== entry.count) repaired = true;
+
+      const knownCountry = COUNTRY_MAP[code];
+      const regionName =
+        typeof entry.regionName === 'string' && KNOWN_REGIONS.includes(entry.regionName as (typeof KNOWN_REGIONS)[number])
+          ? entry.regionName
+          : knownCountry?.regionName || 'Nodo Internacional';
+      const name =
+        typeof entry.name === 'string' && entry.name.trim().length > 0
+          ? entry.name.trim()
+          : knownCountry?.name || code;
+
+      if (code !== rawCode || regionName !== entry.regionName || name !== entry.name) {
+        repaired = true;
+      }
+
+      if (count > 0) {
+        scansByCountry[code] = {
+          name,
+          code,
+          count: (scansByCountry[code]?.count || 0) + count,
+          regionName
+        };
+        scansByRegion[regionName] = (scansByRegion[regionName] || 0) + count;
+        computedTotal += count;
+      } else {
+        repaired = true;
+      }
+    }
+  } else {
+    repaired = true;
+  }
+
+  if (input.totalProcessedAnimals !== computedTotal) {
+    repaired = true;
+  }
+
+  if (!input.scansByRegion || typeof input.scansByRegion !== 'object' || Array.isArray(input.scansByRegion)) {
+    repaired = true;
+  } else {
+    for (const reg of KNOWN_REGIONS) {
+      if (input.scansByRegion[reg] !== scansByRegion[reg]) {
+        repaired = true;
+      }
+    }
+    if (Object.keys(input.scansByRegion).length !== Object.keys(scansByRegion).length) {
+      repaired = true;
+    }
+  }
+
+  return {
+    stats: {
+      totalProcessedAnimals: computedTotal,
+      scansByCountry,
+      scansByRegion
+    },
+    repaired
+  };
+}
+
+function savePersistentStats(stats: RegionalScanStats): void {
+  const tmpFile = `${STATS_FILE}.tmp`;
+  try {
+    const dir = path.dirname(STATS_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(tmpFile, JSON.stringify(stats, null, 2) + '\n', 'utf-8');
+    fs.renameSync(tmpFile, STATS_FILE);
+  } catch (err) {
+    console.warn('No se pudo guardar telemetry_stats.json:', err instanceof Error ? err.message : err);
+    try {
+      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    } catch {
+      // ignore cleanup error
+    }
+  }
 }
 
 function getPersistentStats(): RegionalScanStats {
   try {
     if (fs.existsSync(STATS_FILE)) {
-      const data = JSON.parse(fs.readFileSync(STATS_FILE, 'utf-8'));
-      if (typeof data.totalProcessedAnimals === 'number' && data.scansByCountry) {
-        return data;
+      const parsed = JSON.parse(fs.readFileSync(STATS_FILE, 'utf-8'));
+      const { stats, repaired } = reconcileStats(parsed);
+      if (repaired) {
+        savePersistentStats(stats);
       }
+      return stats;
     }
-  } catch {
-    // fallback
+  } catch (err) {
+    console.warn('telemetry_stats.json corrupto o ilegible, reparando:', err instanceof Error ? err.message : err);
   }
-  return {
-    totalProcessedAnimals: 1430,
-    scansByCountry: {
-      AR: { name: 'Argentina', code: 'AR', count: 894, regionName: 'Nodo Cono Sur' },
-      CL: { name: 'Chile', code: 'CL', count: 182, regionName: 'Nodo Cono Sur' },
-      UY: { name: 'Uruguay', code: 'UY', count: 96, regionName: 'Nodo Cono Sur' },
-      CO: { name: 'Colombia', code: 'CO', count: 124, regionName: 'Nodo Andino' },
-      PE: { name: 'Perú', code: 'PE', count: 68, regionName: 'Nodo Andino' },
-      MX: { name: 'México', code: 'MX', count: 42, regionName: 'Nodo Internacional' },
-      ES: { name: 'España', code: 'ES', count: 24, regionName: 'Nodo Internacional' }
-    },
-    scansByRegion: {
-      'Nodo Cono Sur': 1172,
-      'Nodo Andino': 192,
-      'Nodo Internacional': 66
-    }
-  };
-}
-
-function savePersistentStats(stats: RegionalScanStats): void {
-  try {
-    const dir = path.dirname(STATS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(STATS_FILE, JSON.stringify(stats, null, 2), 'utf-8');
-  } catch {
-    // fallback
-  }
+  const empty = createEmptyStats();
+  savePersistentStats(empty);
+  return empty;
 }
 
 let globalStats = getPersistentStats();
+let peakTodayState = {
+  day: new Date().toISOString().slice(0, 10),
+  count: 0
+};
+
+function updateDailyPeak(activeCount: number): number {
+  const today = new Date().toISOString().slice(0, 10);
+  if (peakTodayState.day !== today) {
+    peakTodayState = { day: today, count: activeCount };
+  } else if (activeCount > peakTodayState.count) {
+    peakTodayState.count = activeCount;
+  }
+  return peakTodayState.count;
+}
 
 interface SseClient {
   id: string;
@@ -411,7 +530,8 @@ const recentCentinelaAlerts: Array<{
 }> = [];
 
 function buildTelemetrySnapshot(extraGeo?: { country: string; countryCode: string; regionName: string }) {
-  const realActiveUsers = Math.max(1, activeClientSessions.size);
+  const realActiveUsers = activeClientSessions.size;
+  const peakToday = updateDailyPeak(realActiveUsers);
   const connectedByRegion: Record<string, { count: number; countries: Record<string, number> }> = {
     'Nodo Cono Sur (AR/CL/UY)': { count: 0, countries: {} },
     'Nodo Andino (CO/PE)': { count: 0, countries: {} },
@@ -431,10 +551,10 @@ function buildTelemetrySnapshot(extraGeo?: { country: string; countryCode: strin
   }
 
   const countryList = Object.values(globalStats.scansByCountry || {}).sort((a, b) => b.count - a.count);
-  const topCountry = countryList[0] || { name: 'Argentina', code: 'AR', count: 894 };
-  const topRegionName =
-    Object.entries(globalStats.scansByRegion || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Nodo Cono Sur';
-  const activeProcessingNow = Math.min(realActiveUsers, Math.max(1, Math.round(realActiveUsers * 0.4)));
+  const topCountry = countryList[0] || { name: 'Sin datos', code: '--', count: 0, regionName: 'Nodo Cono Sur' };
+  const topRegionEntry = Object.entries(globalStats.scansByRegion || {}).sort((a, b) => b[1] - a[1])[0];
+  const topRegionName = topRegionEntry?.[0] || 'Nodo Cono Sur';
+  const activeProcessingNow = realActiveUsers > 0 ? Math.min(realActiveUsers, Math.max(1, Math.round(realActiveUsers * 0.4))) : 0;
 
   return {
     success: true,
@@ -442,25 +562,25 @@ function buildTelemetrySnapshot(extraGeo?: { country: string; countryCode: strin
     totalProcessedAnimals: globalStats.totalProcessedAnimals,
     activeProcessingNow,
     localCount: realActiveUsers,
-    peakToday: Math.max(realActiveUsers, 32),
+    peakToday,
     timestamp: new Date().toISOString(),
     regions: [
       {
         name: 'Nodo Cono Sur (AR/CL/UY)',
         count: connectedByRegion['Nodo Cono Sur (AR/CL/UY)'].count,
-        scansCount: globalStats.scansByRegion['Nodo Cono Sur'] || 1172,
+        scansCount: globalStats.scansByRegion['Nodo Cono Sur'] ?? 0,
         isPrimary: topRegionName === 'Nodo Cono Sur'
       },
       {
         name: 'Nodo Andino (CO/PE)',
         count: connectedByRegion['Nodo Andino (CO/PE)'].count,
-        scansCount: globalStats.scansByRegion['Nodo Andino'] || 192,
+        scansCount: globalStats.scansByRegion['Nodo Andino'] ?? 0,
         isPrimary: topRegionName === 'Nodo Andino'
       },
       {
         name: 'Nodo Internacional (MX/ES/US)',
         count: connectedByRegion['Nodo Internacional (MX/ES/US)'].count,
-        scansCount: globalStats.scansByRegion['Nodo Internacional'] || 66,
+        scansCount: globalStats.scansByRegion['Nodo Internacional'] ?? 0,
         isPrimary: topRegionName === 'Nodo Internacional'
       }
     ],
@@ -468,12 +588,15 @@ function buildTelemetrySnapshot(extraGeo?: { country: string; countryCode: strin
       name: topCountry.name,
       code: topCountry.code,
       totalScans: topCountry.count,
-      percentage: Math.round((topCountry.count / Math.max(1, globalStats.totalProcessedAnimals)) * 100),
-      region: topRegionName
+      percentage:
+        globalStats.totalProcessedAnimals > 0
+          ? Math.round((topCountry.count / globalStats.totalProcessedAnimals) * 100)
+          : 0,
+      region: topCountry.regionName || topRegionName
     },
     topScanningRegion: {
       name: topRegionName,
-      totalScans: globalStats.scansByRegion[topRegionName] || 1172
+      totalScans: globalStats.scansByRegion[topRegionName] ?? 0
     },
     clientDetectedLocation: extraGeo
       ? {
@@ -653,84 +776,7 @@ app.get('/api/realtime/connected-users', (req, res) => {
     regionName: geo.regionName
   });
 
-  const realActiveUsers = activeClientSessions.size;
-
-  // Breakdown of active connected users by region
-  const connectedByRegion: Record<string, { count: number; countries: Record<string, number> }> = {
-    'Nodo Cono Sur (AR/CL/UY)': { count: 0, countries: {} },
-    'Nodo Andino (CO/PE)': { count: 0, countries: {} },
-    'Nodo Internacional (MX/ES/US)': { count: 0, countries: {} }
-  };
-
-  // Group actual live clients
-  for (const session of activeClientSessions.values()) {
-    let targetKey = 'Nodo Cono Sur (AR/CL/UY)';
-    if (session.regionName === 'Nodo Andino') {
-      targetKey = 'Nodo Andino (CO/PE)';
-    } else if (session.regionName === 'Nodo Internacional') {
-      targetKey = 'Nodo Internacional (MX/ES/US)';
-    }
-    connectedByRegion[targetKey].count += 1;
-    connectedByRegion[targetKey].countries[session.country] =
-      (connectedByRegion[targetKey].countries[session.country] || 0) + 1;
-  }
-
-  // Active connected count
-  const totalConnected = realActiveUsers;
-
-  // Top Scanning Country calculation from persistent database
-  const countryList = Object.values(globalStats.scansByCountry || {}).sort((a, b) => b.count - a.count);
-  const topCountry = countryList[0] || { name: 'Argentina', code: 'AR', count: 894 };
-  const topRegionName = Object.entries(globalStats.scansByRegion || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Nodo Cono Sur';
-
-  // Active animals currently being processed
-  const activeProcessingNow = Math.min(totalConnected, Math.max(1, Math.round(totalConnected * 0.4)));
-
-  res.json({
-    success: true,
-    connectedUsers: totalConnected,
-    totalProcessedAnimals: globalStats.totalProcessedAnimals,
-    activeProcessingNow,
-    localCount: realActiveUsers,
-    peakToday: Math.max(realActiveUsers, 32),
-    timestamp: new Date().toISOString(),
-    regions: [
-      {
-        name: 'Nodo Cono Sur (AR/CL/UY)',
-        count: connectedByRegion['Nodo Cono Sur (AR/CL/UY)'].count,
-        scansCount: globalStats.scansByRegion['Nodo Cono Sur'] || 1172,
-        isPrimary: topRegionName === 'Nodo Cono Sur'
-      },
-      {
-        name: 'Nodo Andino (CO/PE)',
-        count: connectedByRegion['Nodo Andino (CO/PE)'].count,
-        scansCount: globalStats.scansByRegion['Nodo Andino'] || 192,
-        isPrimary: topRegionName === 'Nodo Andino'
-      },
-      {
-        name: 'Nodo Internacional (MX/ES/US)',
-        count: connectedByRegion['Nodo Internacional (MX/ES/US)'].count,
-        scansCount: globalStats.scansByRegion['Nodo Internacional'] || 66,
-        isPrimary: topRegionName === 'Nodo Internacional'
-      }
-    ],
-    topScanningCountry: {
-      name: topCountry.name,
-      code: topCountry.code,
-      totalScans: topCountry.count,
-      percentage: Math.round((topCountry.count / Math.max(1, globalStats.totalProcessedAnimals)) * 100),
-      region: topRegionName
-    },
-    topScanningRegion: {
-      name: topRegionName,
-      totalScans: globalStats.scansByRegion[topRegionName] || 1172
-    },
-    clientDetectedLocation: {
-      country: geo.country,
-      code: geo.countryCode,
-      region: geo.regionName
-    }
-  });
+  res.json(buildTelemetrySnapshot(geo));
 });
 
 // Pet Ownership & Biometric Registration Endpoints

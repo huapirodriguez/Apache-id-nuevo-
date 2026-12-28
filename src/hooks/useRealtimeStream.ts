@@ -41,20 +41,20 @@ export interface RealtimeAlertBroadcast {
 }
 
 const DEFAULT_TELEMETRY: RealtimeTelemetryState = {
-  connectedUsers: 1,
-  totalProcessedAnimals: 1430,
-  activeProcessingNow: 1,
-  peakToday: 32,
+  connectedUsers: 0,
+  totalProcessedAnimals: 0,
+  activeProcessingNow: 0,
+  peakToday: 0,
   regions: [
-    { name: 'Nodo Cono Sur (AR/CL/UY)', count: 1, scansCount: 1172, isPrimary: true },
-    { name: 'Nodo Andino (CO/PE)', count: 0, scansCount: 192 },
-    { name: 'Nodo Internacional (MX/ES/US)', count: 0, scansCount: 66 }
+    { name: 'Nodo Cono Sur (AR/CL/UY)', count: 0, scansCount: 0, isPrimary: true },
+    { name: 'Nodo Andino (CO/PE)', count: 0, scansCount: 0 },
+    { name: 'Nodo Internacional (MX/ES/US)', count: 0, scansCount: 0 }
   ],
   topScanningCountry: {
-    name: 'Argentina',
-    code: 'AR',
-    totalScans: 894,
-    percentage: 63,
+    name: 'Sin datos',
+    code: '--',
+    totalScans: 0,
+    percentage: 0,
     region: 'Nodo Cono Sur'
   },
   timestamp: new Date().toISOString()
