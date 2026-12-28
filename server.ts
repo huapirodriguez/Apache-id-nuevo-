@@ -77,6 +77,32 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'ApacheID Core Nexus Server', timestamp: new Date().toISOString() });
 });
 
+// App version endpoint (never cached) so web, PWA, and Android clients can prompt users to update
+app.get('/api/version', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+
+  let version = '2.1.0';
+  try {
+    const pkgPath = path.join(process.cwd(), 'package.json');
+    const pkgRaw = fs.readFileSync(pkgPath, 'utf-8');
+    const pkgParsed = JSON.parse(pkgRaw);
+    if (typeof pkgParsed.version === 'string' && pkgParsed.version.trim()) {
+      version = pkgParsed.version.trim();
+    }
+  } catch {
+    // Fallback to default version
+  }
+
+  res.json({
+    version,
+    title: 'Nueva versión disponible',
+    message: 'Actualizá ApacheID para usar el escáner más rápido y la interfaz más simple.',
+    updatedAt: new Date().toISOString()
+  });
+});
+
 // Digital Asset Links for Google Play TWA Verification
 app.get('/.well-known/assetlinks.json', (req, res) => {
   res.setHeader('Content-Type', 'application/json');

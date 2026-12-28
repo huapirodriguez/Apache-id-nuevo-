@@ -18,6 +18,8 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { ShareButton } from './components/ShareButton';
 import { HeaderGlobalCounter } from './components/HeaderGlobalCounter';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { AppUpdateBanner } from './components/AppUpdateBanner';
+import { getCurrentAppVersion } from './services/appUpdateService';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ActiveTab } from './types';
 
@@ -183,6 +185,9 @@ function AppContent() {
       {/* Offline Status Indicator */}
       <OfflineIndicator />
 
+      {/* App Update Prompt */}
+      <AppUpdateBanner />
+
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto pt-5 safe-area-main w-full flex-1 flex flex-col">
         <div className="flex-1">
@@ -206,7 +211,7 @@ function AppContent() {
         {/* Quiet Inline Attribution Footer */}
         <footer className="mt-10 pt-5 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 font-mono">
           <span>
-            ApacheID · Second Bit © {new Date().getFullYear()} · Propiedad intelectual HUAPI Rodríguez
+            ApacheID v{getCurrentAppVersion()} · Second Bit © {new Date().getFullYear()} · Propiedad intelectual HUAPI Rodríguez
           </span>
           <a
             href="https://instagram.com/huapirodriguez"

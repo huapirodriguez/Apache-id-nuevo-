@@ -11548,7 +11548,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 //#endregion
 //#region ../../@vite-plugin-pwa/virtual:pwa-register
-var autoUpdateMode = "true";
+var autoUpdateMode = "false";
 var selfDestroying = "false";
 var auto$1 = autoUpdateMode === "true";
 var autoDestroy = selfDestroying === "true";
@@ -42115,7 +42115,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./CrT3UHZV.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./CCq5E39G.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -43282,7 +43282,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./CTtwjZvl.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./B9Kgfkfv.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -61745,6 +61745,209 @@ var OfflineIndicator = () => {
 	});
 };
 //#endregion
+//#region src/services/appUpdateService.ts
+var DEFAULT_TITLE = "Nueva versión disponible";
+var DEFAULT_MESSAGE = "Actualizá ApacheID para usar el escáner más rápido y la interfaz más simple.";
+var listeners = /* @__PURE__ */ new Set();
+var swUpdateFn = null;
+var state = {
+	available: false,
+	latestVersion: null,
+	title: DEFAULT_TITLE,
+	message: DEFAULT_MESSAGE,
+	isUpdating: false
+};
+function getCurrentAppVersion() {
+	return "2.1.0";
+}
+function parseSemver(version) {
+	const parts = version.trim().replace(/^v/i, "").split(".").map((p) => {
+		const n = parseInt(p, 10);
+		return Number.isFinite(n) && n >= 0 ? n : 0;
+	});
+	return [
+		parts[0] || 0,
+		parts[1] || 0,
+		parts[2] || 0
+	];
+}
+function isNewerVersion(remoteVersion, currentVersion) {
+	const [rMaj, rMin, rPat] = parseSemver(remoteVersion);
+	const [cMaj, cMin, cPat] = parseSemver(currentVersion);
+	if (rMaj !== cMaj) return rMaj > cMaj;
+	if (rMin !== cMin) return rMin > cMin;
+	return rPat > cPat;
+}
+function emit() {
+	const snapshot = { ...state };
+	listeners.forEach((listener) => listener(snapshot));
+}
+function subscribeToAppUpdate(listener) {
+	listeners.add(listener);
+	listener({ ...state });
+	return () => {
+		listeners.delete(listener);
+	};
+}
+function notifySwUpdateAvailable(updateFn) {
+	swUpdateFn = updateFn;
+	state = {
+		...state,
+		available: true,
+		isUpdating: false
+	};
+	emit();
+}
+async function checkServerAppVersion() {
+	if (typeof window === "undefined" || !navigator.onLine) return;
+	try {
+		const res = await fetch(`${apiUrl("/api/version")}?_t=${Date.now()}`, { cache: "no-store" });
+		if (!res.ok) return;
+		const data = await res.json();
+		const remoteVersion = typeof data.version === "string" ? data.version.trim() : "";
+		if (!remoteVersion) return;
+		if (isNewerVersion(remoteVersion, getCurrentAppVersion())) {
+			state = {
+				...state,
+				available: true,
+				latestVersion: remoteVersion,
+				title: data.title || DEFAULT_TITLE,
+				message: data.message || DEFAULT_MESSAGE
+			};
+			emit();
+		}
+	} catch {}
+}
+async function applyAppUpdate() {
+	if (state.isUpdating) return;
+	state = {
+		...state,
+		isUpdating: true
+	};
+	emit();
+	try {
+		if (swUpdateFn) {
+			await swUpdateFn(true);
+			window.setTimeout(() => {
+				window.location.reload();
+			}, 1500);
+			return;
+		}
+		if ("caches" in window) {
+			const keys = await caches.keys();
+			await Promise.all(keys.map((key) => caches.delete(key)));
+		}
+		if ("serviceWorker" in navigator) {
+			const regs = await navigator.serviceWorker.getRegistrations();
+			await Promise.all(regs.map((reg) => reg.update().catch(() => {})));
+		}
+	} catch {}
+	window.location.reload();
+}
+//#endregion
+//#region src/components/AppUpdateBanner.tsx
+var AppUpdateBanner = () => {
+	const [updateState, setUpdateState] = (0, import_react.useState)({
+		available: false,
+		latestVersion: null,
+		title: "Nueva versión disponible",
+		message: "Actualizá ApacheID para usar el escáner más rápido y la interfaz más simple.",
+		isUpdating: false
+	});
+	const [dismissedKey, setDismissedKey] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		const unsub = subscribeToAppUpdate((next) => {
+			setUpdateState(next);
+		});
+		checkServerAppVersion();
+		const interval = window.setInterval(() => {
+			checkServerAppVersion();
+		}, 6e4);
+		const handleVisibility = () => {
+			if (document.visibilityState === "visible") checkServerAppVersion();
+		};
+		const handleOnline = () => {
+			checkServerAppVersion();
+		};
+		document.addEventListener("visibilitychange", handleVisibility);
+		window.addEventListener("online", handleOnline);
+		return () => {
+			unsub();
+			window.clearInterval(interval);
+			document.removeEventListener("visibilitychange", handleVisibility);
+			window.removeEventListener("online", handleOnline);
+		};
+	}, []);
+	const currentKey = updateState.latestVersion || "sw-update";
+	const visible = updateState.available && dismissedKey !== currentKey;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: visible && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+		id: "app-update-banner",
+		role: "status",
+		"aria-live": "polite",
+		initial: {
+			opacity: 0,
+			y: 20
+		},
+		animate: {
+			opacity: 1,
+			y: 0
+		},
+		exit: {
+			opacity: 0,
+			y: 20
+		},
+		transition: { duration: .2 },
+		className: "fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-[#0F141D] border border-emerald-500/50 rounded-2xl p-4 shadow-2xl shadow-black/60",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-start gap-3",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-4 h-4 ${updateState.isUpdating ? "animate-spin" : ""}` })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex-1 min-w-0",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-sm font-bold text-white leading-tight",
+							children: updateState.title
+						}), !updateState.isUpdating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"aria-label": "Cerrar aviso de actualización",
+							onClick: () => setDismissedKey(currentKey),
+							className: "p-1 -m-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-300 mt-1 leading-relaxed",
+						children: updateState.message
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							id: "btn-app-update-now",
+							type: "button",
+							disabled: updateState.isUpdating,
+							onClick: () => {
+								applyAppUpdate();
+							},
+							className: "min-h-[38px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-70 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${updateState.isUpdating ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateState.isUpdating ? "Actualizando..." : "Actualizar ahora" })]
+						}), !updateState.isUpdating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "btn-app-update-later",
+							type: "button",
+							onClick: () => setDismissedKey(currentKey),
+							className: "min-h-[38px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors cursor-pointer",
+							children: "Más tarde"
+						})]
+					})
+				]
+			})]
+		})
+	}) });
+};
+//#endregion
 //#region src/App.tsx
 var HeaderGoogleIcon = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 	className: "w-3.5 h-3.5 shrink-0",
@@ -61881,6 +62084,7 @@ function AppContent() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OfflineIndicator, {}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppUpdateBanner, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
 				className: "max-w-7xl mx-auto pt-5 safe-area-main w-full flex-1 flex flex-col",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -61892,7 +62096,9 @@ function AppContent() {
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
 					className: "mt-10 pt-5 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 font-mono",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						"ApacheID · Second Bit © ",
+						"ApacheID v",
+						getCurrentAppVersion(),
+						" · Second Bit © ",
 						(/* @__PURE__ */ new Date()).getFullYear(),
 						" · Propiedad intelectual HUAPI Rodríguez"
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
@@ -62143,13 +62349,13 @@ var ErrorBoundary = class extends import_react.Component {
 var updateSW = registerSW({
 	immediate: true,
 	onNeedRefresh() {
-		updateSW(true);
+		notifySwUpdateAvailable(updateSW);
 	},
 	onRegisteredSW(_swUrl, registration) {
 		if (!registration) return;
-		setInterval(() => {
+		window.setInterval(() => {
 			registration.update().catch(() => {});
-		}, 3e4);
+		}, 6e4);
 		document.addEventListener("visibilitychange", () => {
 			if (document.visibilityState === "visible") registration.update().catch(() => {});
 		});
