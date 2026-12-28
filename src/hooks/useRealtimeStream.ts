@@ -85,6 +85,7 @@ class RealtimeStore {
   private eventSource: EventSource | null = null;
   private broadcastChannel: BroadcastChannel | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryCount = 0;
   private initialized = false;
 
   subscribe(listener: Subscriber): () => void {
@@ -116,18 +117,32 @@ class RealtimeStore {
     this.initBroadcastChannel();
     this.connectSSE();
 
-    // Reconnect immediately if network comes back or tab regains focus
+    // Reconnect immediately if network comes back or tab regains focus,
+    // and pause idle SSE connections when tab is hidden to avoid proxy timeouts.
     window.addEventListener('online', () => {
-      if (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED) {
-        this.connectSSE();
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
+      this.retryCount = 0;
       if (
         document.visibilityState === 'visible' &&
         (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED)
       ) {
         this.connectSSE();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.retryCount = 0;
+        if (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED) {
+          this.connectSSE();
+        }
+      } else {
+        if (this.reconnectTimer) {
+          clearTimeout(this.reconnectTimer);
+          this.reconnectTimer = null;
+        }
+        if (this.eventSource) {
+          this.eventSource.close();
+          this.eventSource = null;
+        }
       }
     });
   }
@@ -167,6 +182,7 @@ class RealtimeStore {
       this.eventSource = es;
 
       es.onopen = () => {
+        this.retryCount = 0;
         this.connectionState = 'live';
         this.notify();
       };
@@ -205,14 +221,21 @@ class RealtimeStore {
       });
 
       es.onerror = () => {
-        this.connectionState = 'reconnecting';
-        this.notify();
         es.close();
         this.eventSource = null;
+        if (document.visibilityState === 'hidden') {
+          this.connectionState = 'reconnecting';
+          this.notify();
+          return;
+        }
+        this.connectionState = 'reconnecting';
+        this.notify();
         if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+        const delayMs = Math.min(10000, Math.round(1500 * Math.pow(1.5, this.retryCount)));
+        this.retryCount += 1;
         this.reconnectTimer = setTimeout(() => {
           this.connectSSE();
-        }, 2000);
+        }, delayMs);
       };
     } catch {
       this.connectionState = 'reconnecting';

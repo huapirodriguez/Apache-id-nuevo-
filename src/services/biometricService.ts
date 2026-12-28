@@ -6,9 +6,17 @@ import { apiUrl } from '../config/api.ts';
 export interface ScanOptions {
   enableEnhancement?: boolean;
   minConfidence?: number; // Minimum confidence threshold (0.50 to 0.95, default 0.75)
-  turboMode?: boolean; // Turbo mode: downscales capture to 512px for high-throughput field scans
+  turboMode?: boolean; // Turbo mode: downscales capture to 384px for ultra-fast field scans
+  bypassCache?: boolean; // Force fresh inference instead of returning cached result
   onProgress?: (step: 'preprocessing' | 'analyzing' | 'complete', detail?: string) => void;
 }
+
+const CLIENT_CACHE_MAX = 16;
+const CLIENT_CACHE_TTL_MS = 10 * 60 * 1000;
+const clientScanCache = new Map<
+  string,
+  { expiresAt: number; result: AnimalBiometricsResult; preprocessed: PreprocessedImageResult }
+>();
 
 /**
  * Normalizes or infers facial landmarks so the biometric HUD can render consistently
@@ -67,33 +75,50 @@ function ensureBiometricLandmarks(rawLandmarks?: any): BiometricLandmarks {
 export async function scanAnimalBiometrics(
   imageSource: string,
   options: ScanOptions = {}
-): Promise<{ result: AnimalBiometricsResult; preprocessed: PreprocessedImageResult }> {
-  const { enableEnhancement = true, minConfidence = 0.75, turboMode = false, onProgress } = options;
+): Promise<{ result: AnimalBiometricsResult; preprocessed: PreprocessedImageResult; durationMs: number }> {
+  const startedAt = performance.now();
+  const {
+    enableEnhancement = true,
+    minConfidence = 0.75,
+    turboMode = false,
+    bypassCache = false,
+    onProgress
+  } = options;
 
-  // Step 1: Pre-process image (fast LUT contrast stretch, sharpness evaluation, compact payload downscaling)
+  const cacheKey = `${imageSource.slice(0, 128)}|${imageSource.length}|${minConfidence.toFixed(2)}|${turboMode ? '1' : '0'}|${enableEnhancement ? '1' : '0'}`;
+  if (!bypassCache) {
+    const cached = clientScanCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      onProgress?.('complete', 'Resultado instantáneo.');
+      return {
+        result: { ...cached.result, timestamp: new Date().toISOString() },
+        preprocessed: cached.preprocessed,
+        durationMs: Math.max(1, Math.round(performance.now() - startedAt))
+      };
+    }
+    if (cached) clientScanCache.delete(cacheKey);
+  }
+
+  // Step 1: Pre-process image (fast single-pass downscaling for rapid upload and inference)
   onProgress?.(
     'preprocessing',
-    turboMode
-      ? '⚡ Modo Turbo: Optimizando fotograma (448px) para inferencia instantánea...'
-      : 'Calibrando contraste y optimizando fotograma (640px)...'
+    turboMode ? 'Preparando foto...' : 'Mejorando imagen...'
   );
   const preprocessed = await preprocessBiometricImage(imageSource, {
-    maxWidth: turboMode ? 448 : 640,
-    maxHeight: turboMode ? 448 : 640,
+    maxWidth: turboMode ? 384 : 512,
+    maxHeight: turboMode ? 384 : 512,
     applyContrastEnhance: enableEnhancement,
-    quality: turboMode ? 0.72 : 0.82,
+    quality: turboMode ? 0.68 : 0.78,
     turboMode
   });
 
-  // Step 2: Send optimized image payload to AI Biometrics API with minimum confidence threshold and turbo mode
+  // Step 2: Send optimized image payload to AI Biometrics API
   onProgress?.(
     'analyzing',
-    turboMode
-      ? `⚡ Modo Turbo: Escaneo ultrarrápido (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
-      : `Analizando morfometría facial (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
+    turboMode ? 'Identificando raza...' : 'Analizando rasgos con IA...'
   );
   const controller = new AbortController();
-  const requestTimeout = setTimeout(() => controller.abort(), 55000);
+  const requestTimeout = setTimeout(() => controller.abort(), 50000);
   let response: Response;
   try {
     response = await fetch(apiUrl('/api/analyze-biometrics'), {
@@ -176,6 +201,20 @@ export async function scanAnimalBiometrics(
     image_quality: preprocessed.metrics
   };
 
-  onProgress?.('complete', 'Análisis biométrico finalizado.');
-  return { result, preprocessed };
+  if (clientScanCache.size >= CLIENT_CACHE_MAX) {
+    const oldest = clientScanCache.keys().next().value;
+    if (oldest) clientScanCache.delete(oldest);
+  }
+  clientScanCache.set(cacheKey, {
+    expiresAt: Date.now() + CLIENT_CACHE_TTL_MS,
+    result,
+    preprocessed
+  });
+
+  onProgress?.('complete', 'Análisis listo.');
+  return {
+    result,
+    preprocessed,
+    durationMs: Math.max(1, Math.round(performance.now() - startedAt))
+  };
 }

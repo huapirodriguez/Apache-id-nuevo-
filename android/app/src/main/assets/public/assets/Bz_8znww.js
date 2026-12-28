@@ -22040,6 +22040,36 @@ var FileText = createLucideIcon("file-text", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Focus = createLucideIcon("focus", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "3",
+		key: "1v7zrd"
+	}],
+	["path", {
+		d: "M3 7V5a2 2 0 0 1 2-2h2",
+		key: "aa7l1z"
+	}],
+	["path", {
+		d: "M17 3h2a2 2 0 0 1 2 2v2",
+		key: "4qcy5o"
+	}],
+	["path", {
+		d: "M21 17v2a2 2 0 0 1-2 2h-2",
+		key: "6vwrx8"
+	}],
+	["path", {
+		d: "M7 21H5a2 2 0 0 1-2-2v-2",
+		key: "ioqczr"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Funnel = createLucideIcon("funnel", [["path", {
 	d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z",
 	key: "sc7q7i"
@@ -22066,28 +22096,6 @@ var GitMerge = createLucideIcon("git-merge", [
 	["path", {
 		d: "M6 21V9a9 9 0 0 0 9 9",
 		key: "7kw0sc"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Globe = createLucideIcon("globe", [
-	["circle", {
-		cx: "12",
-		cy: "12",
-		r: "10",
-		key: "1mglay"
-	}],
-	["path", {
-		d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",
-		key: "13o1zl"
-	}],
-	["path", {
-		d: "M2 12h20",
-		key: "9i4pu4"
 	}]
 ]);
 /**
@@ -22474,21 +22482,6 @@ var Scan = createLucideIcon("scan", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Search = createLucideIcon("search", [["path", {
-	d: "m21 21-4.34-4.34",
-	key: "14j7rj"
-}], ["circle", {
-	cx: "11",
-	cy: "11",
-	r: "8",
-	key: "4ej97u"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Share2 = createLucideIcon("share-2", [
 	["circle", {
 		cx: "18",
@@ -22684,6 +22677,52 @@ var SquarePlus = createLucideIcon("square-plus", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Sun = createLucideIcon("sun", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "4",
+		key: "4exip2"
+	}],
+	["path", {
+		d: "M12 2v2",
+		key: "tus03m"
+	}],
+	["path", {
+		d: "M12 20v2",
+		key: "1lh1kg"
+	}],
+	["path", {
+		d: "m4.93 4.93 1.41 1.41",
+		key: "149t6j"
+	}],
+	["path", {
+		d: "m17.66 17.66 1.41 1.41",
+		key: "ptbguv"
+	}],
+	["path", {
+		d: "M2 12h2",
+		key: "1t8f8n"
+	}],
+	["path", {
+		d: "M20 12h2",
+		key: "1q8mjw"
+	}],
+	["path", {
+		d: "m6.34 17.66-1.41 1.41",
+		key: "1m8zz5"
+	}],
+	["path", {
+		d: "m19.07 4.93-1.41 1.41",
+		key: "1shlcs"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Target = createLucideIcon("target", [
 	["circle", {
 		cx: "12",
@@ -22745,19 +22784,6 @@ var Trash2 = createLucideIcon("trash-2", [
 		key: "e791ji"
 	}]
 ]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var TrendingUp = createLucideIcon("trending-up", [["path", {
-	d: "M16 7h6v6",
-	key: "box55l"
-}], ["path", {
-	d: "m22 7-8.5 8.5-5-5L2 17",
-	key: "1t1m79"
-}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -35505,6 +35531,7 @@ var RealtimeStore = class {
 		this.eventSource = null;
 		this.broadcastChannel = null;
 		this.reconnectTimer = null;
+		this.retryCount = 0;
 		this.initialized = false;
 	}
 	subscribe(listener) {
@@ -35529,10 +35556,23 @@ var RealtimeStore = class {
 		this.initBroadcastChannel();
 		this.connectSSE();
 		window.addEventListener("online", () => {
-			if (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED) this.connectSSE();
+			this.retryCount = 0;
+			if (document.visibilityState === "visible" && (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED)) this.connectSSE();
 		});
 		document.addEventListener("visibilitychange", () => {
-			if (document.visibilityState === "visible" && (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED)) this.connectSSE();
+			if (document.visibilityState === "visible") {
+				this.retryCount = 0;
+				if (!this.eventSource || this.eventSource.readyState === EventSource.CLOSED) this.connectSSE();
+			} else {
+				if (this.reconnectTimer) {
+					clearTimeout(this.reconnectTimer);
+					this.reconnectTimer = null;
+				}
+				if (this.eventSource) {
+					this.eventSource.close();
+					this.eventSource = null;
+				}
+			}
 		});
 	}
 	initBroadcastChannel() {
@@ -35560,6 +35600,7 @@ var RealtimeStore = class {
 			const es = new EventSource(url);
 			this.eventSource = es;
 			es.onopen = () => {
+				this.retryCount = 0;
 				this.connectionState = "live";
 				this.notify();
 			};
@@ -35587,14 +35628,21 @@ var RealtimeStore = class {
 				} catch {}
 			});
 			es.onerror = () => {
-				this.connectionState = "reconnecting";
-				this.notify();
 				es.close();
 				this.eventSource = null;
+				if (document.visibilityState === "hidden") {
+					this.connectionState = "reconnecting";
+					this.notify();
+					return;
+				}
+				this.connectionState = "reconnecting";
+				this.notify();
 				if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+				const delayMs = Math.min(1e4, Math.round(1500 * Math.pow(1.5, this.retryCount)));
+				this.retryCount += 1;
 				this.reconnectTimer = setTimeout(() => {
 					this.connectSSE();
-				}, 2e3);
+				}, delayMs);
 			};
 		} catch {
 			this.connectionState = "reconnecting";
@@ -55249,7 +55297,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./Dvy7SVhr.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./iWeaIwnH.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -56416,7 +56464,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./BOxT9epx.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./BBoG35JU.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -87892,23 +87940,10 @@ for (let i = 0; i < 256; i++) {
 	CONTRAST_LUT[i] = Math.round(x * x * (3 - 2 * x) * 255);
 }
 /**
-* Applies biometric adaptive contrast and feature enhancement using an O(1) LUT
-*/
-function applyBiometricFilters(ctx, width, height) {
-	const imgData = ctx.getImageData(0, 0, width, height);
-	const data = imgData.data;
-	for (let i = 0; i < data.length; i += 4) {
-		data[i] = CONTRAST_LUT[data[i]];
-		data[i + 1] = CONTRAST_LUT[data[i + 1]];
-		data[i + 2] = CONTRAST_LUT[data[i + 2]];
-	}
-	ctx.putImageData(imgData, 0, 0);
-}
-/**
 * Main pre-processing pipeline for biometric scanning
 */
 async function preprocessBiometricImage(imageSrc, options = {}) {
-	const { turboMode = false, maxWidth = options.turboMode ? 448 : 640, maxHeight = options.turboMode ? 448 : 640, applyContrastEnhance = true, quality = options.turboMode ? .72 : .82 } = options;
+	const { turboMode = false, maxWidth = turboMode ? 384 : 512, maxHeight = turboMode ? 384 : 512, applyContrastEnhance = true, quality = turboMode ? .68 : .78 } = options;
 	const img = await loadImage(imageSrc);
 	let targetWidth = img.naturalWidth || img.width;
 	let targetHeight = img.naturalHeight || img.height;
@@ -87921,21 +87956,30 @@ async function preprocessBiometricImage(imageSrc, options = {}) {
 	const canvas = document.createElement("canvas");
 	canvas.width = targetWidth;
 	canvas.height = targetHeight;
-	const ctx = canvas.getContext("2d", { willReadFrequently: true });
+	const ctx = canvas.getContext("2d", { willReadFrequently: !turboMode });
 	if (!ctx) throw new Error("No se pudo inicializar el contexto de renderizado de imagen.");
 	ctx.imageSmoothingEnabled = true;
-	ctx.imageSmoothingQuality = "high";
+	ctx.imageSmoothingQuality = "medium";
 	ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 	let qualityAnalysis = {
 		sharpness: "optimal",
-		sharpnessScore: 65,
+		sharpnessScore: 70,
 		brightness: "optimal",
-		brightnessScore: 120,
-		contrastScore: 50
+		brightnessScore: 128,
+		contrastScore: 55
 	};
-	try {
-		qualityAnalysis = analyzeImageData(ctx.getImageData(0, 0, targetWidth, targetHeight));
-		if (applyContrastEnhance) applyBiometricFilters(ctx, targetWidth, targetHeight);
+	if (!turboMode || applyContrastEnhance) try {
+		const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+		if (!turboMode) qualityAnalysis = analyzeImageData(imageData);
+		if (applyContrastEnhance && !turboMode) {
+			const data = imageData.data;
+			for (let i = 0; i < data.length; i += 4) {
+				data[i] = CONTRAST_LUT[data[i]];
+				data[i + 1] = CONTRAST_LUT[data[i + 1]];
+				data[i + 2] = CONTRAST_LUT[data[i + 2]];
+			}
+			ctx.putImageData(imageData, 0, 0);
+		}
 	} catch (canvasErr) {
 		console.warn("Canvas pixel manipulation bypassed (CORS / tainted):", canvasErr);
 	}
@@ -88155,6 +88199,9 @@ function getBreedReference(breedName) {
 }
 //#endregion
 //#region src/services/biometricService.ts
+var CLIENT_CACHE_MAX = 16;
+var CLIENT_CACHE_TTL_MS = 6e5;
+var clientScanCache = /* @__PURE__ */ new Map();
 /**
 * Normalizes or infers facial landmarks so the biometric HUD can render consistently
 */
@@ -88207,18 +88254,35 @@ function ensureBiometricLandmarks(rawLandmarks) {
 * and the server-side multimodal Gemini AI engine.
 */
 async function scanAnimalBiometrics(imageSource, options = {}) {
-	const { enableEnhancement = true, minConfidence = .75, turboMode = false, onProgress } = options;
-	onProgress?.("preprocessing", turboMode ? "⚡ Modo Turbo: Optimizando fotograma (448px) para inferencia instantánea..." : "Calibrando contraste y optimizando fotograma (640px)...");
+	const startedAt = performance.now();
+	const { enableEnhancement = true, minConfidence = .75, turboMode = false, bypassCache = false, onProgress } = options;
+	const cacheKey = `${imageSource.slice(0, 128)}|${imageSource.length}|${minConfidence.toFixed(2)}|${turboMode ? "1" : "0"}|${enableEnhancement ? "1" : "0"}`;
+	if (!bypassCache) {
+		const cached = clientScanCache.get(cacheKey);
+		if (cached && cached.expiresAt > Date.now()) {
+			onProgress?.("complete", "Resultado instantáneo.");
+			return {
+				result: {
+					...cached.result,
+					timestamp: (/* @__PURE__ */ new Date()).toISOString()
+				},
+				preprocessed: cached.preprocessed,
+				durationMs: Math.max(1, Math.round(performance.now() - startedAt))
+			};
+		}
+		if (cached) clientScanCache.delete(cacheKey);
+	}
+	onProgress?.("preprocessing", turboMode ? "Preparando foto..." : "Mejorando imagen...");
 	const preprocessed = await preprocessBiometricImage(imageSource, {
-		maxWidth: turboMode ? 448 : 640,
-		maxHeight: turboMode ? 448 : 640,
+		maxWidth: turboMode ? 384 : 512,
+		maxHeight: turboMode ? 384 : 512,
 		applyContrastEnhance: enableEnhancement,
-		quality: turboMode ? .72 : .82,
+		quality: turboMode ? .68 : .78,
 		turboMode
 	});
-	onProgress?.("analyzing", turboMode ? `⚡ Modo Turbo: Escaneo ultrarrápido (Umbral: ${(minConfidence * 100).toFixed(0)}%)...` : `Analizando morfometría facial (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`);
+	onProgress?.("analyzing", turboMode ? "Identificando raza..." : "Analizando rasgos con IA...");
 	const controller = new AbortController();
-	const requestTimeout = setTimeout(() => controller.abort(), 55e3);
+	const requestTimeout = setTimeout(() => controller.abort(), 5e4);
 	let response;
 	try {
 		response = await fetch(apiUrl("/api/analyze-biometrics"), {
@@ -88283,10 +88347,20 @@ async function scanAnimalBiometrics(imageSource, options = {}) {
 		engine: data.engine || (turboMode ? "Nexus Gemini 4 Turbo (Campo)" : "Nexus Gemini 4 Vision"),
 		image_quality: preprocessed.metrics
 	};
-	onProgress?.("complete", "Análisis biométrico finalizado.");
-	return {
+	if (clientScanCache.size >= CLIENT_CACHE_MAX) {
+		const oldest = clientScanCache.keys().next().value;
+		if (oldest) clientScanCache.delete(oldest);
+	}
+	clientScanCache.set(cacheKey, {
+		expiresAt: Date.now() + CLIENT_CACHE_TTL_MS,
 		result,
 		preprocessed
+	});
+	onProgress?.("complete", "Análisis listo.");
+	return {
+		result,
+		preprocessed,
+		durationMs: Math.max(1, Math.round(performance.now() - startedAt))
 	};
 }
 //#endregion
@@ -88295,39 +88369,44 @@ var SAMPLE_SUBJECTS = [
 	{
 		name: "Boyero x Caniche",
 		url: shepadoodle_dog_1790366061065_default,
-		type: "Mestizo Canino (Cruza)",
+		type: "Cruza",
 		isMixed: true,
-		description: "Ejemplar cruza de Boyero de Berna (60%) y Caniche Poodle (40%)"
+		description: "Cruza de Boyero de Berna y Caniche"
 	},
 	{
-		name: "Corgi Pembroke",
+		name: "Corgi",
 		url: corgi_pembroke_sample_1795933076506_default,
-		type: "Canino",
+		type: "Raza pura",
 		isMixed: false,
-		description: "Raza pura Welsh Corgi Pembroke"
+		description: "Welsh Corgi Pembroke"
 	},
 	{
-		name: "Golden Retriever",
+		name: "Golden",
 		url: golden_retriever_sample_1795933077790_default,
-		type: "Canino",
+		type: "Raza pura",
 		isMixed: false,
-		description: "Raza pura Golden Retriever estándar"
+		description: "Golden Retriever"
 	},
 	{
-		name: "Gato Atigrado",
+		name: "Gato",
 		url: tabby_cat_sample_1795933077923_default,
 		type: "Felino",
 		isMixed: true,
-		description: "Felino mestizo atigrado europeo"
+		description: "Gato atigrado europeo"
 	},
 	{
-		name: "Caballo Árabe",
+		name: "Caballo",
 		url: arabian_horse_sample_1795933078099_default,
 		type: "Equino",
 		isMixed: false,
-		description: "Equino de raza pura"
+		description: "Caballo Árabe"
 	}
 ];
+function getConfidenceLabel(score) {
+	if (score >= .85) return "Alta confianza";
+	if (score >= .7) return "Buena confianza";
+	return "Confianza moderada";
+}
 function VisionView({ onNavigateTab }) {
 	const { trackInteraction, user, isAuthenticated, openAuthModal, registerAnimalOwnership, registeredAnimals } = useAuth();
 	const videoRef = (0, import_react.useRef)(null);
@@ -88337,22 +88416,22 @@ function VisionView({ onNavigateTab }) {
 	const [stream, setStream] = (0, import_react.useState)(null);
 	const [biometrics, setBiometrics] = (0, import_react.useState)(null);
 	const [preprocessedData, setPreprocessedData] = (0, import_react.useState)(null);
+	const [lastScanDurationMs, setLastScanDurationMs] = (0, import_react.useState)(null);
 	const [analyzing, setAnalyzing] = (0, import_react.useState)(false);
 	const [analysisStatus, setAnalysisStatus] = (0, import_react.useState)("");
 	const [cameraError, setCameraError] = (0, import_react.useState)(null);
 	const [scanError, setScanError] = (0, import_react.useState)(null);
 	const [isCameraPermissionDenied, setIsCameraPermissionDenied] = (0, import_react.useState)(false);
 	const [staticImage, setStaticImage] = (0, import_react.useState)(shepadoodle_dog_1790366061065_default);
-	const [selectedSampleName, setSelectedSampleName] = (0, import_react.useState)("Cruza Boyero de Berna x Caniche");
-	const [isSampleMixed, setIsSampleMixed] = (0, import_react.useState)(true);
+	const [selectedSampleName, setSelectedSampleName] = (0, import_react.useState)("Boyero x Caniche");
 	const [copiedHash, setCopiedHash] = (0, import_react.useState)(false);
 	const [downloadingPdf, setDownloadingPdf] = (0, import_react.useState)(false);
 	const [isSecurityDocOpen, setIsSecurityDocOpen] = (0, import_react.useState)(false);
+	const [showAdvancedSettings, setShowAdvancedSettings] = (0, import_react.useState)(false);
+	const [showTechDetails, setShowTechDetails] = (0, import_react.useState)(false);
 	const { telemetry: liveTelemetry } = useRealtimeStream();
 	const liveUsersCount = liveTelemetry.connectedUsers;
 	const totalProcessedAnimals = liveTelemetry.totalProcessedAnimals;
-	const activeProcessingNow = liveTelemetry.activeProcessingNow;
-	const telemetryRegions = liveTelemetry.regions;
 	const topScanningCountry = liveTelemetry.topScanningCountry;
 	const [isRegisterModalOpen, setIsRegisterModalOpen] = (0, import_react.useState)(false);
 	const [petCustomName, setPetCustomName] = (0, import_react.useState)("");
@@ -88372,7 +88451,7 @@ function VisionView({ onNavigateTab }) {
 	const handleRegisterOwnership = async (e) => {
 		e.preventDefault();
 		if (!petCustomName.trim()) {
-			setRegisterError("Por favor ingresa un nombre propio para tu animal.");
+			setRegisterError("Por favor ingresa un nombre para tu animal.");
 			return;
 		}
 		setRegisterError(null);
@@ -88426,14 +88505,11 @@ function VisionView({ onNavigateTab }) {
 			return true;
 		}
 	});
-	const handleTurboModeToggle = () => {
-		setTurboMode((prev) => {
-			const next = !prev;
-			try {
-				localStorage.setItem("apacheid_turbo_mode", String(next));
-			} catch {}
-			return next;
-		});
+	const setSpeedMode = (nextTurbo) => {
+		setTurboMode(nextTurbo);
+		try {
+			localStorage.setItem("apacheid_turbo_mode", String(nextTurbo));
+		} catch {}
 	};
 	const updateStaticImage = (val) => {
 		staticImageRef.current = val;
@@ -88452,12 +88528,12 @@ function VisionView({ onNavigateTab }) {
 		setIsCameraPermissionDenied(false);
 		setPreprocessedData(null);
 		setBiometrics(null);
+		setLastScanDurationMs(null);
 		stopActiveStream();
 		if (!navigator.mediaDevices?.getUserMedia) {
 			updateStaticImage(shepadoodle_dog_1790366061065_default);
-			setSelectedSampleName("Cruza Boyero de Berna x Caniche");
-			setIsSampleMixed(true);
-			setCameraError("Cámara no soportada en este navegador. Sujeto de prueba cargado para escaneo.");
+			setSelectedSampleName("Boyero x Caniche");
+			setCameraError("Tu navegador no permite abrir la cámara. Podés subir una foto o probar un ejemplo.");
 			return false;
 		}
 		try {
@@ -88482,14 +88558,13 @@ function VisionView({ onNavigateTab }) {
 			console.warn("Camera access could not be acquired:", err);
 			if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError" || err?.message?.toLowerCase().includes("permission") || err?.message?.toLowerCase().includes("denied")) {
 				setIsCameraPermissionDenied(true);
-				setCameraError("Permiso de cámara bloqueado o denegado por el navegador.");
+				setCameraError("El permiso de cámara está bloqueado en este navegador.");
 				if (isManualRequest) updateStaticImage(null);
 			} else {
 				setIsCameraPermissionDenied(false);
 				updateStaticImage(shepadoodle_dog_1790366061065_default);
-				setSelectedSampleName("Cruza Boyero de Berna x Caniche");
-				setIsSampleMixed(true);
-				setCameraError("Cámara en reposo o no disponible en este dispositivo. Sujeto cargado listo para escaneo.");
+				setSelectedSampleName("Boyero x Caniche");
+				setCameraError("No encontramos una cámara activa. Cargamos una foto de ejemplo para que pruebes.");
 			}
 			return false;
 		}
@@ -88501,7 +88576,7 @@ function VisionView({ onNavigateTab }) {
 			if (!mounted) return;
 			if (!liveCameraStarted && staticImageRef.current) autoScanTimer = setTimeout(() => {
 				if (mounted && staticImageRef.current) analyzeBiometrics(staticImageRef.current);
-			}, 200);
+			}, 120);
 		});
 		return () => {
 			mounted = false;
@@ -88517,9 +88592,9 @@ function VisionView({ onNavigateTab }) {
 				const result = event.target?.result;
 				updateStaticImage(result);
 				setSelectedSampleName(file.name.replace(/\.[^/.]+$/, ""));
-				setIsSampleMixed(false);
 				setBiometrics(null);
 				setPreprocessedData(null);
+				setLastScanDurationMs(null);
 				setScanError(null);
 				setCameraError(null);
 				stopActiveStream();
@@ -88529,31 +88604,27 @@ function VisionView({ onNavigateTab }) {
 		}
 		e.target.value = "";
 	};
-	const selectSample = async (sample) => {
-		try {
-			updateStaticImage(sample.url);
-			setSelectedSampleName(sample.name);
-			setIsSampleMixed(!!sample.isMixed);
-			setBiometrics(null);
-			setPreprocessedData(null);
-			setScanError(null);
-			setCameraError(null);
-			stopActiveStream();
-			analyzeBiometrics(sample.url);
-		} catch (e) {
-			console.error(e);
-		}
+	const selectSample = (sample) => {
+		updateStaticImage(sample.url);
+		setSelectedSampleName(sample.name);
+		setBiometrics(null);
+		setPreprocessedData(null);
+		setLastScanDurationMs(null);
+		setScanError(null);
+		setCameraError(null);
+		stopActiveStream();
+		analyzeBiometrics(sample.url);
 	};
-	const analyzeBiometrics = async (overrideSource) => {
+	const analyzeBiometrics = async (overrideSource, options) => {
 		setAnalyzing(true);
 		setScanError(null);
-		setAnalysisStatus("Capturando fotograma óptico...");
+		setAnalysisStatus("Preparando foto...");
 		try {
 			let captureSource = typeof overrideSource === "string" ? overrideSource : staticImageRef.current || "";
 			if (!captureSource && videoRef.current) {
 				const video = videoRef.current;
 				if (video.readyState < 2 || video.videoWidth === 0) await new Promise((resolve, reject) => {
-					const timeout = setTimeout(() => reject(/* @__PURE__ */ new Error("La cámara aún está enfocando. Espera un instante e intenta nuevamente.")), 1500);
+					const timeout = setTimeout(() => reject(/* @__PURE__ */ new Error("La cámara todavía está enfocando. Esperá un segundo y volvé a tocar Escanear.")), 1500);
 					const onReady = () => {
 						clearTimeout(timeout);
 						resolve();
@@ -88562,36 +88633,38 @@ function VisionView({ onNavigateTab }) {
 				});
 				const vw = video.videoWidth;
 				const vh = video.videoHeight;
-				if (!vw || !vh) throw new Error("La cámara no entregó una imagen válida todavía. Intenta nuevamente.");
-				const scale = Math.min(1, (turboMode ? 448 : 640) / Math.max(vw, vh));
+				if (!vw || !vh) throw new Error("La cámara no entregó una imagen válida todavía.");
+				const scale = Math.min(1, (turboMode ? 384 : 512) / Math.max(vw, vh));
 				const canvas = document.createElement("canvas");
 				canvas.width = Math.max(1, Math.round(vw * scale));
 				canvas.height = Math.max(1, Math.round(vh * scale));
 				const ctx = canvas.getContext("2d");
 				if (ctx) {
 					ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-					captureSource = canvas.toDataURL("image/jpeg", turboMode ? .78 : .86);
+					captureSource = canvas.toDataURL("image/jpeg", turboMode ? .72 : .82);
 					updateStaticImage(captureSource);
-					setSelectedSampleName("Captura de Cámara en Vivo");
+					setSelectedSampleName("Foto tomada con cámara");
 					stopActiveStream();
 				}
 			}
-			if (!captureSource) throw new Error("No se pudo capturar el fotograma del sensor.");
-			const { result, preprocessed } = await scanAnimalBiometrics(captureSource, {
+			if (!captureSource) throw new Error("Elegí una foto o abrí la cámara antes de escanear.");
+			const { result, preprocessed, durationMs } = await scanAnimalBiometrics(captureSource, {
 				enableEnhancement: autoEnhance,
 				minConfidence,
 				turboMode,
+				bypassCache: options?.bypassCache,
 				onProgress: (_step, detail) => {
 					if (detail) setAnalysisStatus(detail);
 				}
 			});
 			setPreprocessedData(preprocessed);
 			setBiometrics(result);
+			setLastScanDurationMs(durationMs);
 			trackInteraction("biometrics_analysis");
 			if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("biometric-scan-completed"));
 		} catch (err) {
 			console.error("Error in ApacheID analysis:", err);
-			setScanError(err?.message || "Error desconocido al analizar con Gemini 4.");
+			setScanError(err?.message || "No pudimos analizar la foto. Probá de nuevo.");
 		} finally {
 			setAnalyzing(false);
 			setAnalysisStatus("");
@@ -88704,10 +88777,11 @@ function VisionView({ onNavigateTab }) {
 		}
 	};
 	const currentDisplayImage = showEnhancedView && preprocessedData?.processedDataUrl ? preprocessedData.processedDataUrl : staticImage;
+	const activeStep = analyzing ? 2 : biometrics ? 3 : 1;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 		initial: {
 			opacity: 0,
-			y: 10
+			y: 8
 		},
 		animate: {
 			opacity: 1,
@@ -88715,104 +88789,43 @@ function VisionView({ onNavigateTab }) {
 		},
 		exit: {
 			opacity: 0,
-			y: -10
+			y: -8
 		},
+		transition: { duration: .2 },
 		className: "max-w-7xl mx-auto space-y-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				id: "banner-apacheid-live-users",
-				className: "bg-[#0F141D] border border-slate-800 rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs font-mono tabular-nums",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center gap-x-5 gap-y-2",
+				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-800/80",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-xl sm:text-2xl font-bold tracking-tight text-white",
+					children: "Identificar animal"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-sm text-slate-400 mt-0.5",
+					children: "Enfocá al animal o subí una foto para conocer su raza y registrar su identidad."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
+					className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs shrink-0",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 text-slate-200",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "En vivo:"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-semibold text-white",
-									children: liveUsersCount
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400 font-sans",
-									children: liveUsersCount === 1 ? "operador" : "operadores"
-								})
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+							className: activeStep === 1 ? "text-emerald-400 font-semibold" : "text-slate-400",
+							children: "1. Foto o cámara"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "hidden sm:inline text-slate-700",
-							children: "|"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+							"aria-hidden": "true",
+							className: "text-slate-700",
+							children: "·"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 text-slate-200",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 text-cyan-400 shrink-0" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "Escaneos totales:"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-semibold text-white",
-									children: totalProcessedAnimals.toLocaleString()
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-slate-500",
-									children: [
-										"(",
-										activeProcessingNow,
-										" activos)"
-									]
-								})
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+							className: activeStep === 2 ? "text-emerald-400 font-semibold" : "text-slate-400",
+							children: "2. Escanear"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "hidden sm:inline text-slate-700",
-							children: "|"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+							"aria-hidden": "true",
+							className: "text-slate-700",
+							children: "·"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 text-slate-300",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]",
-								children: telemetryRegions.slice(0, 3).map((reg, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: reg.count > 0 ? "text-emerald-300" : "text-slate-500",
-									children: [
-										reg.name.replace("Nodo ", "").split(" (")[0],
-										": ",
-										reg.count
-									]
-								}, idx))
-							})]
-						})
-					]
-				}), topScanningCountry && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2 text-[11px] text-slate-300 border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-800 shrink-0",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TrendingUp, { className: "w-3.5 h-3.5 text-cyan-400 shrink-0" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-slate-400",
-							children: "Líder:"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "text-white font-semibold",
-							children: [
-								topScanningCountry.name,
-								" (",
-								topScanningCountry.code,
-								")"
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "text-cyan-400",
-							children: [
-								topScanningCountry.totalScans.toLocaleString(),
-								" (",
-								topScanningCountry.percentage,
-								"%)"
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+							className: activeStep === 3 ? "text-emerald-400 font-semibold" : "text-slate-400",
+							children: "3. Resultado"
 						})
 					]
 				})]
@@ -88820,557 +88833,404 @@ function VisionView({ onNavigateTab }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-[#0F141D] border border-slate-800 p-5 md:p-6 rounded-2xl",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between items-start gap-4 mb-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[11px] font-mono uppercase tracking-[0.14em] text-emerald-400 font-semibold mb-1",
-									children: "Sistema ApacheID · Visión Biométrica"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-2xl font-bold tracking-tight text-white",
-									children: "Escáner Facial"
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setIsSecurityDocOpen(true),
-									className: "min-h-[36px] px-3 rounded-lg bg-[#07090E] hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-slate-300 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Especificación" })]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-slate-400 text-sm mb-5 leading-relaxed",
-								children: "Motor de biometría animal por ADN visual con realce adaptativo y morfometría facial asistida por Gemini 4."
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative aspect-video bg-black rounded-xl border border-slate-800 overflow-hidden mb-4",
-								children: [
-									!stream && !cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "absolute inset-0 flex flex-col items-center justify-center text-slate-400 gap-3 bg-black/90 z-20",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "animate-spin w-7 h-7 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-xs uppercase font-mono tracking-wider text-emerald-400",
-											children: "Iniciando lente óptico..."
-										})]
-									}),
-									cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3.5 bg-[#07090E]/95 z-30",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: `w-11 h-11 rounded-xl border flex items-center justify-center ${isCameraPermissionDenied ? "bg-amber-500/15 border-amber-500/40 text-amber-400" : "bg-red-500/15 border-red-500/40 text-red-400"}`,
-												children: isCameraPermissionDenied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOff, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-5 h-5" })
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "max-w-md space-y-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-													className: "text-sm font-semibold text-white",
-													children: isCameraPermissionDenied ? "Acceso a la cámara denegado" : "Sensor óptico no disponible"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs text-slate-400 leading-relaxed",
-													children: isCameraPermissionDenied ? "El navegador bloqueó el permiso de video para este sitio. Habilítalo para escanear en tiempo real." : cameraError
-												})]
-											}),
-											isCameraPermissionDenied && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "bg-[#0F141D] border border-slate-800 rounded-lg p-3 text-left max-w-sm w-full space-y-1 text-[11px] text-slate-300 font-mono",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-amber-400 font-semibold flex items-center gap-1.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cómo habilitar la cámara:" })]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-													className: "list-decimal list-inside space-y-0.5 text-[10px] text-slate-400",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Abre el icono del candado o cámara en la barra de direcciones." }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Cambia el permiso de Cámara a Permitir." }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Pulsa Reintentar debajo." })
-													]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex flex-wrap items-center justify-center gap-2 pt-1",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: () => startCamera(true),
-														className: "min-h-[40px] px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reintentar cámara" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: () => fileInputRef.current?.click(),
-														className: "min-h-[40px] px-3.5 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-200 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-700 transition-colors",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cargar imagen" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														onClick: () => {
-															updateStaticImage(shepadoodle_dog_1790366061065_default);
-															setSelectedSampleName("Cruza Boyero de Berna x Caniche");
-															setIsSampleMixed(true);
-															setCameraError(null);
-															setScanError(null);
-															setIsCameraPermissionDenied(false);
-														},
-														className: "min-h-[40px] px-3 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-300 text-xs border border-slate-800 cursor-pointer transition-colors",
-														children: "Usar muestra"
-													})
-												]
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-										ref: videoRef,
-										autoPlay: true,
-										playsInline: true,
-										muted: true,
-										className: `w-full h-full object-cover ${staticImage ? "hidden" : "block"}`
-									}),
-									currentDisplayImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "w-full h-full flex items-center justify-center bg-black",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "relative inline-flex items-center justify-center max-w-full max-h-full",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-												src: currentDisplayImage,
-												alt: "Sujeto de análisis biométrico",
-												crossOrigin: "anonymous",
-												className: "max-w-full max-h-full w-auto h-auto object-contain block"
-											}), biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "absolute inset-0 z-10 pointer-events-none",
-												children: [
-													biometrics.landmarks.face_box && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "absolute border border-emerald-400/85 bg-emerald-400/5 rounded-md transition-all duration-300",
-														style: {
-															top: `${biometrics.landmarks.face_box.ymin}%`,
-															left: `${biometrics.landmarks.face_box.xmin}%`,
-															width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
-															height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
-														},
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "absolute -top-5 left-0 text-[9px] font-mono tabular-nums text-emerald-300 bg-black/85 px-1.5 py-0.5 rounded border border-emerald-500/40",
-															children: [
-																"ROSTRO ",
-																(biometrics.precision_score * 100).toFixed(0),
-																"%"
-															]
-														})
-													}),
-													biometrics.landmarks.left_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
-														style: {
-															left: `${biometrics.landmarks.left_eye.x}%`,
-															top: `${biometrics.landmarks.left_eye.y}%`
-														},
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-4 h-4 rounded-full border border-cyan-400/80" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-cyan-400" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/80 px-1 rounded whitespace-nowrap",
-																children: "OJO IZQ"
-															})
-														]
-													}),
-													biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
-														style: {
-															left: `${biometrics.landmarks.right_eye.x}%`,
-															top: `${biometrics.landmarks.right_eye.y}%`
-														},
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-4 h-4 rounded-full border border-cyan-400/80" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-cyan-400" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/80 px-1 rounded whitespace-nowrap",
-																children: "OJO DER"
-															})
-														]
-													}),
-													biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-														className: "absolute inset-0 w-full h-full pointer-events-none",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-															x1: `${biometrics.landmarks.left_eye.x}%`,
-															y1: `${biometrics.landmarks.left_eye.y}%`,
-															x2: `${biometrics.landmarks.right_eye.x}%`,
-															y2: `${biometrics.landmarks.right_eye.y}%`,
-															stroke: "#22d3ee",
-															strokeWidth: "1.25",
-															strokeDasharray: "3 3"
-														})
-													}),
-													biometrics.landmarks.nose_tip && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
-														style: {
-															left: `${biometrics.landmarks.nose_tip.x}%`,
-															top: `${biometrics.landmarks.nose_tip.y}%`
-														},
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/25" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "absolute top-3 text-[8px] font-mono text-emerald-300 bg-black/80 px-1 rounded whitespace-nowrap",
-															children: "TRUFA"
-														})]
-													}),
-													biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && biometrics.landmarks.nose_tip && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-														className: "absolute inset-0 w-full h-full pointer-events-none",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-															x1: `${(biometrics.landmarks.left_eye.x + biometrics.landmarks.right_eye.x) / 2}%`,
-															y1: `${(biometrics.landmarks.left_eye.y + biometrics.landmarks.right_eye.y) / 2}%`,
-															x2: `${biometrics.landmarks.nose_tip.x}%`,
-															y2: `${biometrics.landmarks.nose_tip.y}%`,
-															stroke: "#10b981",
-															strokeWidth: "1.25"
-														})
-													})
-												]
+					className: "bg-[#0F141D] border border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative aspect-video bg-black rounded-xl border border-slate-800 overflow-hidden",
+							children: [
+								!stream && !cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "absolute inset-0 flex flex-col items-center justify-center text-slate-400 gap-2.5 bg-black/90 z-20",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "animate-spin w-6 h-6 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-slate-300",
+										children: "Abriendo cámara..."
+									})]
+								}),
+								cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-[#07090E]/95 z-30",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: `w-11 h-11 rounded-xl border flex items-center justify-center ${isCameraPermissionDenied ? "bg-amber-500/15 border-amber-500/40 text-amber-400" : "bg-slate-800 border-slate-700 text-slate-300"}`,
+											children: isCameraPermissionDenied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOff, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-5 h-5" })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "max-w-sm space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "text-sm font-semibold text-white",
+												children: isCameraPermissionDenied ? "Cámara bloqueada" : "Cámara no disponible"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-400 leading-relaxed",
+												children: isCameraPermissionDenied ? "Permití el uso de la cámara desde el ícono del candado en el navegador, o subí una foto." : cameraError
 											})]
-										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "absolute inset-0 pointer-events-none p-4",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "w-full h-full border border-emerald-500/15 rounded-lg relative",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/80" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/80" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/80" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/80" }),
-												analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-[linear-gradient(to_right,rgba(16,185,129,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.1)_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none rounded-lg" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-													initial: { top: "4%" },
-													animate: { top: "94%" },
-													transition: {
-														repeat: Infinity,
-														duration: 1.5,
-														ease: "easeInOut",
-														repeatType: "reverse"
-													},
-													className: "absolute left-0 right-0 z-20 flex flex-col items-center pointer-events-none",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "w-full h-[2px] bg-emerald-400 relative flex items-center justify-center",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "text-[10px] font-mono uppercase tracking-wider text-emerald-200 bg-black/90 px-2.5 py-0.5 rounded border border-emerald-500/50 -translate-y-4",
-															children: analysisStatus || "Analizando morfometría..."
-														})
-													})
-												})] })
-											]
-										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "absolute top-3 right-3 flex items-center gap-1.5 z-20",
-										children: [
-											showEnhancedView && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[10px] font-mono bg-emerald-500 text-slate-950 font-semibold px-2 py-1 rounded",
-												children: "FILTRO ACTIVO"
-											}),
-											turboMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "bg-[#07090E]/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-semibold px-2 py-1 rounded flex items-center gap-1 tabular-nums",
-												title: "Modo Turbo: escaneo ultrarrápido 448px",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "w-3 h-3 text-amber-400" }), "448px"]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "bg-[#07090E]/90 border border-slate-700 text-[10px] font-mono px-2 py-1 rounded text-slate-300 tabular-nums",
-												children: [
-													"UMBRAL ",
-													Math.round(minConfidence * 100),
-													"%"
-												]
-											}),
-											staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center justify-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => startCamera(true),
-												className: "min-h-[30px] bg-[#07090E]/90 hover:bg-slate-800 text-white text-[11px] px-2.5 py-1 rounded border border-slate-700 cursor-pointer flex items-center gap-1.5 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cámara" })]
+												className: "min-h-[42px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reintentar" })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => fileInputRef.current?.click(),
+												className: "min-h-[42px] px-4 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-100 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-700 transition-colors",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
+											})]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+									ref: videoRef,
+									autoPlay: true,
+									playsInline: true,
+									muted: true,
+									className: `w-full h-full object-cover ${staticImage ? "hidden" : "block"}`
+								}),
+								currentDisplayImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-full h-full flex items-center justify-center bg-black",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "relative inline-flex items-center justify-center max-w-full max-h-full",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: currentDisplayImage,
+											alt: "Foto del animal a identificar",
+											crossOrigin: "anonymous",
+											className: "max-w-full max-h-full w-auto h-auto object-contain block"
+										}), biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "absolute inset-0 z-10 pointer-events-none",
+											children: [
+												biometrics.landmarks.face_box && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "absolute border border-emerald-400/90 bg-emerald-400/5 rounded-md transition-all duration-300",
+													style: {
+														top: `${biometrics.landmarks.face_box.ymin}%`,
+														left: `${biometrics.landmarks.face_box.xmin}%`,
+														width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
+														height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
+													},
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "absolute -top-5 left-0 text-[10px] font-medium tabular-nums text-emerald-200 bg-black/85 px-1.5 py-0.5 rounded",
+														children: [
+															"Rostro ",
+															(biometrics.precision_score * 100).toFixed(0),
+															"%"
+														]
+													})
+												}),
+												biometrics.landmarks.left_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
+													style: {
+														left: `${biometrics.landmarks.left_eye.x}%`,
+														top: `${biometrics.landmarks.left_eye.y}%`
+													},
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-cyan-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-cyan-300" })]
+												}),
+												biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
+													style: {
+														left: `${biometrics.landmarks.right_eye.x}%`,
+														top: `${biometrics.landmarks.right_eye.y}%`
+													},
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-cyan-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-cyan-300" })]
+												}),
+												biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+													className: "absolute inset-0 w-full h-full pointer-events-none",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+														x1: `${biometrics.landmarks.left_eye.x}%`,
+														y1: `${biometrics.landmarks.left_eye.y}%`,
+														x2: `${biometrics.landmarks.right_eye.x}%`,
+														y2: `${biometrics.landmarks.right_eye.y}%`,
+														stroke: "#67e8f9",
+														strokeWidth: "1.25",
+														strokeDasharray: "3 3"
+													})
+												}),
+												biometrics.landmarks.nose_tip && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
+													style: {
+														left: `${biometrics.landmarks.nose_tip.x}%`,
+														top: `${biometrics.landmarks.nose_tip.y}%`
+													},
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/25" })
+												})
+											]
+										})]
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "absolute inset-0 pointer-events-none p-3.5",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "w-full h-full relative",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/75 rounded-tl-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/75 rounded-tr-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/75 rounded-bl-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/75 rounded-br-sm" }),
+											analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+												initial: { top: "6%" },
+												animate: { top: "92%" },
+												transition: {
+													repeat: Infinity,
+													duration: 1.1,
+													ease: "easeInOut",
+													repeatType: "reverse"
+												},
+												className: "absolute left-0 right-0 z-20 flex flex-col items-center",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "w-full h-[2px] bg-emerald-400 flex items-center justify-center",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] font-medium text-emerald-100 bg-black/90 px-2.5 py-0.5 rounded -translate-y-4",
+														children: analysisStatus || "Analizando..."
+													})
+												})
 											})
 										]
 									})
+								}),
+								staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "absolute top-3 right-3 z-20 flex items-center gap-1.5",
+									children: [showEnhancedView && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[10px] font-medium bg-emerald-500 text-slate-950 px-2 py-1 rounded",
+										children: "Contrastada"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => startCamera(true),
+										className: "min-h-[34px] bg-black/80 hover:bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer flex items-center gap-1.5 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cámara" })]
+									})]
+								})
+							]
+						}),
+						scanError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-start gap-2.5 text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-red-400 shrink-0 mt-0.5" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex-1 text-red-200 leading-relaxed",
+									children: scanError
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setScanError(null),
+									className: "text-red-300/70 hover:text-white cursor-pointer p-1",
+									"aria-label": "Cerrar error",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col sm:flex-row gap-2.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									id: "btn-scan-adn",
+									type: "button",
+									onClick: () => analyzeBiometrics(),
+									disabled: analyzing || !stream && !staticImage,
+									className: "flex-1 min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap",
+									children: analyzing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: analysisStatus || "Analizando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear ahora" })] })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => fileInputRef.current?.click(),
+									className: "min-h-[48px] px-4 py-3 rounded-xl bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-slate-100 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									ref: fileInputRef,
+									type: "file",
+									accept: "image/*",
+									onChange: handleFileUpload,
+									className: "hidden"
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								id: "btn-toggle-turbo-mode",
+								role: "group",
+								"aria-label": "Velocidad de escaneo",
+								className: "inline-flex items-center gap-1 p-1 bg-[#07090E] rounded-lg border border-slate-800",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setSpeedMode(true),
+									className: `min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${turboMode ? "bg-emerald-500 text-slate-950 font-semibold" : "text-slate-400 hover:text-white"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rápido" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setSpeedMode(false),
+									className: `min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${!turboMode ? "bg-slate-700 text-white font-semibold" : "text-slate-400 hover:text-white"}`,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Detallado" })
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setShowAdvancedSettings((prev) => !prev),
+								className: "min-h-[36px] px-3 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5 text-slate-400" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ajustes" }),
+									showAdvancedSettings ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
 								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mb-4 bg-[#07090E] border border-slate-800 p-3.5 rounded-xl space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-2.5 text-xs border-b border-slate-800 pb-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-3",
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: showAdvancedSettings && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+							initial: {
+								opacity: 0,
+								height: 0
+							},
+							animate: {
+								opacity: 1,
+								height: "auto"
+							},
+							exit: {
+								opacity: 0,
+								height: 0
+							},
+							className: "overflow-hidden",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-[#07090E] border border-slate-800 p-4 rounded-xl space-y-4 text-xs",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-4",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												id: "btn-toggle-turbo-mode",
-												type: "button",
-												onClick: handleTurboModeToggle,
-												className: `min-h-[36px] text-xs px-3 py-1.5 rounded-lg border font-mono flex items-center gap-2 transition-colors cursor-pointer ${turboMode ? "bg-amber-500/15 border-amber-500/50 text-amber-300" : "bg-[#0F141D] border-slate-800 text-slate-300 hover:border-slate-700"}`,
-												title: "Escaneo ultrarrápido a 448px (~1-2s)",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: `w-3.5 h-3.5 ${turboMode ? "text-amber-400" : "text-slate-400"}` }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "font-semibold",
-														children: "Modo Turbo"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-[10px] text-slate-400 tabular-nums",
-														children: turboMode ? "448px" : "640px"
-													})
-												]
-											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[36px]",
+												className: "flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[32px]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													type: "checkbox",
 													checked: autoEnhance,
 													onChange: (e) => setAutoEnhance(e.target.checked),
-													className: "rounded border-slate-700 text-emerald-500 focus:ring-emerald-500/20 bg-[#0F141D] cursor-pointer"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-mono text-[11px]",
-													children: "Realce Auto"
-												})]
+													className: "rounded border-slate-700 text-emerald-500 bg-[#0F141D] cursor-pointer"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mejorar luz y contraste" })]
 											}),
 											biometrics?.landmarks && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[36px]",
+												className: "flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[32px]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													type: "checkbox",
 													checked: showMesh,
 													onChange: (e) => setShowMesh(e.target.checked),
-													className: "rounded border-slate-700 text-emerald-500 focus:ring-emerald-500/20 bg-[#0F141D] cursor-pointer"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-mono text-[11px] text-emerald-400",
-													children: "Malla HUD"
-												})]
+													className: "rounded border-slate-700 text-emerald-500 bg-[#0F141D] cursor-pointer"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mostrar puntos faciales" })]
+											}),
+											preprocessedData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setShowEnhancedView(!showEnhancedView),
+												className: "min-h-[32px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showEnhancedView ? "Ver original" : "Ver contrastada" })]
 											})
 										]
-									}), preprocessedData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setShowEnhancedView(!showEnhancedView),
-										className: "min-h-[34px] text-[11px] font-mono text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-[#0F141D] border border-slate-800 hover:border-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5 text-emerald-400" }), showEnhancedView ? "Ver Original" : "Ver Pre-procesada"]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-2",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-mono font-semibold text-white",
-													children: "Confianza Mínima"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-xs font-mono font-bold text-emerald-400 tabular-nums",
-													children: [Math.round(minConfidence * 100), "%"]
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "flex items-center gap-1.5",
-											children: [
-												{
-													val: .6,
-													label: "60% Flexible"
-												},
-												{
-													val: .75,
-													label: "75% Equilibrado"
-												},
-												{
-													val: .85,
-													label: "85% Estricto"
-												}
-											].map((preset) => {
-												const isActive = Math.abs(minConfidence - preset.val) < .01;
-												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => handleMinConfidenceChange(preset.val),
-													className: `min-h-[30px] text-[10px] font-mono px-2.5 py-1 rounded-md transition-colors cursor-pointer border tabular-nums ${isActive ? "bg-emerald-500 border-emerald-500 text-slate-950 font-semibold" : "bg-[#0F141D] text-slate-400 hover:text-white border-slate-800"}`,
-													children: preset.label
-												}, preset.val);
-											})
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-3",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[10px] font-mono text-slate-500 tabular-nums shrink-0",
-												children: "50%"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "range",
-												min: "0.50",
-												max: "0.95",
-												step: "0.05",
-												value: minConfidence,
-												onChange: (e) => handleMinConfidenceChange(parseFloat(e.target.value)),
-												className: "w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[10px] font-mono text-slate-500 tabular-nums shrink-0",
-												children: "95%"
-											})
-										]
-									})]
-								})]
-							}),
-							staticImage && !stream && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between p-3 rounded-xl bg-[#07090E] border border-slate-800 text-xs mb-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-3 min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: staticImage,
-										alt: selectedSampleName,
-										className: "w-10 h-10 rounded-lg object-cover border border-slate-700 shrink-0"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-semibold text-white truncate",
-											children: selectedSampleName
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] text-slate-400 font-mono truncate",
-											children: [isSampleMixed ? "Cruza · " : "", "Fotograma listo para análisis"]
-										})]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => startCamera(true),
-									className: "min-h-[36px] text-[11px] font-mono text-emerald-400 hover:text-emerald-300 border border-slate-800 bg-[#0F141D] px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ml-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "En Vivo" })]
-								})]
-							}),
-							scanError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mb-4 bg-red-500/10 border border-red-500/30 rounded-xl p-3.5 flex items-start gap-3 text-xs",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-red-400 shrink-0 mt-0.5" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex-1 text-red-200 leading-relaxed",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-semibold text-red-300 font-mono uppercase text-[10px] mb-0.5",
-											children: "Error en Escaneo Biométrico"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: scanError })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setScanError(null),
-										className: "text-red-300/70 hover:text-white cursor-pointer p-1",
-										"aria-label": "Cerrar error",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2 pt-3 border-t border-slate-800",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center justify-between gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-slate-300",
+													children: [
+														"Exigencia mínima:",
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+															className: "text-emerald-400 tabular-nums",
+															children: [Math.round(minConfidence * 100), "%"]
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex items-center gap-1",
+													children: [
+														{
+															val: .6,
+															label: "Flexible"
+														},
+														{
+															val: .75,
+															label: "Normal"
+														},
+														{
+															val: .85,
+															label: "Estricto"
+														}
+													].map((preset) => {
+														const isActive = Math.abs(minConfidence - preset.val) < .01;
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => handleMinConfidenceChange(preset.val),
+															className: `min-h-[30px] px-2.5 py-1 rounded-md text-[11px] transition-colors cursor-pointer ${isActive ? "bg-emerald-500 text-slate-950 font-semibold" : "bg-[#0F141D] text-slate-400 hover:text-white border border-slate-800"}`,
+															children: preset.label
+														}, preset.val);
+													})
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-3",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] text-slate-500 tabular-nums",
+														children: "50%"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														type: "range",
+														min: "0.50",
+														max: "0.95",
+														step: "0.05",
+														value: minConfidence,
+														onChange: (e) => handleMinConfidenceChange(parseFloat(e.target.value)),
+														className: "w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] text-slate-500 tabular-nums",
+														children: "95%"
+													})
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "text-[11px] text-slate-500",
+												children: [
+													"Si hay poca luz o el animal se mueve, usá ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Flexible" }),
+													"."
+												]
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pt-2 border-t border-slate-800 flex justify-end",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setIsSecurityDocOpen(true),
+											className: "text-[11px] text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 cursor-pointer transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver privacidad y seguridad" })]
+										})
 									})
 								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								id: "btn-scan-adn",
-								type: "button",
-								onClick: () => analyzeBiometrics(),
-								disabled: analyzing || !stream && !staticImage,
-								className: "w-full min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-6 py-3.5 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2.5 cursor-pointer",
-								children: analyzing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: analysisStatus || "Procesando firma biométrica..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Iniciar Escaneo Biométrico" })] })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-5 pt-5 border-t border-slate-800",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex justify-between items-center mb-3",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[11px] uppercase tracking-wider text-slate-400 font-mono",
-											children: "Muestras o carga local"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => fileInputRef.current?.click(),
-											className: "min-h-[34px] text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 font-mono cursor-pointer transition-colors px-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir archivo" })]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											ref: fileInputRef,
-											type: "file",
-											accept: "image/*",
-											onChange: handleFileUpload,
-											className: "hidden"
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-5 gap-2",
-									children: SAMPLE_SUBJECTS.map((sample, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => selectSample(sample),
-										className: `relative aspect-square rounded-lg overflow-hidden border transition-colors cursor-pointer group ${staticImage === sample.url ? "border-emerald-400 ring-1 ring-emerald-400/50" : "border-slate-800 hover:border-slate-600"}`,
-										title: sample.description,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-											src: sample.url,
-											alt: sample.name,
-											className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent flex flex-col justify-end p-1.5 text-left",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[9px] text-white font-mono truncate font-medium",
-												children: sample.name
-											})
-										})]
-									}, i))
-								})]
 							})
-						]
-					}), biometrics?.image_quality && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-[#0F141D] border border-slate-800 p-5 rounded-2xl",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between mb-3 border-b border-slate-800 pb-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h4", {
-								className: "text-xs font-mono text-slate-300 uppercase tracking-wider flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5 text-cyan-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Diagnóstico Óptico" })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-[10px] font-mono text-cyan-400",
-								children: [biometrics.image_quality.turboMode ? "TURBO 448px · " : "", biometrics.image_quality.preprocessed ? "REALCE ACTIVO" : "ESTÁNDAR"]
+						}) }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pt-4 border-t border-slate-800/80 space-y-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs text-slate-400 block",
+								children: "Probá con una foto de ejemplo:"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-5 gap-2",
+								children: SAMPLE_SUBJECTS.map((sample, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => selectSample(sample),
+									className: `relative aspect-square rounded-lg overflow-hidden border transition-colors cursor-pointer group ${staticImage === sample.url ? "border-emerald-400 ring-1 ring-emerald-400/60" : "border-slate-800 hover:border-slate-600"}`,
+									title: sample.description,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: sample.url,
+										alt: sample.name,
+										className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent flex items-end p-1.5 text-left",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px] text-white font-medium truncate",
+											children: sample.name
+										})
+									})]
+								}, i))
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-3 gap-3 text-center tabular-nums",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 p-2.5 rounded-lg",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] font-mono text-slate-400 uppercase mb-1",
-											children: "Nitidez"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-sm font-semibold text-emerald-400 font-mono",
-											children: [biometrics.image_quality.sharpnessScore, "%"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] text-slate-400 capitalize mt-0.5",
-											children: biometrics.image_quality.sharpness
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 p-2.5 rounded-lg",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] font-mono text-slate-400 uppercase mb-1",
-											children: "Exposición"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-sm font-semibold text-white font-mono",
-											children: [biometrics.image_quality.brightnessScore, "/255"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] text-slate-400 capitalize mt-0.5",
-											children: biometrics.image_quality.brightness === "optimal" ? "Óptima" : biometrics.image_quality.brightness
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 p-2.5 rounded-lg",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] font-mono text-slate-400 uppercase mb-1",
-											children: "Resolución"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-sm font-semibold text-white font-mono truncate",
-											children: biometrics.image_quality.resolution
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] text-slate-400 mt-0.5",
-											children: biometrics.image_quality.turboMode ? "Modo Turbo" : "Escala 1:1"
-										})
-									]
-								})
-							]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, {
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "space-y-4",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, {
 						mode: "wait",
 						children: biometrics ? biometrics.is_animal === false ? (() => {
 							const isFilteredByConfidence = Boolean(biometrics.detection_status?.toLowerCase().includes("umbral") || biometrics.detection_status?.toLowerCase().includes("confianza") || biometrics.breed?.toLowerCase().includes("falso positivo"));
@@ -89387,65 +89247,55 @@ function VisionView({ onNavigateTab }) {
 									opacity: 0,
 									scale: .98
 								},
-								className: "bg-[#0F141D] border border-slate-800 p-6 md:p-7 rounded-2xl space-y-5",
+								className: "bg-[#0F141D] border border-slate-800 p-6 rounded-2xl space-y-4",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-start gap-4",
+										className: "flex items-start gap-3.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: `w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${isFilteredByConfidence ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-400" : "bg-amber-500/15 border-amber-500/40 text-amber-400"}`,
-											children: isFilteredByConfidence ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-5 h-5" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: `text-[11px] font-mono uppercase tracking-wider mb-1 font-semibold ${isFilteredByConfidence ? "text-cyan-400" : "text-amber-400"}`,
-											children: isFilteredByConfidence ? "Filtro de confianza activo" : "Sujeto no animal"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-xl font-bold text-white tracking-tight",
-											children: isFilteredByConfidence ? `Fotograma descartado por umbral (${Math.round((biometrics.min_confidence_applied || minConfidence) * 100)}%)` : "No se detectó un animal en la toma"
+											className: "w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-5 h-5" })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "text-lg font-bold text-white",
+											children: isFilteredByConfidence ? "La foto no alcanzó la confianza mínima" : "No pudimos ver claramente un animal"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-sm text-slate-400 mt-1 leading-relaxed",
+											children: biometrics.detection_status || "Intentá acercar la cámara al rostro con mejor luz."
 										})] })]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 text-sm text-slate-300 leading-relaxed",
-										children: biometrics.detection_status || "El análisis descartó el fotograma porque la confianza está por debajo del umbral configurado."
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-										className: "text-xs text-slate-400 space-y-2 list-disc list-inside leading-relaxed",
-										children: isFilteredByConfidence ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-												"El umbral activo (",
-												Math.round((biometrics.min_confidence_applied || minConfidence) * 100),
-												"%) descartó detecciones ambiguas."
-											] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Acerca la cámara al rostro del animal para cubrir al menos un 40% del encuadre." }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Con sombras o movimiento, ajusta el umbral a 60% Flexible." })
-										] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Apunta directamente al rostro o perfil completo del animal." }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Verifica que ambos ojos y el hocico estén enfocados." }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Selecciona una de las muestras de la izquierda para probar el escáner." })
-										] })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs text-slate-300 space-y-1.5 pt-2 border-t border-slate-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "font-medium text-white",
+											children: "Consejos rápidos:"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+											className: "list-disc list-inside text-slate-400 space-y-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Buscá buena luz de frente, sin sombras fuertes." }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Centrá la cara del animal ocupando la mitad de la foto." }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Asegurate de que se vean bien los ojos y el hocico." })
+											]
+										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-col sm:flex-row gap-3",
+										className: "flex flex-col sm:flex-row gap-2.5 pt-1",
 										children: [isFilteredByConfidence && minConfidence > .65 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => {
 												handleMinConfidenceChange(.6);
 												setBiometrics(null);
-												setTimeout(() => {
-													analyzeBiometrics();
-												}, 120);
+												setTimeout(() => analyzeBiometrics(void 0, { bypassCache: true }), 80);
 											},
-											className: "min-h-[44px] bg-cyan-500 hover:bg-cyan-400 text-slate-950 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ajustar a 60% y Reintentar" })]
+											className: "min-h-[44px] bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bajar exigencia y reintentar" })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => {
 												setBiometrics(null);
 												setPreprocessedData(null);
-												setTimeout(() => {
-													analyzeBiometrics();
-												}, 100);
+												setTimeout(() => analyzeBiometrics(void 0, { bypassCache: true }), 80);
 											},
-											className: "flex-1 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reintentar Escaneo" })]
+											className: "flex-1 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Volver a escanear" })]
 										})]
 									})
 								]
@@ -89463,85 +89313,82 @@ function VisionView({ onNavigateTab }) {
 								opacity: 0,
 								y: -8
 							},
-							className: "bg-[#0F141D] border border-slate-800 p-5 md:p-6 rounded-2xl space-y-5",
+							className: "bg-[#0F141D] border border-slate-800 p-5 sm:p-6 rounded-2xl space-y-5",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex justify-between items-start gap-4 pb-4 border-b border-slate-800",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "min-w-0",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-[11px] font-mono text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1.5 font-semibold",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "ID Biométrico · ApacheID" })]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "text-2xl font-bold text-white tracking-tight truncate",
-												children: biometrics.breed
-											}),
-											biometrics.engine && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-[11px] font-mono text-slate-400 mt-1",
-												children: ["Motor: ", biometrics.engine]
-											})
-										]
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400 mb-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-emerald-400 font-medium flex items-center gap-1",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), biometrics.is_mixed_breed ? "Mestizo / Cruza" : "Raza definida"]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "·"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: getConfidenceLabel(biometrics.precision_score) }),
+												lastScanDurationMs !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "·"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 tabular-nums text-slate-400",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3 h-3" }),
+														(lastScanDurationMs / 1e3).toFixed(1),
+														"s"
+													]
+												})] })
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											className: "text-xl sm:text-2xl font-bold text-white tracking-tight",
+											children: biometrics.breed
+										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "text-right shrink-0 tabular-nums",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] font-mono uppercase text-slate-400",
-											children: "Precisión"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-2xl font-bold font-mono text-emerald-400",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-2xl font-bold text-emerald-400 font-mono",
 											children: [(biometrics.precision_score * 100).toFixed(0), "%"]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[11px] text-slate-400",
+											children: "certeza"
 										})]
 									})]
 								}),
 								registeredMatch ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-emerald-500/40 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
+									className: "bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-3 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-5 h-5" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-5 h-5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "min-w-0",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-[10px] font-mono uppercase text-emerald-400 font-semibold",
-													children: "Titularidad Oficial Acreditada"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-sm font-semibold text-white truncate",
-													children: [
-														registeredMatch.name,
-														" · ",
-														registeredMatch.ownerName
-													]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-[11px] font-mono text-slate-400 truncate",
-													children: registeredMatch.customOwnershipHash
-												})
-											]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-sm font-semibold text-white truncate",
+												children: ["Registrado como ", registeredMatch.name]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-xs text-emerald-300/90 truncate",
+												children: ["Titular: ", registeredMatch.ownerName]
+											})]
 										})]
 									}), onNavigateTab && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => onNavigateTab("my-animals"),
-										className: "min-h-[38px] text-xs font-mono text-emerald-400 hover:text-white bg-[#0F141D] border border-slate-700 px-3 py-1.5 rounded-lg transition-colors shrink-0 cursor-pointer",
-										children: "Ver registro →"
+										className: "min-h-[38px] text-xs font-medium text-emerald-300 hover:text-white px-3 py-1.5 rounded-lg border border-emerald-500/30 transition-colors shrink-0 cursor-pointer",
+										children: "Ver ficha →"
 									})]
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
+									className: "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#07090E] rounded-xl p-4 border border-slate-800",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-3",
+										className: "space-y-0.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-5 h-5" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-semibold text-white",
-											children: "¿Eres el propietario de este animal?"
+											className: "text-sm font-semibold text-white",
+											children: "¿Es tu mascota o animal?"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-[11px] text-slate-400",
-											children: "Emite su hash criptográfico único firmado con tu API Key."
-										})] })]
+											className: "text-xs text-slate-400",
+											children: "Guardalo a tu nombre con su certificado digital."
+										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										id: "btn-claim-ownership-banner",
 										type: "button",
@@ -89552,92 +89399,26 @@ function VisionView({ onNavigateTab }) {
 												setIsRegisterModalOpen(true);
 											}
 										},
-										className: "w-full sm:w-auto min-h-[40px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Registrar Propiedad" })]
+										className: "w-full sm:w-auto min-h-[42px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Registrar como mío" })]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-2 flex-wrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center gap-2 text-xs font-mono text-slate-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fotograma Registrado" })]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `text-[11px] font-mono font-semibold flex items-center gap-1.5 ${biometrics.is_mixed_breed ? "text-amber-400" : "text-emerald-400"}`,
-												children: biometrics.is_mixed_breed ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitMerge, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Cruza · ", biometrics.breed] })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Raza Pura Estándar" })] })
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "relative aspect-video rounded-lg overflow-hidden border border-slate-800 bg-black",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-												src: currentDisplayImage || staticImage || shepadoodle_dog_1790366061065_default,
-												alt: `Fotograma de ${biometrics.breed}`,
-												className: "w-full h-full object-contain"
-											})
-										}),
-										biometrics.is_mixed_breed && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pt-1 text-xs text-slate-300 leading-relaxed flex items-start gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitMerge, { className: "w-4 h-4 text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: "text-amber-300 font-semibold",
-													children: "Mestizaje:"
-												}),
-												" ",
-												biometrics.lineage_summary || "Patrón fenotípico mixto detectado."
-											] })]
-										})
-									]
-								}),
-								biometrics.visual_dna_hash && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5 font-mono",
-									children: "Huella Criptográfica ADN Visual (SHA-256)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 px-3 py-2.5 rounded-lg flex items-center justify-between text-xs font-mono text-emerald-400",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate mr-2 select-all",
-										children: biometrics.visual_dna_hash
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => copyDnaHash(biometrics.visual_dna_hash),
-										className: "text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 flex items-center gap-1 text-[11px]",
-										title: "Copiar Hash",
-										children: copiedHash ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-emerald-400",
-											children: "Copiado"
-										})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copiar" })] })
-									})]
-								})] }),
 								biometrics.lineage_breakdown && biometrics.lineage_breakdown.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3.5",
+									className: "space-y-3",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between border-b border-slate-800 pb-3 gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center gap-2.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitMerge, { className: "w-4 h-4 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-													className: "text-xs uppercase tracking-wider font-mono font-semibold text-white",
-													children: "Composición de Cruza / Razas"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-[11px] text-slate-400",
-													children: "Referencia y proporción fenotípica estimada"
-												})] })]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[11px] font-mono text-slate-400",
-												children: biometrics.is_mixed_breed ? "Cruza" : "Pura"
-											})]
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+											className: "text-sm font-semibold text-white",
+											children: biometrics.is_mixed_breed ? "Posible mezcla estimada" : "Raza identificada"
 										}),
 										biometrics.lineage_summary && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-slate-300 leading-relaxed",
 											children: biometrics.lineage_summary
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "space-y-3",
+											className: "space-y-2.5",
 											children: biometrics.lineage_breakdown.map((item, idx) => {
 												const ref = getBreedReference(item.breed);
 												const photo = item.photoUrl || ref.photoUrl;
-												const origin = item.origin || ref.origin;
 												const traits = item.observable_traits || ref.typicalTraits;
 												const barColors = [
 													"bg-emerald-400",
@@ -89645,179 +89426,278 @@ function VisionView({ onNavigateTab }) {
 													"bg-amber-400",
 													"bg-indigo-400"
 												];
-												const textColors = [
-													"text-emerald-400",
-													"text-cyan-400",
-													"text-amber-400",
-													"text-indigo-400"
-												];
-												const colorIndex = idx % barColors.length;
+												const colorClass = barColors[idx % barColors.length];
 												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "bg-[#0F141D] border border-slate-800 rounded-xl p-3.5 space-y-2.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex items-start gap-3.5",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-															src: photo,
-															alt: `Referencia ${item.breed}`,
-															onError: (e) => {
-																e.currentTarget.src = shepadoodle_dog_1790366061065_default;
-															},
-															className: "w-16 h-16 rounded-lg object-cover border border-slate-700 shrink-0 bg-black"
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "min-w-0 flex-1 space-y-1.5",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "flex items-center justify-between gap-2",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h5", {
-																		className: "text-sm font-semibold text-white truncate",
-																		children: item.breed
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: `text-lg font-bold font-mono tabular-nums shrink-0 ${textColors[colorIndex]}`,
-																		children: [item.percentage, "%"]
-																	})]
-																}),
-																origin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																	className: "text-[11px] font-mono text-slate-400",
-																	children: ["Origen: ", origin]
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																	className: "w-full bg-[#07090E] h-2 rounded-sm overflow-hidden border border-slate-800",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-																		initial: { width: 0 },
-																		animate: { width: `${item.percentage}%` },
-																		transition: {
-																			duration: .7,
-																			delay: idx * .1,
-																			ease: "easeOut"
-																		},
-																		className: `h-full ${barColors[colorIndex]}`
-																	})
+													className: "flex items-start gap-3 pb-2.5 border-b border-slate-800/80 last:border-0 last:pb-0",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+														src: photo,
+														alt: `Referencia ${item.breed}`,
+														referrerPolicy: "no-referrer",
+														onError: (e) => {
+															e.currentTarget.src = shepadoodle_dog_1790366061065_default;
+														},
+														className: "w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0 bg-black"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "min-w-0 flex-1 space-y-1",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "flex items-center justify-between gap-2",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "text-sm font-medium text-white truncate",
+																	children: item.breed
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																	className: "text-sm font-bold font-mono tabular-nums text-white shrink-0",
+																	children: [item.percentage, "%"]
+																})]
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																className: "w-full bg-slate-800/90 h-1.5 rounded-full overflow-hidden",
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+																	initial: { width: 0 },
+																	animate: { width: `${item.percentage}%` },
+																	transition: {
+																		duration: .45,
+																		delay: idx * .06,
+																		ease: "easeOut"
+																	},
+																	className: `h-full ${colorClass}`
 																})
-															]
-														})]
-													}), traits && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-														className: "text-xs text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "text-slate-300 font-medium",
-															children: "Rasgos: "
-														}), traits]
+															}),
+															traits && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "text-xs text-slate-400 leading-snug",
+																children: traits
+															})
+														]
 													})]
 												}, idx);
 											})
 										})
 									]
 								}),
-								(biometrics.coat_pattern || biometrics.rhinarium_analysis) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-2.5",
-									children: [biometrics.coat_pattern && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-mono text-slate-400 uppercase tracking-wider block",
-										children: "Patrón de Pelaje"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-200",
-										children: biometrics.coat_pattern
-									})] }), biometrics.rhinarium_analysis && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-mono text-slate-400 uppercase tracking-wider block",
-										children: "Morfología Nasal (Trufa)"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-200",
-										children: biometrics.rhinarium_analysis
-									})] })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "text-[10px] text-slate-400 uppercase tracking-wider block mb-2.5 font-mono",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "space-y-2.5 pt-3 border-t border-slate-800",
 									children: [
-										"Marcas Únicas (",
-										biometrics.unique_marks.length,
-										")"
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-wrap gap-2",
-									children: biometrics.unique_marks.map((mark, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "bg-[#07090E] border border-slate-800 px-2.5 py-1 rounded-md text-xs text-slate-300",
-										children: mark
-									}, i))
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "text-[10px] text-slate-400 uppercase tracking-wider block mb-2.5 font-mono",
-									children: "Geometría Facial y Proporciones"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl px-3.5 py-2 space-y-1",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
-											label: "Simetría Craneofacial",
-											value: biometrics.facial_geometry.symmetry
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+											className: "text-sm font-semibold text-white",
+											children: "Cómo lo reconocimos"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
-											label: "Distancia Interocular",
-											value: biometrics.facial_geometry.eye_distance
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs",
+											children: [biometrics.coat_pattern && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block mb-0.5",
+												children: "Pelaje"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-200",
+												children: biometrics.coat_pattern
+											})] }), biometrics.rhinarium_analysis && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-500 block mb-0.5",
+												children: "Nariz / Hocico"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-200",
+												children: biometrics.rhinarium_analysis
+											})] })]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
-											label: "Perfil de Hocico",
-											value: biometrics.facial_geometry.snout_profile
+										biometrics.unique_marks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pt-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-500 block mb-1.5",
+												children: "Señas únicas"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+												className: "list-disc list-inside text-xs text-slate-300 space-y-1",
+												children: biometrics.unique_marks.map((mark, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: mark }, i))
+											})]
 										})
 									]
-								})] }),
+								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3",
+									className: "pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-2 w-full sm:w-auto",
+										className: "flex flex-wrap items-center gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: downloadCertificate,
 											disabled: downloadingPdf,
-											className: "min-h-[42px] bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdf ? "Generando PDF..." : "Certificado PDF" })]
-										}), !registeredMatch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											id: "btn-claim-ownership-footer",
+											className: "min-h-[42px] bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdf ? "Creando PDF..." : "Descargar PDF" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											id: "btn-new-scan",
 											type: "button",
 											onClick: () => {
-												if (!isAuthenticated) openAuthModal();
-												else {
-													setPetCustomName(selectedSampleName ? selectedSampleName.split(" ")[0] : "Mi Mascota");
-													setIsRegisterModalOpen(true);
-												}
+												setBiometrics(null);
+												setPreprocessedData(null);
+												setLastScanDurationMs(null);
 											},
-											className: "min-h-[42px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-4 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reclamar Titularidad" })]
+											className: "min-h-[42px] px-3 py-2 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear otro" })]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										id: "btn-new-scan",
 										type: "button",
-										onClick: () => {
-											setBiometrics(null);
-											setPreprocessedData(null);
-										},
-										className: "min-h-[40px] text-xs text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer px-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Nuevo Escaneo" })]
+										onClick: () => setShowTechDetails((prev) => !prev),
+										className: "min-h-[36px] text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Detalles técnicos" }), showTechDetails ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })]
 									})]
-								})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: showTechDetails && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+									initial: {
+										opacity: 0,
+										height: 0
+									},
+									animate: {
+										opacity: 1,
+										height: "auto"
+									},
+									exit: {
+										opacity: 0,
+										height: 0
+									},
+									className: "overflow-hidden",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3 text-xs",
+										children: [biometrics.visual_dna_hash && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400 block",
+												children: "Huella ADN visual (SHA-256)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-2 font-mono text-emerald-400 bg-[#0F141D] border border-slate-800 rounded-lg px-3 py-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate select-all",
+													children: biometrics.visual_dna_hash
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => copyDnaHash(biometrics.visual_dna_hash),
+													className: "text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer shrink-0",
+													children: copiedHash ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-emerald-400",
+														children: "Copiado"
+													})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copiar" })] })
+												})]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
+												label: "Simetría facial",
+												value: biometrics.facial_geometry.symmetry
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
+												label: "Distancia entre ojos",
+												value: biometrics.facial_geometry.eye_distance
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
+												label: "Perfil de hocico",
+												value: biometrics.facial_geometry.snout_profile
+											}),
+											biometrics.image_quality && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
+												label: "Resolución enviada",
+												value: biometrics.image_quality.resolution
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
+												label: "Nitidez / Luz",
+												value: `${biometrics.image_quality.sharpnessScore}% · ${biometrics.image_quality.brightnessScore}/255`
+											})] }),
+											biometrics.engine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
+												label: "Modelo de IA",
+												value: biometrics.engine
+											})
+										] })]
+									})
+								}) })
 							]
 						}, "result") : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 							initial: { opacity: 0 },
 							animate: { opacity: 1 },
 							exit: { opacity: 0 },
-							className: "bg-[#0F141D] border border-dashed border-slate-800 p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-3 min-h-[380px]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-14 h-14 bg-[#07090E] rounded-xl flex items-center justify-center border border-slate-800",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-6 h-6 text-emerald-400/70" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "font-semibold mb-1 text-white text-base",
-								children: "Esperando lectura biométrica"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-400 max-w-[280px] leading-relaxed",
-								children: "Enfoca al animal frente al lente o selecciona una muestra para iniciar el análisis facial."
-							})] })]
+							className: "bg-[#0F141D] border border-dashed border-slate-800 p-8 sm:p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "font-semibold text-white text-lg",
+										children: "Listo para identificar"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-sm text-slate-400 max-w-sm leading-relaxed",
+										children: [
+											"Tocá ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Escanear ahora" }),
+											" o elegí una foto de ejemplo para ver la raza, si es cruza y sus rasgos."
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-3 gap-4 max-w-md w-full pt-2 text-xs text-slate-400",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Buena luz" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Focus, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rostro centrado" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-col items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solo 2–4 seg" })]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => selectSample(SAMPLE_SUBJECTS[0]),
+									className: "min-h-[42px] px-4 py-2 rounded-xl bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-xs font-medium text-emerald-400 cursor-pointer transition-colors",
+									children: "Probar con un ejemplo"
+								})
+							]
 						}, "placeholder")
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-[#0F141D] border border-slate-800 p-4 rounded-xl",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-[11px] font-mono text-emerald-400 mb-1 flex items-center gap-1.5 uppercase tracking-wider font-semibold",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Protección de Identidad Biométrica" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-400 leading-relaxed",
-							children: "Los vectores biométricos se procesan de forma aislada y se firman con hash criptográfico SHA-256 sin exponer claves privadas en el navegador."
-						})]
-					})]
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				id: "banner-apacheid-live-users",
+				className: "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 pt-3 border-t border-slate-800/70 text-xs text-slate-400 tabular-nums",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-x-3 gap-y-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-3.5 h-3.5 text-emerald-400" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-slate-200 font-medium",
+									children: liveUsersCount
+								}),
+								" ",
+								liveUsersCount === 1 ? "usuario en línea" : "usuarios en línea"
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							className: "text-slate-700",
+							children: "·"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 text-emerald-400" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-slate-200 font-medium",
+									children: totalProcessedAnimals.toLocaleString()
+								}),
+								" ",
+								"escaneos realizados"
+							]
+						}),
+						topScanningCountry && topScanningCountry.totalScans > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							className: "text-slate-700",
+							children: "·"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["País líder: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							className: "text-slate-200 font-medium",
+							children: topScanningCountry.name
+						})] })] })
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => setIsSecurityDocOpen(true),
+					className: "text-xs text-slate-500 hover:text-emerald-400 flex items-center gap-1 cursor-pointer transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Privacidad y seguridad" })]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: isRegisterModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -89855,50 +89735,30 @@ function VisionView({ onNavigateTab }) {
 								className: "w-14 h-14 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-8 h-8" })
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-semibold",
-									children: "Propiedad declarada y verificada"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-									className: "text-xl font-bold text-white mt-1",
-									children: [
-										"\"",
-										newlyRegisteredPet.name,
-										"\" quedó registrado a tu nombre"
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-400 mt-1 max-w-sm mx-auto",
-									children: "Se emitió tu hash único firmado con tu API Key personal."
-								})
-							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+								className: "text-xl font-bold text-white",
+								children: [
+									"\"",
+									newlyRegisteredPet.name,
+									"\" quedó registrado"
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs text-slate-400 mt-1 max-w-sm mx-auto",
+								children: [
+									"Ya podés consultarlo y descargar su ficha en ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mis Animales" }),
+									"."
+								]
+							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 text-left space-y-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] font-mono text-emerald-400 uppercase font-semibold",
-											children: "Hash de Titularidad"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] font-mono text-cyan-400",
-											children: newlyRegisteredPet.certificateNumber || "OFICIAL"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "font-mono text-xs font-semibold text-white bg-[#0F141D] border border-slate-800 p-2.5 rounded-lg select-all break-all",
-										children: newlyRegisteredPet.customOwnershipHash
-									}),
-									newlyRegisteredPet.certificateNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] text-cyan-300 font-mono",
-										children: ["N° Certificado: ", newlyRegisteredPet.certificateNumber]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[10px] text-slate-500 font-mono",
-										children: ["Firma API: ", newlyRegisteredPet.signature || "HMAC-SHA256"]
-									})
-								]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs text-emerald-400 font-medium block",
+									children: "Código de titularidad"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-mono text-xs font-semibold text-white bg-[#0F141D] border border-slate-800 p-2.5 rounded-lg select-all break-all",
+									children: newlyRegisteredPet.customOwnershipHash
+								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex flex-col sm:flex-row gap-3 pt-1",
@@ -89930,16 +89790,10 @@ function VisionView({ onNavigateTab }) {
 								className: "flex items-center justify-between pb-3 border-b border-slate-800",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-4 h-4" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "text-sm font-bold text-white",
-										children: "Registrar Propiedad de Animal"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[11px] text-slate-400 font-mono",
-										children: "Firma criptográfica con tu API Key"
-									})] })]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "text-base font-bold text-white",
+										children: "Registrar animal a tu nombre"
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setIsRegisterModalOpen(false),
@@ -89955,24 +89809,17 @@ function VisionView({ onNavigateTab }) {
 								className: "flex items-center gap-3 bg-[#07090E] border border-slate-800 p-3 rounded-xl",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 									src: currentDisplayImage || staticImage || shepadoodle_dog_1790366061065_default,
-									alt: "Fotograma",
-									className: "w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0"
+									alt: "Foto del animal",
+									className: "w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] font-mono text-emerald-400 uppercase font-semibold block",
-											children: "Fotograma Escaneado"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-semibold text-white truncate",
-											children: biometrics?.breed || "Canino"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[10px] text-slate-400 font-mono truncate",
-											children: ["ADN: ", biometrics?.visual_dna_hash || "0xHASH"]
-										})
-									]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-semibold text-white truncate",
+										children: biometrics?.breed || "Canino"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs text-slate-400 truncate",
+										children: ["Titular: ", user.name || user.email]
+									})]
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -89988,7 +89835,7 @@ function VisionView({ onNavigateTab }) {
 									required: true,
 									value: petCustomName,
 									onChange: (e) => setPetCustomName(e.target.value),
-									placeholder: "Ej. Apache, Luna, Kaiser, Toby",
+									placeholder: "Ej. Apache, Luna, Toby",
 									className: "w-full min-h-[42px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition-colors"
 								})]
 							}),
@@ -89997,20 +89844,20 @@ function VisionView({ onNavigateTab }) {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "text-[11px] font-medium text-slate-300 block",
-										children: "N° Microchip (Opcional)"
+										className: "text-xs text-slate-300 block",
+										children: "Microchip (opcional)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
 										value: petMicrochip,
 										onChange: (e) => setPetMicrochip(e.target.value),
-										placeholder: "Ej. SB-CHIP-98200",
+										placeholder: "Ej. 982000412",
 										className: "w-full min-h-[40px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none font-mono"
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "text-[11px] font-medium text-slate-300 block",
-										children: "Notas / Señas (Opcional)"
+										className: "text-xs text-slate-300 block",
+										children: "Notas o señas (opcional)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
 										value: petNotes,
@@ -90019,38 +89866,6 @@ function VisionView({ onNavigateTab }) {
 										className: "w-full min-h-[40px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none"
 									})]
 								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-[#07090E] border border-slate-800 rounded-xl p-3.5 space-y-1.5 font-mono text-[11px] tabular-nums",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-slate-400 flex justify-between",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Titular:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-white font-semibold",
-											children: user.name || user.email
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-slate-400 flex justify-between",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "API Key:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-emerald-400 truncate max-w-[180px]",
-											children: user.apiKey ? user.apiKey.slice(0, 10) + "••••••••" : "No activa"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-slate-400 flex justify-between pt-1 border-t border-slate-800",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "N° Certificado:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-cyan-400 font-semibold",
-											children: [
-												(user.identificationNumber || user.id.replace("usr_", "")).trim(),
-												"/",
-												(user.interactions?.biometricsAnalyses || 0) + 1,
-												"/",
-												petCustomName ? petCustomName.toUpperCase().replace(/\s+/g, "_") : "ANIMAL"
-											]
-										})]
-									})
-								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex gap-3 pt-1",
@@ -90063,7 +89878,7 @@ function VisionView({ onNavigateTab }) {
 									type: "submit",
 									disabled: isSubmittingOwnership,
 									className: "w-2/3 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50",
-									children: isSubmittingOwnership ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Firmando Registro..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Firmar y Reclamar Titularidad" })] })
+									children: isSubmittingOwnership ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardar registro" })] })
 								})]
 							})
 						]
@@ -90085,22 +89900,16 @@ function VisionView({ onNavigateTab }) {
 						opacity: 0,
 						scale: .96
 					},
-					className: "bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative",
+					className: "bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "p-5 border-b border-slate-800 flex items-center justify-between bg-[#07090E]/70",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-4 h-4" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-base font-bold text-white leading-tight",
-									children: "Especificación Técnica y Seguridad"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-400 font-mono",
-									children: "Second Bit · Propiedad Intelectual HUAPI Rodríguez"
-								})] })]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-5 h-5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-base font-bold text-white",
+									children: "Privacidad y seguridad"
+								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setIsSecurityDocOpen(false),
@@ -90109,43 +89918,37 @@ function VisionView({ onNavigateTab }) {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-6 overflow-y-auto space-y-5 text-sm text-slate-300 leading-relaxed",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2 text-emerald-400 font-semibold text-xs uppercase tracking-wider font-mono",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Arquitectura Criptográfica" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-									className: "list-disc list-inside text-xs text-slate-300 space-y-1.5",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "text-white",
-											children: "Firma HMAC SHA-256:"
-										}), " Cada registro recibe un hash único derivado de su ADN visual y la API Key del titular."] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "text-white",
-											children: "Proxy de Servidor:"
-										}), " Las inferencias de Gemini 4 se ejecutan en el backend sin exponer credenciales en el cliente."] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "text-white",
-											children: "Empaquetado Ofuscado:"
-										}), " Minificación y renombramiento de símbolos mediante Terser en producción."] })
-									]
-								})]
+							className: "p-6 overflow-y-auto space-y-4 text-sm text-slate-300 leading-relaxed",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+								className: "list-disc list-inside text-xs text-slate-300 space-y-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-white",
+										children: "Procesamiento en servidor:"
+									}), " Las fotos se analizan a través del servidor sin exponer claves en tu navegador."] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-white",
+										children: "Huella única (SHA-256):"
+									}), " Cada animal registrado recibe un código firmado asociado a tu cuenta."] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-white",
+										children: "Compilación optimizada:"
+									}), " El código publicado se entrega minificado para cargar más rápido y proteger la lógica."] })
+								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "border border-slate-800 rounded-xl p-4 bg-[#07090E] flex items-center justify-between gap-4",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-xs font-semibold text-white",
-									children: "Documento Oficial de Seguridad"
+									children: "Documento técnico completo"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "text-[11px] text-slate-400",
-									children: "Especificación técnica detallada y guía de despliegue."
+									children: "Especificación detallada de arquitectura y despliegue."
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 									href: "/docs/SECURITY_DOCUMENTATION.md",
 									target: "_blank",
 									rel: "noopener noreferrer",
 									className: "min-h-[38px] px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors shrink-0 flex items-center",
-									children: "Ver Markdown"
+									children: "Abrir"
 								})]
 							})]
 						}),
@@ -90166,12 +89969,12 @@ function VisionView({ onNavigateTab }) {
 }
 function MetricRow({ label, value }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex justify-between items-center py-2 border-b border-slate-800/80 last:border-0 gap-4",
+		className: "flex justify-between items-center py-1.5 border-b border-slate-800/80 last:border-0 gap-4",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-xs text-slate-400 font-mono",
+			className: "text-xs text-slate-400",
 			children: label
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-xs font-medium text-slate-100 text-right",
+			className: "text-xs font-medium text-slate-100 text-right tabular-nums",
 			children: value
 		})]
 	});

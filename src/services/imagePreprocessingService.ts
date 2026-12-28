@@ -145,21 +145,7 @@ for (let i = 0; i < 256; i++) {
   CONTRAST_LUT[i] = Math.round(x * x * (3 - 2 * x) * 255);
 }
 
-/**
- * Applies biometric adaptive contrast and feature enhancement using an O(1) LUT
- */
-function applyBiometricFilters(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  const imgData = ctx.getImageData(0, 0, width, height);
-  const data = imgData.data;
-
-  for (let i = 0; i < data.length; i += 4) {
-    data[i] = CONTRAST_LUT[data[i]];
-    data[i + 1] = CONTRAST_LUT[data[i + 1]];
-    data[i + 2] = CONTRAST_LUT[data[i + 2]];
-  }
-
-  ctx.putImageData(imgData, 0, 0);
-}
+// Contrast LUT is applied inline inside preprocessBiometricImage in a single ImageData pass.
 
 /**
  * Main pre-processing pipeline for biometric scanning
@@ -170,10 +156,10 @@ export async function preprocessBiometricImage(
 ): Promise<PreprocessedImageResult> {
   const {
     turboMode = false,
-    maxWidth = options.turboMode ? 448 : 640,
-    maxHeight = options.turboMode ? 448 : 640,
+    maxWidth = turboMode ? 384 : 512,
+    maxHeight = turboMode ? 384 : 512,
     applyContrastEnhance = true,
-    quality = options.turboMode ? 0.72 : 0.82
+    quality = turboMode ? 0.68 : 0.78
   } = options;
 
   const img = await loadImage(imageSrc);
@@ -192,24 +178,19 @@ export async function preprocessBiometricImage(
     targetHeight = Math.max(1, Math.round(targetHeight * ratio));
   }
 
-  // Create high-fidelity canvas
   const canvas = document.createElement('canvas');
   canvas.width = targetWidth;
   canvas.height = targetHeight;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = canvas.getContext('2d', { willReadFrequently: !turboMode });
 
   if (!ctx) {
     throw new Error('No se pudo inicializar el contexto de renderizado de imagen.');
   }
 
-  // Use bicubic-like smoothing
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  // Draw image
+  ctx.imageSmoothingQuality = 'medium';
   ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-  // Calculate quality metrics before any destructive operations
   let qualityAnalysis: {
     sharpness: 'optimal' | 'acceptable' | 'blurry';
     sharpnessScore: number;
@@ -218,21 +199,31 @@ export async function preprocessBiometricImage(
     contrastScore: number;
   } = {
     sharpness: 'optimal',
-    sharpnessScore: 65,
+    sharpnessScore: 70,
     brightness: 'optimal',
-    brightnessScore: 120,
-    contrastScore: 50
+    brightnessScore: 128,
+    contrastScore: 55
   };
 
-  try {
-    const initialImageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
-    qualityAnalysis = analyzeImageData(initialImageData);
-    // Apply biometric enhancement filters to make landmarks distinct for AI
-    if (applyContrastEnhance) {
-      applyBiometricFilters(ctx, targetWidth, targetHeight);
+  // Single-pass pixel processing: skip heavy Laplacian & LUT loops in Turbo mode for maximum speed
+  if (!turboMode || applyContrastEnhance) {
+    try {
+      const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+      if (!turboMode) {
+        qualityAnalysis = analyzeImageData(imageData);
+      }
+      if (applyContrastEnhance && !turboMode) {
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = CONTRAST_LUT[data[i]];
+          data[i + 1] = CONTRAST_LUT[data[i + 1]];
+          data[i + 2] = CONTRAST_LUT[data[i + 2]];
+        }
+        ctx.putImageData(imageData, 0, 0);
+      }
+    } catch (canvasErr) {
+      console.warn('Canvas pixel manipulation bypassed (CORS / tainted):', canvasErr);
     }
-  } catch (canvasErr) {
-    console.warn('Canvas pixel manipulation bypassed (CORS / tainted):', canvasErr);
   }
 
   let mimeType = 'image/jpeg';

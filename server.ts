@@ -612,6 +612,10 @@ function broadcastRealtimeEvent(eventName: string, payload: unknown) {
   if (sseClients.size === 0) return;
   const serialized = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const client of sseClients) {
+    if (client.res.writableEnded || client.res.destroyed) {
+      sseClients.delete(client);
+      continue;
+    }
     try {
       client.res.write(serialized);
     } catch {
@@ -655,6 +659,9 @@ setInterval(() => {
   }
 }, 10000);
 
+// Rotate SSE connections gracefully before reverse-proxy / Cloud Run gateway timeouts (60s)
+const SSE_MAX_DURATION_MS = 45000;
+
 // Real-time Server-Sent Events (SSE) stream for live telemetry, scan counters, and Centinela alerts
 app.get('/api/realtime/stream', (req, res) => {
   const clientId = String(req.query.clientId || req.ip || `sse_${Date.now()}`).slice(0, 100);
@@ -677,33 +684,71 @@ app.get('/api/realtime/stream', (req, res) => {
   const sseClient: SseClient = { id: clientId, res };
   sseClients.add(sseClient);
 
+  const safeWrite = (chunk: string) => {
+    if (res.writableEnded || res.destroyed) return false;
+    try {
+      res.write(chunk);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Ask EventSource to reconnect quickly after graceful stream rotation
+  safeWrite('retry: 1500\n\n');
+
   // Send immediate telemetry snapshot to the connecting client and notify all clients
   const snapshot = buildTelemetrySnapshot(geo);
-  res.write(`event: telemetry\ndata: ${JSON.stringify(snapshot)}\n\n`);
+  safeWrite(`event: telemetry\ndata: ${JSON.stringify(snapshot)}\n\n`);
   for (const recentAlert of recentCentinelaAlerts.slice(0, 5)) {
-    res.write(`event: centinela-alert\ndata: ${JSON.stringify({ alert: recentAlert })}\n\n`);
+    safeWrite(`event: centinela-alert\ndata: ${JSON.stringify({ alert: recentAlert })}\n\n`);
   }
   broadcastRealtimeEvent('telemetry', snapshot);
+
+  let cleaned = false;
+  let rotating = false;
 
   const heartbeat = setInterval(() => {
     const session = activeClientSessions.get(clientId);
     if (session) {
       session.lastSeen = Date.now();
     }
-    try {
-      res.write(`: heartbeat ${Date.now()}\n\n`);
-    } catch {
-      clearInterval(heartbeat);
-      sseClients.delete(sseClient);
+    if (!safeWrite(`: heartbeat ${Date.now()}\n\n`)) {
+      cleanup();
     }
   }, 15000);
 
-  req.on('close', () => {
+  const rotationTimer = setTimeout(() => {
+    rotating = true;
+    const session = activeClientSessions.get(clientId);
+    if (session) {
+      session.lastSeen = Date.now();
+    }
+    safeWrite(': rotate\n\n');
+    cleanup();
+    if (!res.writableEnded && !res.destroyed) {
+      try {
+        res.end();
+      } catch {
+        // ignore end error on closed socket
+      }
+    }
+  }, SSE_MAX_DURATION_MS);
+
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     clearInterval(heartbeat);
+    clearTimeout(rotationTimer);
     sseClients.delete(sseClient);
-    activeClientSessions.delete(clientId);
-    broadcastRealtimeEvent('telemetry', buildTelemetrySnapshot());
-  });
+    if (!rotating) {
+      activeClientSessions.delete(clientId);
+      broadcastRealtimeEvent('telemetry', buildTelemetrySnapshot());
+    }
+  };
+
+  res.on('close', cleanup);
+  req.on('aborted', cleanup);
 });
 
 // Real-time Centinela anomaly broadcast endpoint
@@ -975,13 +1020,11 @@ app.post('/api/analyze-biometrics', async (req, res) => {
     const ai = getGeminiClient(apiKey);
 
     const minConfidencePercent = Math.round(numericMinConfidence * 100);
-    const systemPrompt = `Motor biométrico zootécnico ApacheID (Second Bit). Responde solo JSON estricto, breve y preciso.
-${isTurbo ? '⚡ MODO TURBO: máxima brevedad en todos los textos.' : ''}
-UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
-- Si NO es un animal vivo (humano, objeto, fondo) o la nitidez/certeza < ${minConfidencePercent}%:
-  is_animal=false, detection_status breve, breed="Sujeto no animal", unique_marks=[], facial_geometry={symmetry:"No aplicable",eye_distance:"No aplicable",snout_profile:"No aplicable"}, precision_score < ${numericMinConfidence}, visual_dna_hash="".
-- Si SÍ es animal y certeza >= ${minConfidencePercent}%:
-  is_animal=true, detection_status="Firma biométrica y rasgos faciales registrados con éxito.", breed="Nombre común (Nombre científico)" o "Mestizo / Cruza: ...", 3 unique_marks concretas, facial_geometry (symmetry con %, eye_distance mm, snout_profile), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern, rhinarium_analysis, is_mixed_breed, lineage_summary breve, lineage_breakdown (suma=100), y landmarks normalizados 0..100 (face_box, left_eye, right_eye, nose_tip, mouth_center, left_ear_tip, right_ear_tip).`;
+    const systemPrompt = `Eres ApacheID, identificador biométrico animal. Responde JSON breve y claro en español.
+${isTurbo ? 'MODO RÁPIDO: textos muy cortos (máx. 1 frase).' : 'Textos concisos y fáciles de entender.'}
+Umbral mínimo de confianza: ${minConfidencePercent}%.
+- Si NO es un animal vivo o certeza < ${minConfidencePercent}%: is_animal=false, detection_status breve, breed="Sujeto no animal", unique_marks=[], facial_geometry={symmetry:"No aplicable",eye_distance:"No aplicable",snout_profile:"No aplicable"}, precision_score < ${numericMinConfidence}, visual_dna_hash="".
+- Si SÍ es animal y certeza >= ${minConfidencePercent}%: is_animal=true, detection_status breve, breed (nombre común o "Mestizo / Cruza: ..."), 3 unique_marks cortas, facial_geometry (symmetry con %, eye_distance mm, snout_profile), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern breve, rhinarium_analysis breve, is_mixed_breed, lineage_summary breve, lineage_breakdown (suma=100), landmarks 0..100 (face_box, left_eye, right_eye, nose_tip).`;
 
     const schema = {
       type: 'object',
@@ -1072,12 +1115,12 @@ UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
     type ThinkingLevelLiteral = 'minimal' | 'low' | 'medium';
     const candidateModels: Array<{ model: string; thinkingLevel: ThinkingLevelLiteral; timeoutMs: number }> = isTurbo
       ? [
-          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 22000 },
-          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 25000 }
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 18000 },
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 20000 }
         ]
       : [
-          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 25000 },
-          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 25000 }
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 20000 },
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 20000 }
         ];
 
     let lastError: any = null;
@@ -1356,8 +1399,10 @@ UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
     });
   } catch (error: any) {
     console.error('Server error in /api/analyze-biometrics:', error);
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.status(500).json({ error: 'Error procesando biometría en el motor Nexus: ' + (error.message || 'Error interno') });
+    if (!res.headersSent) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.status(500).json({ error: 'Error procesando biometría en el motor Nexus: ' + (error.message || 'Error interno') });
+    }
   }
 });
 
@@ -1370,9 +1415,12 @@ app.all('/api/*', (req, res) => {
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (req.path.startsWith('/api/')) {
     console.error('API Error:', err);
-    return res.status(err.status || 500).json({
-      error: err.message || 'Error en el procesamiento de la solicitud API'
-    });
+    if (!res.headersSent) {
+      return res.status(err.status || 500).json({
+        error: err.message || 'Error en el procesamiento de la solicitud API'
+      });
+    }
+    return;
   }
   next(err);
 });
@@ -1424,9 +1472,23 @@ async function start() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`ApacheID Core Server running on http://0.0.0.0:${PORT} (mode: ${isProduction ? 'production' : 'development'})`);
   });
+
+  // Prevent intermittent 502 Bad Gateway errors behind Cloud Run / reverse proxies:
+  // keepAliveTimeout must exceed the proxy idle timeout (typically 60s).
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
+  server.requestTimeout = 60000;
 }
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[ApacheID Core] Unhandled rejection prevented crash:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[ApacheID Core] Uncaught exception:', err);
+});
 
 start();

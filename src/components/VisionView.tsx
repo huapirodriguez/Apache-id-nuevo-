@@ -8,8 +8,6 @@ import {
   TriangleAlert,
   Copy,
   Eye,
-  Search,
-  Info,
   FileDown,
   Layers,
   Crosshair,
@@ -22,11 +20,14 @@ import {
   X,
   Users,
   Scan,
-  Globe,
-  TrendingUp,
   FileText,
   HelpCircle,
-  Zap
+  Zap,
+  ChevronDown,
+  ChevronUp,
+  Sun,
+  Focus,
+  Clock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { jsPDF } from 'jspdf';
@@ -46,39 +47,45 @@ const SAMPLE_SUBJECTS = [
   {
     name: 'Boyero x Caniche',
     url: shepadoodleImg,
-    type: 'Mestizo Canino (Cruza)',
+    type: 'Cruza',
     isMixed: true,
-    description: 'Ejemplar cruza de Boyero de Berna (60%) y Caniche Poodle (40%)'
+    description: 'Cruza de Boyero de Berna y Caniche'
   },
   {
-    name: 'Corgi Pembroke',
+    name: 'Corgi',
     url: corgiSampleImg,
-    type: 'Canino',
+    type: 'Raza pura',
     isMixed: false,
-    description: 'Raza pura Welsh Corgi Pembroke'
+    description: 'Welsh Corgi Pembroke'
   },
   {
-    name: 'Golden Retriever',
+    name: 'Golden',
     url: goldenSampleImg,
-    type: 'Canino',
+    type: 'Raza pura',
     isMixed: false,
-    description: 'Raza pura Golden Retriever estándar'
+    description: 'Golden Retriever'
   },
   {
-    name: 'Gato Atigrado',
+    name: 'Gato',
     url: catSampleImg,
     type: 'Felino',
     isMixed: true,
-    description: 'Felino mestizo atigrado europeo'
+    description: 'Gato atigrado europeo'
   },
   {
-    name: 'Caballo Árabe',
+    name: 'Caballo',
     url: horseSampleImg,
     type: 'Equino',
     isMixed: false,
-    description: 'Equino de raza pura'
+    description: 'Caballo Árabe'
   }
 ];
+
+function getConfidenceLabel(score: number): string {
+  if (score >= 0.85) return 'Alta confianza';
+  if (score >= 0.7) return 'Buena confianza';
+  return 'Confianza moderada';
+}
 
 export interface VisionViewProps {
   onNavigateTab?: (tab: '2bits' | 'apacheid' | 'my-animals' | 'recommendations') => void;
@@ -101,22 +108,23 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [biometrics, setBiometrics] = useState<AnimalBiometricsResult | null>(null);
   const [preprocessedData, setPreprocessedData] = useState<PreprocessedImageResult | null>(null);
+  const [lastScanDurationMs, setLastScanDurationMs] = useState<number | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState<string>('');
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [isCameraPermissionDenied, setIsCameraPermissionDenied] = useState(false);
   const [staticImage, setStaticImage] = useState<string | null>(shepadoodleImg);
-  const [selectedSampleName, setSelectedSampleName] = useState<string>('Cruza Boyero de Berna x Caniche');
-  const [isSampleMixed, setIsSampleMixed] = useState<boolean>(true);
+  const [selectedSampleName, setSelectedSampleName] = useState<string>('Boyero x Caniche');
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [isSecurityDocOpen, setIsSecurityDocOpen] = useState(false);
+  const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
+  const [showTechDetails, setShowTechDetails] = useState(false);
+
   const { telemetry: liveTelemetry } = useRealtimeStream();
   const liveUsersCount = liveTelemetry.connectedUsers;
   const totalProcessedAnimals = liveTelemetry.totalProcessedAnimals;
-  const activeProcessingNow = liveTelemetry.activeProcessingNow;
-  const telemetryRegions = liveTelemetry.regions;
   const topScanningCountry = liveTelemetry.topScanningCountry;
 
   // Ownership Registration Modal State
@@ -134,7 +142,11 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       if (biometrics.visual_dna_hash && a.visualDnaHash === biometrics.visual_dna_hash) {
         return true;
       }
-      if (a.breed && biometrics.breed && a.breed.toLowerCase().includes(biometrics.breed.toLowerCase().slice(0, 14))) {
+      if (
+        a.breed &&
+        biometrics.breed &&
+        a.breed.toLowerCase().includes(biometrics.breed.toLowerCase().slice(0, 14))
+      ) {
         return true;
       }
       return false;
@@ -144,7 +156,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const handleRegisterOwnership = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!petCustomName.trim()) {
-      setRegisterError('Por favor ingresa un nombre propio para tu animal.');
+      setRegisterError('Por favor ingresa un nombre para tu animal.');
       return;
     }
     setRegisterError(null);
@@ -203,14 +215,11 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
     }
   });
 
-  const handleTurboModeToggle = () => {
-    setTurboMode((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('apacheid_turbo_mode', String(next));
-      } catch {}
-      return next;
-    });
+  const setSpeedMode = (nextTurbo: boolean) => {
+    setTurboMode(nextTurbo);
+    try {
+      localStorage.setItem('apacheid_turbo_mode', String(nextTurbo));
+    } catch {}
   };
 
   const updateStaticImage = (val: string | null) => {
@@ -232,13 +241,13 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
     setIsCameraPermissionDenied(false);
     setPreprocessedData(null);
     setBiometrics(null);
+    setLastScanDurationMs(null);
     stopActiveStream();
 
     if (!navigator.mediaDevices?.getUserMedia) {
       updateStaticImage(shepadoodleImg);
-      setSelectedSampleName('Cruza Boyero de Berna x Caniche');
-      setIsSampleMixed(true);
-      setCameraError('Cámara no soportada en este navegador. Sujeto de prueba cargado para escaneo.');
+      setSelectedSampleName('Boyero x Caniche');
+      setCameraError('Tu navegador no permite abrir la cámara. Podés subir una foto o probar un ejemplo.');
       return false;
     }
 
@@ -270,16 +279,15 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
       if (isDenied) {
         setIsCameraPermissionDenied(true);
-        setCameraError('Permiso de cámara bloqueado o denegado por el navegador.');
+        setCameraError('El permiso de cámara está bloqueado en este navegador.');
         if (isManualRequest) {
           updateStaticImage(null);
         }
       } else {
         setIsCameraPermissionDenied(false);
         updateStaticImage(shepadoodleImg);
-        setSelectedSampleName('Cruza Boyero de Berna x Caniche');
-        setIsSampleMixed(true);
-        setCameraError('Cámara en reposo o no disponible en este dispositivo. Sujeto cargado listo para escaneo.');
+        setSelectedSampleName('Boyero x Caniche');
+        setCameraError('No encontramos una cámara activa. Cargamos una foto de ejemplo para que pruebes.');
       }
       return false;
     }
@@ -296,7 +304,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
           if (mounted && staticImageRef.current) {
             analyzeBiometrics(staticImageRef.current);
           }
-        }, 200);
+        }, 120);
       }
     });
 
@@ -315,9 +323,9 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         const result = event.target?.result as string;
         updateStaticImage(result);
         setSelectedSampleName(file.name.replace(/\.[^/.]+$/, ''));
-        setIsSampleMixed(false);
         setBiometrics(null);
         setPreprocessedData(null);
+        setLastScanDurationMs(null);
         setScanError(null);
         setCameraError(null);
         stopActiveStream();
@@ -328,26 +336,22 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
     e.target.value = '';
   };
 
-  const selectSample = async (sample: (typeof SAMPLE_SUBJECTS)[0]) => {
-    try {
-      updateStaticImage(sample.url);
-      setSelectedSampleName(sample.name);
-      setIsSampleMixed(!!sample.isMixed);
-      setBiometrics(null);
-      setPreprocessedData(null);
-      setScanError(null);
-      setCameraError(null);
-      stopActiveStream();
-      analyzeBiometrics(sample.url);
-    } catch (e) {
-      console.error(e);
-    }
+  const selectSample = (sample: (typeof SAMPLE_SUBJECTS)[0]) => {
+    updateStaticImage(sample.url);
+    setSelectedSampleName(sample.name);
+    setBiometrics(null);
+    setPreprocessedData(null);
+    setLastScanDurationMs(null);
+    setScanError(null);
+    setCameraError(null);
+    stopActiveStream();
+    analyzeBiometrics(sample.url);
   };
 
-  const analyzeBiometrics = async (overrideSource?: string) => {
+  const analyzeBiometrics = async (overrideSource?: string, options?: { bypassCache?: boolean }) => {
     setAnalyzing(true);
     setScanError(null);
-    setAnalysisStatus('Capturando fotograma óptico...');
+    setAnalysisStatus('Preparando foto...');
 
     try {
       let captureSource = typeof overrideSource === 'string' ? overrideSource : staticImageRef.current || '';
@@ -357,7 +361,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         if (video.readyState < 2 || video.videoWidth === 0) {
           await new Promise<void>((resolve, reject) => {
             const timeout = setTimeout(
-              () => reject(new Error('La cámara aún está enfocando. Espera un instante e intenta nuevamente.')),
+              () => reject(new Error('La cámara todavía está enfocando. Esperá un segundo y volvé a tocar Escanear.')),
               1500
             );
             const onReady = () => {
@@ -371,10 +375,10 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         if (!vw || !vh) {
-          throw new Error('La cámara no entregó una imagen válida todavía. Intenta nuevamente.');
+          throw new Error('La cámara no entregó una imagen válida todavía.');
         }
 
-        const maxCaptureDim = turboMode ? 448 : 640;
+        const maxCaptureDim = turboMode ? 384 : 512;
         const scale = Math.min(1, maxCaptureDim / Math.max(vw, vh));
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(vw * scale));
@@ -382,21 +386,22 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          captureSource = canvas.toDataURL('image/jpeg', turboMode ? 0.78 : 0.86);
+          captureSource = canvas.toDataURL('image/jpeg', turboMode ? 0.72 : 0.82);
           updateStaticImage(captureSource);
-          setSelectedSampleName('Captura de Cámara en Vivo');
+          setSelectedSampleName('Foto tomada con cámara');
           stopActiveStream();
         }
       }
 
       if (!captureSource) {
-        throw new Error('No se pudo capturar el fotograma del sensor.');
+        throw new Error('Elegí una foto o abrí la cámara antes de escanear.');
       }
 
-      const { result, preprocessed } = await scanAnimalBiometrics(captureSource, {
+      const { result, preprocessed, durationMs } = await scanAnimalBiometrics(captureSource, {
         enableEnhancement: autoEnhance,
         minConfidence,
         turboMode,
+        bypassCache: options?.bypassCache,
         onProgress: (_step, detail) => {
           if (detail) setAnalysisStatus(detail);
         }
@@ -404,13 +409,14 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
       setPreprocessedData(preprocessed);
       setBiometrics(result);
+      setLastScanDurationMs(durationMs);
       trackInteraction('biometrics_analysis');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('biometric-scan-completed'));
       }
     } catch (err: any) {
       console.error('Error in ApacheID analysis:', err);
-      setScanError(err?.message || 'Error desconocido al analizar con Gemini 4.');
+      setScanError(err?.message || 'No pudimos analizar la foto. Probá de nuevo.');
     } finally {
       setAnalyzing(false);
       setAnalysisStatus('');
@@ -570,643 +576,494 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
       ? preprocessedData.processedDataUrl
       : staticImage;
 
+  const activeStep = analyzing ? 2 : biometrics ? 3 : 1;
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.2 }}
       className="max-w-7xl mx-auto space-y-5"
     >
-      {/* Compact Top Telemetry Ribbon */}
-      <div
-        id="banner-apacheid-live-users"
-        className="bg-[#0F141D] border border-slate-800 rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs font-mono tabular-nums"
-      >
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div className="flex items-center gap-2 text-slate-200">
-            <Users className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="text-slate-400">En vivo:</span>
-            <span className="font-semibold text-white">{liveUsersCount}</span>
-            <span className="text-slate-400 font-sans">
-              {liveUsersCount === 1 ? 'operador' : 'operadores'}
-            </span>
-          </div>
-
-          <span className="hidden sm:inline text-slate-700">|</span>
-
-          <div className="flex items-center gap-2 text-slate-200">
-            <Scan className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span className="text-slate-400">Escaneos totales:</span>
-            <span className="font-semibold text-white">{totalProcessedAnimals.toLocaleString()}</span>
-            <span className="text-slate-500">({activeProcessingNow} activos)</span>
-          </div>
-
-          <span className="hidden sm:inline text-slate-700">|</span>
-
-          <div className="flex items-center gap-2 text-slate-300">
-            <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-              {telemetryRegions.slice(0, 3).map((reg, idx) => (
-                <span key={idx} className={reg.count > 0 ? 'text-emerald-300' : 'text-slate-500'}>
-                  {reg.name.replace('Nodo ', '').split(' (')[0]}: {reg.count}
-                </span>
-              ))}
-            </div>
-          </div>
+      {/* Clean 3-Step Guide (Unboxed editorial typography) */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-800/80">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            Identificar animal
+          </h2>
+          <p className="text-sm text-slate-400 mt-0.5">
+            Enfocá al animal o subí una foto para conocer su raza y registrar su identidad.
+          </p>
         </div>
 
-        {topScanningCountry && (
-          <div className="flex items-center gap-2 text-[11px] text-slate-300 border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-800 shrink-0">
-            <TrendingUp className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span className="text-slate-400">Líder:</span>
-            <span className="text-white font-semibold">
-              {topScanningCountry.name} ({topScanningCountry.code})
-            </span>
-            <span className="text-cyan-400">
-              {topScanningCountry.totalScans.toLocaleString()} ({topScanningCountry.percentage}%)
-            </span>
-          </div>
-        )}
+        <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs shrink-0">
+          <li className={activeStep === 1 ? 'text-emerald-400 font-semibold' : 'text-slate-400'}>
+            1. Foto o cámara
+          </li>
+          <li aria-hidden="true" className="text-slate-700">·</li>
+          <li className={activeStep === 2 ? 'text-emerald-400 font-semibold' : 'text-slate-400'}>
+            2. Escanear
+          </li>
+          <li aria-hidden="true" className="text-slate-700">·</li>
+          <li className={activeStep === 3 ? 'text-emerald-400 font-semibold' : 'text-slate-400'}>
+            3. Resultado
+          </li>
+        </ol>
       </div>
 
-      {/* Main Split Grid: Optical Sensor Left / Biometric Dossier Right */}
+      {/* Main Split Grid: Scanner Left / Clear Result Right */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* LEFT COLUMN */}
-        <div className="space-y-5">
-          <div className="bg-[#0F141D] border border-slate-800 p-5 md:p-6 rounded-2xl">
-            <div className="flex justify-between items-start gap-4 mb-4">
-              <div>
-                <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-emerald-400 font-semibold mb-1">
-                  Sistema ApacheID · Visión Biométrica
-                </div>
-                <h2 className="text-2xl font-bold tracking-tight text-white">Escáner Facial</h2>
+        {/* LEFT COLUMN: Camera / Photo + Primary Action */}
+        <div className="bg-[#0F141D] border border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4">
+          {/* Viewfinder */}
+          <div className="relative aspect-video bg-black rounded-xl border border-slate-800 overflow-hidden">
+            {!stream && !cameraError && !staticImage && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 gap-2.5 bg-black/90 z-20">
+                <RefreshCw className="animate-spin w-6 h-6 text-emerald-400" />
+                <span className="text-xs text-slate-300">Abriendo cámara...</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsSecurityDocOpen(true)}
-                className="min-h-[36px] px-3 rounded-lg bg-[#07090E] hover:bg-slate-800 border border-slate-800 text-[11px] font-mono text-slate-300 flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
-              >
-                <FileText className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Especificación</span>
-              </button>
-            </div>
+            )}
 
-            <p className="text-slate-400 text-sm mb-5 leading-relaxed">
-              Motor de biometría animal por ADN visual con realce adaptativo y morfometría facial asistida por Gemini 4.
-            </p>
-
-            {/* Optical Viewfinder */}
-            <div className="relative aspect-video bg-black rounded-xl border border-slate-800 overflow-hidden mb-4">
-              {!stream && !cameraError && !staticImage && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 gap-3 bg-black/90 z-20">
-                  <RefreshCw className="animate-spin w-7 h-7 text-emerald-400" />
-                  <span className="text-xs uppercase font-mono tracking-wider text-emerald-400">
-                    Iniciando lente óptico...
-                  </span>
-                </div>
-              )}
-
-              {cameraError && !staticImage && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3.5 bg-[#07090E]/95 z-30">
-                  <div
-                    className={`w-11 h-11 rounded-xl border flex items-center justify-center ${
-                      isCameraPermissionDenied
-                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
-                        : 'bg-red-500/15 border-red-500/40 text-red-400'
-                    }`}
-                  >
-                    {isCameraPermissionDenied ? (
-                      <CameraOff className="w-5 h-5" />
-                    ) : (
-                      <TriangleAlert className="w-5 h-5" />
-                    )}
-                  </div>
-
-                  <div className="max-w-md space-y-1">
-                    <h3 className="text-sm font-semibold text-white">
-                      {isCameraPermissionDenied
-                        ? 'Acceso a la cámara denegado'
-                        : 'Sensor óptico no disponible'}
-                    </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      {isCameraPermissionDenied
-                        ? 'El navegador bloqueó el permiso de video para este sitio. Habilítalo para escanear en tiempo real.'
-                        : cameraError}
-                    </p>
-                  </div>
-
-                  {isCameraPermissionDenied && (
-                    <div className="bg-[#0F141D] border border-slate-800 rounded-lg p-3 text-left max-w-sm w-full space-y-1 text-[11px] text-slate-300 font-mono">
-                      <div className="text-amber-400 font-semibold flex items-center gap-1.5">
-                        <HelpCircle className="w-3.5 h-3.5" />
-                        <span>Cómo habilitar la cámara:</span>
-                      </div>
-                      <ol className="list-decimal list-inside space-y-0.5 text-[10px] text-slate-400">
-                        <li>Abre el icono del candado o cámara en la barra de direcciones.</li>
-                        <li>Cambia el permiso de Cámara a Permitir.</li>
-                        <li>Pulsa Reintentar debajo.</li>
-                      </ol>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => startCamera(true)}
-                      className="min-h-[40px] px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Reintentar cámara</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="min-h-[40px] px-3.5 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-200 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-700 transition-colors"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Cargar imagen</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updateStaticImage(shepadoodleImg);
-                        setSelectedSampleName('Cruza Boyero de Berna x Caniche');
-                        setIsSampleMixed(true);
-                        setCameraError(null);
-                        setScanError(null);
-                        setIsCameraPermissionDenied(false);
-                      }}
-                      className="min-h-[40px] px-3 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-300 text-xs border border-slate-800 cursor-pointer transition-colors"
-                    >
-                      Usar muestra
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className={`w-full h-full object-cover ${staticImage ? 'hidden' : 'block'}`}
-              />
-
-              {currentDisplayImage && (
-                <div className="w-full h-full flex items-center justify-center bg-black">
-                  <div className="relative inline-flex items-center justify-center max-w-full max-h-full">
-                    <img
-                      src={currentDisplayImage}
-                      alt="Sujeto de análisis biométrico"
-                      crossOrigin="anonymous"
-                      className="max-w-full max-h-full w-auto h-auto object-contain block"
-                    />
-
-                    {/* 1:1 Aligned Biometric Landmarks Overlay */}
-                    {biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && (
-                      <div className="absolute inset-0 z-10 pointer-events-none">
-                        {biometrics.landmarks.face_box && (
-                          <div
-                            className="absolute border border-emerald-400/85 bg-emerald-400/5 rounded-md transition-all duration-300"
-                            style={{
-                              top: `${biometrics.landmarks.face_box.ymin}%`,
-                              left: `${biometrics.landmarks.face_box.xmin}%`,
-                              width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
-                              height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
-                            }}
-                          >
-                            <div className="absolute -top-5 left-0 text-[9px] font-mono tabular-nums text-emerald-300 bg-black/85 px-1.5 py-0.5 rounded border border-emerald-500/40">
-                              ROSTRO {(biometrics.precision_score * 100).toFixed(0)}%
-                            </div>
-                          </div>
-                        )}
-
-                        {biometrics.landmarks.left_eye && (
-                          <div
-                            className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                            style={{
-                              left: `${biometrics.landmarks.left_eye.x}%`,
-                              top: `${biometrics.landmarks.left_eye.y}%`
-                            }}
-                          >
-                            <div className="w-4 h-4 rounded-full border border-cyan-400/80" />
-                            <div className="absolute w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                            <span className="absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/80 px-1 rounded whitespace-nowrap">
-                              OJO IZQ
-                            </span>
-                          </div>
-                        )}
-
-                        {biometrics.landmarks.right_eye && (
-                          <div
-                            className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                            style={{
-                              left: `${biometrics.landmarks.right_eye.x}%`,
-                              top: `${biometrics.landmarks.right_eye.y}%`
-                            }}
-                          >
-                            <div className="w-4 h-4 rounded-full border border-cyan-400/80" />
-                            <div className="absolute w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                            <span className="absolute top-3 text-[8px] font-mono text-cyan-300 bg-black/80 px-1 rounded whitespace-nowrap">
-                              OJO DER
-                            </span>
-                          </div>
-                        )}
-
-                        {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && (
-                          <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                            <line
-                              x1={`${biometrics.landmarks.left_eye.x}%`}
-                              y1={`${biometrics.landmarks.left_eye.y}%`}
-                              x2={`${biometrics.landmarks.right_eye.x}%`}
-                              y2={`${biometrics.landmarks.right_eye.y}%`}
-                              stroke="#22d3ee"
-                              strokeWidth="1.25"
-                              strokeDasharray="3 3"
-                            />
-                          </svg>
-                        )}
-
-                        {biometrics.landmarks.nose_tip && (
-                          <div
-                            className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                            style={{
-                              left: `${biometrics.landmarks.nose_tip.x}%`,
-                              top: `${biometrics.landmarks.nose_tip.y}%`
-                            }}
-                          >
-                            <div className="w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/25" />
-                            <span className="absolute top-3 text-[8px] font-mono text-emerald-300 bg-black/80 px-1 rounded whitespace-nowrap">
-                              TRUFA
-                            </span>
-                          </div>
-                        )}
-
-                        {biometrics.landmarks.left_eye &&
-                          biometrics.landmarks.right_eye &&
-                          biometrics.landmarks.nose_tip && (
-                            <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                              <line
-                                x1={`${(biometrics.landmarks.left_eye.x + biometrics.landmarks.right_eye.x) / 2}%`}
-                                y1={`${(biometrics.landmarks.left_eye.y + biometrics.landmarks.right_eye.y) / 2}%`}
-                                x2={`${biometrics.landmarks.nose_tip.x}%`}
-                                y2={`${biometrics.landmarks.nose_tip.y}%`}
-                                stroke="#10b981"
-                                strokeWidth="1.25"
-                              />
-                            </svg>
-                          )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Precision Viewfinder Frame */}
-              <div className="absolute inset-0 pointer-events-none p-4">
-                <div className="w-full h-full border border-emerald-500/15 rounded-lg relative">
-                  <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/80" />
-                  <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/80" />
-                  <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/80" />
-                  <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/80" />
-
-                  {analyzing && (
-                    <>
-                      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(16,185,129,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.1)_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none rounded-lg" />
-                      <motion.div
-                        initial={{ top: '4%' }}
-                        animate={{ top: '94%' }}
-                        transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut', repeatType: 'reverse' }}
-                        className="absolute left-0 right-0 z-20 flex flex-col items-center pointer-events-none"
-                      >
-                        <div className="w-full h-[2px] bg-emerald-400 relative flex items-center justify-center">
-                          <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-200 bg-black/90 px-2.5 py-0.5 rounded border border-emerald-500/50 -translate-y-4">
-                            {analysisStatus || 'Analizando morfometría...'}
-                          </div>
-                        </div>
-                      </motion.div>
-                    </>
+            {cameraError && !staticImage && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-[#07090E]/95 z-30">
+                <div
+                  className={`w-11 h-11 rounded-xl border flex items-center justify-center ${
+                    isCameraPermissionDenied
+                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
+                      : 'bg-slate-800 border-slate-700 text-slate-300'
+                  }`}
+                >
+                  {isCameraPermissionDenied ? (
+                    <CameraOff className="w-5 h-5" />
+                  ) : (
+                    <Camera className="w-5 h-5" />
                   )}
                 </div>
-              </div>
 
-              {/* Top-right Viewfinder HUD Controls */}
-              <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
-                {showEnhancedView && (
-                  <span className="text-[10px] font-mono bg-emerald-500 text-slate-950 font-semibold px-2 py-1 rounded">
-                    FILTRO ACTIVO
-                  </span>
-                )}
-                {turboMode && (
-                  <span
-                    className="bg-[#07090E]/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-semibold px-2 py-1 rounded flex items-center gap-1 tabular-nums"
-                    title="Modo Turbo: escaneo ultrarrápido 448px"
-                  >
-                    <Zap className="w-3 h-3 text-amber-400" />
-                    448px
-                  </span>
-                )}
-                <span className="bg-[#07090E]/90 border border-slate-700 text-[10px] font-mono px-2 py-1 rounded text-slate-300 tabular-nums">
-                  UMBRAL {Math.round(minConfidence * 100)}%
-                </span>
-                {staticImage && (
+                <div className="max-w-sm space-y-1">
+                  <h3 className="text-sm font-semibold text-white">
+                    {isCameraPermissionDenied
+                      ? 'Cámara bloqueada'
+                      : 'Cámara no disponible'}
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    {isCameraPermissionDenied
+                      ? 'Permití el uso de la cámara desde el ícono del candado en el navegador, o subí una foto.'
+                      : cameraError}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => startCamera(true)}
-                    className="min-h-[30px] bg-[#07090E]/90 hover:bg-slate-800 text-white text-[11px] px-2.5 py-1 rounded border border-slate-700 cursor-pointer flex items-center gap-1.5 transition-colors"
+                    className="min-h-[42px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Cámara</span>
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reintentar</span>
                   </button>
-                )}
-              </div>
-            </div>
-
-            {/* Calibration Controls Bar */}
-            <div className="mb-4 bg-[#07090E] border border-slate-800 p-3.5 rounded-xl space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs border-b border-slate-800 pb-3">
-                <div className="flex flex-wrap items-center gap-3">
                   <button
-                    id="btn-toggle-turbo-mode"
                     type="button"
-                    onClick={handleTurboModeToggle}
-                    className={`min-h-[36px] text-xs px-3 py-1.5 rounded-lg border font-mono flex items-center gap-2 transition-colors cursor-pointer ${
-                      turboMode
-                        ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                        : 'bg-[#0F141D] border-slate-800 text-slate-300 hover:border-slate-700'
-                    }`}
-                    title="Escaneo ultrarrápido a 448px (~1-2s)"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="min-h-[42px] px-4 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-100 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-700 transition-colors"
                   >
-                    <Zap className={`w-3.5 h-3.5 ${turboMode ? 'text-amber-400' : 'text-slate-400'}`} />
-                    <span className="font-semibold">Modo Turbo</span>
-                    <span className="text-[10px] text-slate-400 tabular-nums">
-                      {turboMode ? '448px' : '640px'}
-                    </span>
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Subir foto</span>
                   </button>
+                </div>
+              </div>
+            )}
 
-                  <label className="flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[36px]">
-                    <input
-                      type="checkbox"
-                      checked={autoEnhance}
-                      onChange={(e) => setAutoEnhance(e.target.checked)}
-                      className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500/20 bg-[#0F141D] cursor-pointer"
-                    />
-                    <span className="font-mono text-[11px]">Realce Auto</span>
-                  </label>
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`w-full h-full object-cover ${staticImage ? 'hidden' : 'block'}`}
+            />
 
-                  {biometrics?.landmarks && (
-                    <label className="flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[36px]">
-                      <input
-                        type="checkbox"
-                        checked={showMesh}
-                        onChange={(e) => setShowMesh(e.target.checked)}
-                        className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500/20 bg-[#0F141D] cursor-pointer"
-                      />
-                      <span className="font-mono text-[11px] text-emerald-400">Malla HUD</span>
-                    </label>
+            {currentDisplayImage && (
+              <div className="w-full h-full flex items-center justify-center bg-black">
+                <div className="relative inline-flex items-center justify-center max-w-full max-h-full">
+                  <img
+                    src={currentDisplayImage}
+                    alt="Foto del animal a identificar"
+                    crossOrigin="anonymous"
+                    className="max-w-full max-h-full w-auto h-auto object-contain block"
+                  />
+
+                  {/* Friendly Facial Landmarks Overlay */}
+                  {biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && (
+                    <div className="absolute inset-0 z-10 pointer-events-none">
+                      {biometrics.landmarks.face_box && (
+                        <div
+                          className="absolute border border-emerald-400/90 bg-emerald-400/5 rounded-md transition-all duration-300"
+                          style={{
+                            top: `${biometrics.landmarks.face_box.ymin}%`,
+                            left: `${biometrics.landmarks.face_box.xmin}%`,
+                            width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
+                            height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
+                          }}
+                        >
+                          <div className="absolute -top-5 left-0 text-[10px] font-medium tabular-nums text-emerald-200 bg-black/85 px-1.5 py-0.5 rounded">
+                            Rostro {(biometrics.precision_score * 100).toFixed(0)}%
+                          </div>
+                        </div>
+                      )}
+
+                      {biometrics.landmarks.left_eye && (
+                        <div
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                          style={{
+                            left: `${biometrics.landmarks.left_eye.x}%`,
+                            top: `${biometrics.landmarks.left_eye.y}%`
+                          }}
+                        >
+                          <div className="w-3.5 h-3.5 rounded-full border border-cyan-300/90" />
+                          <div className="absolute w-1.5 h-1.5 rounded-full bg-cyan-300" />
+                        </div>
+                      )}
+
+                      {biometrics.landmarks.right_eye && (
+                        <div
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                          style={{
+                            left: `${biometrics.landmarks.right_eye.x}%`,
+                            top: `${biometrics.landmarks.right_eye.y}%`
+                          }}
+                        >
+                          <div className="w-3.5 h-3.5 rounded-full border border-cyan-300/90" />
+                          <div className="absolute w-1.5 h-1.5 rounded-full bg-cyan-300" />
+                        </div>
+                      )}
+
+                      {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && (
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                          <line
+                            x1={`${biometrics.landmarks.left_eye.x}%`}
+                            y1={`${biometrics.landmarks.left_eye.y}%`}
+                            x2={`${biometrics.landmarks.right_eye.x}%`}
+                            y2={`${biometrics.landmarks.right_eye.y}%`}
+                            stroke="#67e8f9"
+                            strokeWidth="1.25"
+                            strokeDasharray="3 3"
+                          />
+                        </svg>
+                      )}
+
+                      {biometrics.landmarks.nose_tip && (
+                        <div
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                          style={{
+                            left: `${biometrics.landmarks.nose_tip.x}%`,
+                            top: `${biometrics.landmarks.nose_tip.y}%`
+                          }}
+                        >
+                          <div className="w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/25" />
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
-
-                {preprocessedData && (
-                  <button
-                    type="button"
-                    onClick={() => setShowEnhancedView(!showEnhancedView)}
-                    className="min-h-[34px] text-[11px] font-mono text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-[#0F141D] border border-slate-800 hover:border-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <Layers className="w-3.5 h-3.5 text-emerald-400" />
-                    {showEnhancedView ? 'Ver Original' : 'Ver Pre-procesada'}
-                  </button>
-                )}
               </div>
+            )}
 
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Sliders className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="text-xs font-mono font-semibold text-white">Confianza Mínima</span>
-                    <span className="text-xs font-mono font-bold text-emerald-400 tabular-nums">
-                      {Math.round(minConfidence * 100)}%
-                    </span>
-                  </div>
+            {/* Simple Viewfinder Guides */}
+            <div className="absolute inset-0 pointer-events-none p-3.5">
+              <div className="w-full h-full relative">
+                <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/75 rounded-tl-sm" />
+                <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/75 rounded-tr-sm" />
+                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/75 rounded-bl-sm" />
+                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/75 rounded-br-sm" />
 
-                  <div className="flex items-center gap-1.5">
-                    {[
-                      { val: 0.6, label: '60% Flexible' },
-                      { val: 0.75, label: '75% Equilibrado' },
-                      { val: 0.85, label: '85% Estricto' }
-                    ].map((preset) => {
-                      const isActive = Math.abs(minConfidence - preset.val) < 0.01;
-                      return (
-                        <button
-                          key={preset.val}
-                          type="button"
-                          onClick={() => handleMinConfidenceChange(preset.val)}
-                          className={`min-h-[30px] text-[10px] font-mono px-2.5 py-1 rounded-md transition-colors cursor-pointer border tabular-nums ${
-                            isActive
-                              ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-semibold'
-                              : 'bg-[#0F141D] text-slate-400 hover:text-white border-slate-800'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-mono text-slate-500 tabular-nums shrink-0">50%</span>
-                  <input
-                    type="range"
-                    min="0.50"
-                    max="0.95"
-                    step="0.05"
-                    value={minConfidence}
-                    onChange={(e) => handleMinConfidenceChange(parseFloat(e.target.value))}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
-                  />
-                  <span className="text-[10px] font-mono text-slate-500 tabular-nums shrink-0">95%</span>
-                </div>
+                {analyzing && (
+                  <motion.div
+                    initial={{ top: '6%' }}
+                    animate={{ top: '92%' }}
+                    transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut', repeatType: 'reverse' }}
+                    className="absolute left-0 right-0 z-20 flex flex-col items-center"
+                  >
+                    <div className="w-full h-[2px] bg-emerald-400 flex items-center justify-center">
+                      <span className="text-[11px] font-medium text-emerald-100 bg-black/90 px-2.5 py-0.5 rounded -translate-y-4">
+                        {analysisStatus || 'Analizando...'}
+                      </span>
+                    </div>
+                  </motion.div>
+                )}
               </div>
             </div>
 
-            {/* Active Subject Strip */}
-            {staticImage && !stream && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#07090E] border border-slate-800 text-xs mb-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={staticImage}
-                    alt={selectedSampleName}
-                    className="w-10 h-10 rounded-lg object-cover border border-slate-700 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="font-semibold text-white truncate">{selectedSampleName}</div>
-                    <div className="text-[11px] text-slate-400 font-mono truncate">
-                      {isSampleMixed ? 'Cruza · ' : ''}Fotograma listo para análisis
-                    </div>
-                  </div>
-                </div>
-
+            {/* Minimal camera return button when showing a static image */}
+            {staticImage && (
+              <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                {showEnhancedView && (
+                  <span className="text-[10px] font-medium bg-emerald-500 text-slate-950 px-2 py-1 rounded">
+                    Contrastada
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => startCamera(true)}
-                  className="min-h-[36px] text-[11px] font-mono text-emerald-400 hover:text-emerald-300 border border-slate-800 bg-[#0F141D] px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ml-2"
+                  className="min-h-[34px] bg-black/80 hover:bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer flex items-center gap-1.5 transition-colors"
                 >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>En Vivo</span>
+                  <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Cámara</span>
                 </button>
               </div>
             )}
+          </div>
 
-            {/* Scan Error Alert */}
-            {scanError && (
-              <div className="mb-4 bg-red-500/10 border border-red-500/30 rounded-xl p-3.5 flex items-start gap-3 text-xs">
-                <TriangleAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <div className="flex-1 text-red-200 leading-relaxed">
-                  <div className="font-semibold text-red-300 font-mono uppercase text-[10px] mb-0.5">
-                    Error en Escaneo Biométrico
-                  </div>
-                  <span>{scanError}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setScanError(null)}
-                  className="text-red-300/70 hover:text-white cursor-pointer p-1"
-                  aria-label="Cerrar error"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+          {/* Scan Error Message */}
+          {scanError && (
+            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-start gap-2.5 text-xs">
+              <TriangleAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <div className="flex-1 text-red-200 leading-relaxed">{scanError}</div>
+              <button
+                type="button"
+                onClick={() => setScanError(null)}
+                className="text-red-300/70 hover:text-white cursor-pointer p-1"
+                aria-label="Cerrar error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
-            {/* Primary Scan CTA */}
+          {/* Primary Action + Quick Upload */}
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <button
               id="btn-scan-adn"
               type="button"
               onClick={() => analyzeBiometrics()}
               disabled={analyzing || (!stream && !staticImage)}
-              className="w-full min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-6 py-3.5 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2.5 cursor-pointer"
+              className="flex-1 min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
             >
               {analyzing ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>{analysisStatus || 'Procesando firma biométrica...'}</span>
+                  <span>{analysisStatus || 'Analizando...'}</span>
                 </>
               ) : (
                 <>
                   <Crosshair className="w-4 h-4" />
-                  <span>Iniciar Escaneo Biométrico</span>
+                  <span>Escanear ahora</span>
                 </>
               )}
             </button>
 
-            {/* Upload & Sample Selector */}
-            <div className="mt-5 pt-5 border-t border-slate-800">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">
-                  Muestras o carga local
-                </span>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[34px] text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 font-mono cursor-pointer transition-colors px-2"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Subir archivo</span>
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </div>
-
-              <div className="grid grid-cols-5 gap-2">
-                {SAMPLE_SUBJECTS.map((sample, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => selectSample(sample)}
-                    className={`relative aspect-square rounded-lg overflow-hidden border transition-colors cursor-pointer group ${
-                      staticImage === sample.url
-                        ? 'border-emerald-400 ring-1 ring-emerald-400/50'
-                        : 'border-slate-800 hover:border-slate-600'
-                    }`}
-                    title={sample.description}
-                  >
-                    <img
-                      src={sample.url}
-                      alt={sample.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent flex flex-col justify-end p-1.5 text-left">
-                      <span className="text-[9px] text-white font-mono truncate font-medium">
-                        {sample.name}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-[48px] px-4 py-3 rounded-xl bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-slate-100 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <Upload className="w-4 h-4 text-emerald-400" />
+              <span>Subir foto</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
           </div>
 
-          {/* Optical Diagnostics Card */}
-          {biometrics?.image_quality && (
-            <div className="bg-[#0F141D] border border-slate-800 p-5 rounded-2xl">
-              <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-2.5">
-                <h4 className="text-xs font-mono text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Diagnóstico Óptico</span>
-                </h4>
-                <span className="text-[10px] font-mono text-cyan-400">
-                  {biometrics.image_quality.turboMode ? 'TURBO 448px · ' : ''}
-                  {biometrics.image_quality.preprocessed ? 'REALCE ACTIVO' : 'ESTÁNDAR'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 text-center tabular-nums">
-                <div className="bg-[#07090E] border border-slate-800 p-2.5 rounded-lg">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase mb-1">Nitidez</div>
-                  <div className="text-sm font-semibold text-emerald-400 font-mono">
-                    {biometrics.image_quality.sharpnessScore}%
-                  </div>
-                  <div className="text-[10px] text-slate-400 capitalize mt-0.5">
-                    {biometrics.image_quality.sharpness}
-                  </div>
-                </div>
-
-                <div className="bg-[#07090E] border border-slate-800 p-2.5 rounded-lg">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase mb-1">Exposición</div>
-                  <div className="text-sm font-semibold text-white font-mono">
-                    {biometrics.image_quality.brightnessScore}/255
-                  </div>
-                  <div className="text-[10px] text-slate-400 capitalize mt-0.5">
-                    {biometrics.image_quality.brightness === 'optimal'
-                      ? 'Óptima'
-                      : biometrics.image_quality.brightness}
-                  </div>
-                </div>
-
-                <div className="bg-[#07090E] border border-slate-800 p-2.5 rounded-lg">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase mb-1">Resolución</div>
-                  <div className="text-sm font-semibold text-white font-mono truncate">
-                    {biometrics.image_quality.resolution}
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">
-                    {biometrics.image_quality.turboMode ? 'Modo Turbo' : 'Escala 1:1'}
-                  </div>
-                </div>
-              </div>
+          {/* Simple Mode Switch + Collapsible Advanced Settings */}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div
+              id="btn-toggle-turbo-mode"
+              role="group"
+              aria-label="Velocidad de escaneo"
+              className="inline-flex items-center gap-1 p-1 bg-[#07090E] rounded-lg border border-slate-800"
+            >
+              <button
+                type="button"
+                onClick={() => setSpeedMode(true)}
+                className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                  turboMode
+                    ? 'bg-emerald-500 text-slate-950 font-semibold'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>Rápido</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpeedMode(false)}
+                className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  !turboMode
+                    ? 'bg-slate-700 text-white font-semibold'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <span>Detallado</span>
+              </button>
             </div>
-          )}
+
+            <button
+              type="button"
+              onClick={() => setShowAdvancedSettings((prev) => !prev)}
+              className="min-h-[36px] px-3 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <Sliders className="w-3.5 h-3.5 text-slate-400" />
+              <span>Ajustes</span>
+              {showAdvancedSettings ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+
+          {/* Expandable Advanced Options (hidden by default for simplicity) */}
+          <AnimatePresence>
+            {showAdvancedSettings && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="bg-[#07090E] border border-slate-800 p-4 rounded-xl space-y-4 text-xs">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[32px]">
+                      <input
+                        type="checkbox"
+                        checked={autoEnhance}
+                        onChange={(e) => setAutoEnhance(e.target.checked)}
+                        className="rounded border-slate-700 text-emerald-500 bg-[#0F141D] cursor-pointer"
+                      />
+                      <span>Mejorar luz y contraste</span>
+                    </label>
+
+                    {biometrics?.landmarks && (
+                      <label className="flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[32px]">
+                        <input
+                          type="checkbox"
+                          checked={showMesh}
+                          onChange={(e) => setShowMesh(e.target.checked)}
+                          className="rounded border-slate-700 text-emerald-500 bg-[#0F141D] cursor-pointer"
+                        />
+                        <span>Mostrar puntos faciales</span>
+                      </label>
+                    )}
+
+                    {preprocessedData && (
+                      <button
+                        type="button"
+                        onClick={() => setShowEnhancedView(!showEnhancedView)}
+                        className="min-h-[32px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                        <span>{showEnhancedView ? 'Ver original' : 'Ver contrastada'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 pt-3 border-t border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-slate-300">
+                        Exigencia mínima:{' '}
+                        <strong className="text-emerald-400 tabular-nums">
+                          {Math.round(minConfidence * 100)}%
+                        </strong>
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[
+                          { val: 0.6, label: 'Flexible' },
+                          { val: 0.75, label: 'Normal' },
+                          { val: 0.85, label: 'Estricto' }
+                        ].map((preset) => {
+                          const isActive = Math.abs(minConfidence - preset.val) < 0.01;
+                          return (
+                            <button
+                              key={preset.val}
+                              type="button"
+                              onClick={() => handleMinConfidenceChange(preset.val)}
+                              className={`min-h-[30px] px-2.5 py-1 rounded-md text-[11px] transition-colors cursor-pointer ${
+                                isActive
+                                  ? 'bg-emerald-500 text-slate-950 font-semibold'
+                                  : 'bg-[#0F141D] text-slate-400 hover:text-white border border-slate-800'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-[11px] text-slate-500 tabular-nums">50%</span>
+                      <input
+                        type="range"
+                        min="0.50"
+                        max="0.95"
+                        step="0.05"
+                        value={minConfidence}
+                        onChange={(e) => handleMinConfidenceChange(parseFloat(e.target.value))}
+                        className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+                      />
+                      <span className="text-[11px] text-slate-500 tabular-nums">95%</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Si hay poca luz o el animal se mueve, usá <strong>Flexible</strong>.
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-800 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setIsSecurityDocOpen(true)}
+                      className="text-[11px] text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>Ver privacidad y seguridad</span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Simple Sample Photos */}
+          <div className="pt-4 border-t border-slate-800/80 space-y-2.5">
+            <span className="text-xs text-slate-400 block">
+              Probá con una foto de ejemplo:
+            </span>
+            <div className="grid grid-cols-5 gap-2">
+              {SAMPLE_SUBJECTS.map((sample, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => selectSample(sample)}
+                  className={`relative aspect-square rounded-lg overflow-hidden border transition-colors cursor-pointer group ${
+                    staticImage === sample.url
+                      ? 'border-emerald-400 ring-1 ring-emerald-400/60'
+                      : 'border-slate-800 hover:border-slate-600'
+                  }`}
+                  title={sample.description}
+                >
+                  <img
+                    src={sample.url}
+                    alt={sample.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent flex items-end p-1.5 text-left">
+                    <span className="text-[10px] text-white font-medium truncate">
+                      {sample.name}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* RIGHT COLUMN: Biometric Dossier */}
-        <div className="space-y-5">
+        {/* RIGHT COLUMN: Clear, Didactic Result */}
+        <div className="space-y-4">
           <AnimatePresence mode="wait">
             {biometrics ? (
               biometrics.is_animal === false ? (
@@ -1223,97 +1080,60 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       initial={{ opacity: 0, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.98 }}
-                      className="bg-[#0F141D] border border-slate-800 p-6 md:p-7 rounded-2xl space-y-5"
+                      className="bg-[#0F141D] border border-slate-800 p-6 rounded-2xl space-y-4"
                     >
-                      <div className="flex items-start gap-4">
-                        <div
-                          className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
-                            isFilteredByConfidence
-                              ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-400'
-                              : 'bg-amber-500/15 border-amber-500/40 text-amber-400'
-                          }`}
-                        >
-                          {isFilteredByConfidence ? (
-                            <Sliders className="w-5 h-5" />
-                          ) : (
-                            <TriangleAlert className="w-5 h-5" />
-                          )}
+                      <div className="flex items-start gap-3.5">
+                        <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                          <TriangleAlert className="w-5 h-5" />
                         </div>
                         <div>
-                          <div
-                            className={`text-[11px] font-mono uppercase tracking-wider mb-1 font-semibold ${
-                              isFilteredByConfidence ? 'text-cyan-400' : 'text-amber-400'
-                            }`}
-                          >
+                          <h3 className="text-lg font-bold text-white">
                             {isFilteredByConfidence
-                              ? 'Filtro de confianza activo'
-                              : 'Sujeto no animal'}
-                          </div>
-                          <h3 className="text-xl font-bold text-white tracking-tight">
-                            {isFilteredByConfidence
-                              ? `Fotograma descartado por umbral (${Math.round(
-                                  (biometrics.min_confidence_applied || minConfidence) * 100
-                                )}%)`
-                              : 'No se detectó un animal en la toma'}
+                              ? 'La foto no alcanzó la confianza mínima'
+                              : 'No pudimos ver claramente un animal'}
                           </h3>
+                          <p className="text-sm text-slate-400 mt-1 leading-relaxed">
+                            {biometrics.detection_status ||
+                              'Intentá acercar la cámara al rostro con mejor luz.'}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="bg-[#07090E] border border-slate-800 rounded-xl p-4 text-sm text-slate-300 leading-relaxed">
-                        {biometrics.detection_status ||
-                          'El análisis descartó el fotograma porque la confianza está por debajo del umbral configurado.'}
+                      <div className="text-xs text-slate-300 space-y-1.5 pt-2 border-t border-slate-800">
+                        <p className="font-medium text-white">Consejos rápidos:</p>
+                        <ul className="list-disc list-inside text-slate-400 space-y-1">
+                          <li>Buscá buena luz de frente, sin sombras fuertes.</li>
+                          <li>Centrá la cara del animal ocupando la mitad de la foto.</li>
+                          <li>Asegurate de que se vean bien los ojos y el hocico.</li>
+                        </ul>
                       </div>
 
-                      <ul className="text-xs text-slate-400 space-y-2 list-disc list-inside leading-relaxed">
-                        {isFilteredByConfidence ? (
-                          <>
-                            <li>
-                              El umbral activo ({Math.round((biometrics.min_confidence_applied || minConfidence) * 100)}%)
-                              descartó detecciones ambiguas.
-                            </li>
-                            <li>Acerca la cámara al rostro del animal para cubrir al menos un 40% del encuadre.</li>
-                            <li>Con sombras o movimiento, ajusta el umbral a 60% Flexible.</li>
-                          </>
-                        ) : (
-                          <>
-                            <li>Apunta directamente al rostro o perfil completo del animal.</li>
-                            <li>Verifica que ambos ojos y el hocico estén enfocados.</li>
-                            <li>Selecciona una de las muestras de la izquierda para probar el escáner.</li>
-                          </>
-                        )}
-                      </ul>
-
-                      <div className="flex flex-col sm:flex-row gap-3">
+                      <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                         {isFilteredByConfidence && minConfidence > 0.65 && (
                           <button
                             type="button"
                             onClick={() => {
                               handleMinConfidenceChange(0.6);
                               setBiometrics(null);
-                              setTimeout(() => {
-                                analyzeBiometrics();
-                              }, 120);
+                              setTimeout(() => analyzeBiometrics(undefined, { bypassCache: true }), 80);
                             }}
-                            className="min-h-[44px] bg-cyan-500 hover:bg-cyan-400 text-slate-950 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                            className="min-h-[44px] bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                           >
                             <Sliders className="w-4 h-4" />
-                            <span>Ajustar a 60% y Reintentar</span>
+                            <span>Bajar exigencia y reintentar</span>
                           </button>
                         )}
-
                         <button
                           type="button"
                           onClick={() => {
                             setBiometrics(null);
                             setPreprocessedData(null);
-                            setTimeout(() => {
-                              analyzeBiometrics();
-                            }, 100);
+                            setTimeout(() => analyzeBiometrics(undefined, { bypassCache: true }), 80);
                           }}
-                          className="flex-1 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                          className="flex-1 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                         >
                           <RefreshCw className="w-4 h-4" />
-                          <span>Reintentar Escaneo</span>
+                          <span>Volver a escanear</span>
                         </button>
                       </div>
                     </motion.div>
@@ -1325,49 +1145,52 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="bg-[#0F141D] border border-slate-800 p-5 md:p-6 rounded-2xl space-y-5"
+                  className="bg-[#0F141D] border border-slate-800 p-5 sm:p-6 rounded-2xl space-y-5"
                 >
-                  {/* Dossier Header */}
+                  {/* Clear Main Answer */}
                   <div className="flex justify-between items-start gap-4 pb-4 border-b border-slate-800">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-mono text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1.5 font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                        <span>ID Biométrico · ApacheID</span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400 mb-1">
+                        <span className="text-emerald-400 font-medium flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {biometrics.is_mixed_breed ? 'Mestizo / Cruza' : 'Raza definida'}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{getConfidenceLabel(biometrics.precision_score)}</span>
+                        {lastScanDurationMs !== null && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 tabular-nums text-slate-400">
+                              <Clock className="w-3 h-3" />
+                              {(lastScanDurationMs / 1000).toFixed(1)}s
+                            </span>
+                          </>
+                        )}
                       </div>
-                      <h3 className="text-2xl font-bold text-white tracking-tight truncate">
+                      <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                         {biometrics.breed}
                       </h3>
-                      {biometrics.engine && (
-                        <div className="text-[11px] font-mono text-slate-400 mt-1">
-                          Motor: {biometrics.engine}
-                        </div>
-                      )}
                     </div>
 
                     <div className="text-right shrink-0 tabular-nums">
-                      <div className="text-[10px] font-mono uppercase text-slate-400">Precisión</div>
-                      <div className="text-2xl font-bold font-mono text-emerald-400">
+                      <div className="text-2xl font-bold text-emerald-400 font-mono">
                         {(biometrics.precision_score * 100).toFixed(0)}%
                       </div>
+                      <div className="text-[11px] text-slate-400">certeza</div>
                     </div>
                   </div>
 
-                  {/* Ownership Banner */}
+                  {/* Ownership Action or Match Banner */}
                   {registeredMatch ? (
-                    <div className="bg-[#07090E] border border-emerald-500/40 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                          <Award className="w-5 h-5" />
-                        </div>
+                        <Award className="w-5 h-5 text-emerald-400 shrink-0" />
                         <div className="min-w-0">
-                          <div className="text-[10px] font-mono uppercase text-emerald-400 font-semibold">
-                            Titularidad Oficial Acreditada
-                          </div>
                           <div className="text-sm font-semibold text-white truncate">
-                            {registeredMatch.name} · {registeredMatch.ownerName}
+                            Registrado como {registeredMatch.name}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-400 truncate">
-                            {registeredMatch.customOwnershipHash}
+                          <div className="text-xs text-emerald-300/90 truncate">
+                            Titular: {registeredMatch.ownerName}
                           </div>
                         </div>
                       </div>
@@ -1375,26 +1198,21 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                         <button
                           type="button"
                           onClick={() => onNavigateTab('my-animals')}
-                          className="min-h-[38px] text-xs font-mono text-emerald-400 hover:text-white bg-[#0F141D] border border-slate-700 px-3 py-1.5 rounded-lg transition-colors shrink-0 cursor-pointer"
+                          className="min-h-[38px] text-xs font-medium text-emerald-300 hover:text-white px-3 py-1.5 rounded-lg border border-emerald-500/30 transition-colors shrink-0 cursor-pointer"
                         >
-                          Ver registro →
+                          Ver ficha →
                         </button>
                       )}
                     </div>
                   ) : (
-                    <div className="bg-[#07090E] border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                          <ShieldCheck className="w-5 h-5" />
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#07090E] rounded-xl p-4 border border-slate-800">
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-semibold text-white">
+                          ¿Es tu mascota o animal?
                         </div>
-                        <div>
-                          <div className="text-xs font-semibold text-white">
-                            ¿Eres el propietario de este animal?
-                          </div>
-                          <p className="text-[11px] text-slate-400">
-                            Emite su hash criptográfico único firmado con tu API Key.
-                          </p>
-                        </div>
+                        <p className="text-xs text-slate-400">
+                          Guardalo a tu nombre con su certificado digital.
+                        </p>
                       </div>
                       <button
                         id="btn-claim-ownership-banner"
@@ -1407,186 +1225,70 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                             setIsRegisterModalOpen(true);
                           }
                         }}
-                        className="w-full sm:w-auto min-h-[40px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                        className="w-full sm:w-auto min-h-[42px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                       >
                         <Key className="w-3.5 h-3.5" />
-                        <span>Registrar Propiedad</span>
+                        <span>Registrar como mío</span>
                       </button>
                     </div>
                   )}
 
-                  {/* Scanned Frame Preview & Classification */}
-                  <div className="bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                        <Camera className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Fotograma Registrado</span>
-                      </div>
-                      <span
-                        className={`text-[11px] font-mono font-semibold flex items-center gap-1.5 ${
-                          biometrics.is_mixed_breed ? 'text-amber-400' : 'text-emerald-400'
-                        }`}
-                      >
-                        {biometrics.is_mixed_breed ? (
-                          <>
-                            <GitMerge className="w-3.5 h-3.5" />
-                            <span>Cruza · {biometrics.breed}</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Raza Pura Estándar</span>
-                          </>
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="relative aspect-video rounded-lg overflow-hidden border border-slate-800 bg-black">
-                      <img
-                        src={currentDisplayImage || staticImage || shepadoodleImg}
-                        alt={`Fotograma de ${biometrics.breed}`}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-
-                    {biometrics.is_mixed_breed && (
-                      <div className="pt-1 text-xs text-slate-300 leading-relaxed flex items-start gap-2">
-                        <GitMerge className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-amber-300 font-semibold">Mestizaje:</strong>{' '}
-                          {biometrics.lineage_summary || 'Patrón fenotípico mixto detectado.'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Visual DNA Hash */}
-                  {biometrics.visual_dna_hash && (
-                    <div>
-                      <label className="text-[10px] text-slate-400 uppercase tracking-wider block mb-1.5 font-mono">
-                        Huella Criptográfica ADN Visual (SHA-256)
-                      </label>
-                      <div className="bg-[#07090E] border border-slate-800 px-3 py-2.5 rounded-lg flex items-center justify-between text-xs font-mono text-emerald-400">
-                        <span className="truncate mr-2 select-all">{biometrics.visual_dna_hash}</span>
-                        <button
-                          type="button"
-                          onClick={() => copyDnaHash(biometrics.visual_dna_hash)}
-                          className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 flex items-center gap-1 text-[11px]"
-                          title="Copiar Hash"
-                        >
-                          {copiedHash ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
-                              <span className="text-emerald-400">Copiado</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Copiar</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Lineage Breakdown */}
+                  {/* Breed Breakdown */}
                   {biometrics.lineage_breakdown && biometrics.lineage_breakdown.length > 0 && (
-                    <section className="bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3.5">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-3 gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <GitMerge className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <div>
-                            <h4 className="text-xs uppercase tracking-wider font-mono font-semibold text-white">
-                              Composición de Cruza / Razas
-                            </h4>
-                            <p className="text-[11px] text-slate-400">
-                              Referencia y proporción fenotípica estimada
-                            </p>
-                          </div>
-                        </div>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          {biometrics.is_mixed_breed ? 'Cruza' : 'Pura'}
-                        </span>
-                      </div>
-
+                    <section className="space-y-3">
+                      <h4 className="text-sm font-semibold text-white">
+                        {biometrics.is_mixed_breed ? 'Posible mezcla estimada' : 'Raza identificada'}
+                      </h4>
                       {biometrics.lineage_summary && (
                         <p className="text-xs text-slate-300 leading-relaxed">
                           {biometrics.lineage_summary}
                         </p>
                       )}
-
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         {biometrics.lineage_breakdown.map((item, idx) => {
                           const ref = getBreedReference(item.breed);
                           const photo = item.photoUrl || ref.photoUrl;
-                          const origin = item.origin || ref.origin;
                           const traits = item.observable_traits || ref.typicalTraits;
-
-                          const barColors = [
-                            'bg-emerald-400',
-                            'bg-cyan-400',
-                            'bg-amber-400',
-                            'bg-indigo-400'
-                          ];
-                          const textColors = [
-                            'text-emerald-400',
-                            'text-cyan-400',
-                            'text-amber-400',
-                            'text-indigo-400'
-                          ];
-                          const colorIndex = idx % barColors.length;
+                          const barColors = ['bg-emerald-400', 'bg-cyan-400', 'bg-amber-400', 'bg-indigo-400'];
+                          const colorClass = barColors[idx % barColors.length];
 
                           return (
                             <div
                               key={idx}
-                              className="bg-[#0F141D] border border-slate-800 rounded-xl p-3.5 space-y-2.5"
+                              className="flex items-start gap-3 pb-2.5 border-b border-slate-800/80 last:border-0 last:pb-0"
                             >
-                              <div className="flex items-start gap-3.5">
-                                <img
-                                  src={photo}
-                                  alt={`Referencia ${item.breed}`}
-                                  onError={(e) => {
-                                    e.currentTarget.src = shepadoodleImg;
-                                  }}
-                                  className="w-16 h-16 rounded-lg object-cover border border-slate-700 shrink-0 bg-black"
-                                />
-
-                                <div className="min-w-0 flex-1 space-y-1.5">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <h5 className="text-sm font-semibold text-white truncate">
-                                      {item.breed}
-                                    </h5>
-                                    <span
-                                      className={`text-lg font-bold font-mono tabular-nums shrink-0 ${textColors[colorIndex]}`}
-                                    >
-                                      {item.percentage}%
-                                    </span>
-                                  </div>
-
-                                  {origin && (
-                                    <div className="text-[11px] font-mono text-slate-400">
-                                      Origen: {origin}
-                                    </div>
-                                  )}
-
-                                  <div className="w-full bg-[#07090E] h-2 rounded-sm overflow-hidden border border-slate-800">
-                                    <motion.div
-                                      initial={{ width: 0 }}
-                                      animate={{ width: `${item.percentage}%` }}
-                                      transition={{ duration: 0.7, delay: idx * 0.1, ease: 'easeOut' }}
-                                      className={`h-full ${barColors[colorIndex]}`}
-                                    />
-                                  </div>
+                              <img
+                                src={photo}
+                                alt={`Referencia ${item.breed}`}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  e.currentTarget.src = shepadoodleImg;
+                                }}
+                                className="w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0 bg-black"
+                              />
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-sm font-medium text-white truncate">
+                                    {item.breed}
+                                  </span>
+                                  <span className="text-sm font-bold font-mono tabular-nums text-white shrink-0">
+                                    {item.percentage}%
+                                  </span>
                                 </div>
+                                <div className="w-full bg-slate-800/90 h-1.5 rounded-full overflow-hidden">
+                                  <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${item.percentage}%` }}
+                                    transition={{ duration: 0.45, delay: idx * 0.06, ease: 'easeOut' }}
+                                    className={`h-full ${colorClass}`}
+                                  />
+                                </div>
+                                {traits && (
+                                  <p className="text-xs text-slate-400 leading-snug">
+                                    {traits}
+                                  </p>
+                                )}
                               </div>
-
-                              {traits && (
-                                <p className="text-xs text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80">
-                                  <span className="text-slate-300 font-medium">Rasgos: </span>
-                                  {traits}
-                                </p>
-                              )}
                             </div>
                           );
                         })}
@@ -1594,103 +1296,137 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                     </section>
                   )}
 
-                  {/* Coat Pattern & Rhinarium */}
-                  {(biometrics.coat_pattern || biometrics.rhinarium_analysis) && (
-                    <section className="bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-2.5">
+                  {/* Simple Traits Summary */}
+                  <section className="space-y-2.5 pt-3 border-t border-slate-800">
+                    <h4 className="text-sm font-semibold text-white">Cómo lo reconocimos</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       {biometrics.coat_pattern && (
                         <div>
-                          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                            Patrón de Pelaje
-                          </span>
-                          <span className="text-xs text-slate-200">{biometrics.coat_pattern}</span>
+                          <span className="text-slate-500 block mb-0.5">Pelaje</span>
+                          <span className="text-slate-200">{biometrics.coat_pattern}</span>
                         </div>
                       )}
                       {biometrics.rhinarium_analysis && (
                         <div>
-                          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                            Morfología Nasal (Trufa)
-                          </span>
-                          <span className="text-xs text-slate-200">{biometrics.rhinarium_analysis}</span>
+                          <span className="text-slate-500 block mb-0.5">Nariz / Hocico</span>
+                          <span className="text-slate-200">{biometrics.rhinarium_analysis}</span>
                         </div>
                       )}
-                    </section>
-                  )}
-
-                  {/* Unique Markings */}
-                  <section>
-                    <label className="text-[10px] text-slate-400 uppercase tracking-wider block mb-2.5 font-mono">
-                      Marcas Únicas ({biometrics.unique_marks.length})
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {biometrics.unique_marks.map((mark, i) => (
-                        <span
-                          key={i}
-                          className="bg-[#07090E] border border-slate-800 px-2.5 py-1 rounded-md text-xs text-slate-300"
-                        >
-                          {mark}
-                        </span>
-                      ))}
                     </div>
-                  </section>
-
-                  {/* Facial Geometry */}
-                  <section>
-                    <label className="text-[10px] text-slate-400 uppercase tracking-wider block mb-2.5 font-mono">
-                      Geometría Facial y Proporciones
-                    </label>
-                    <div className="bg-[#07090E] border border-slate-800 rounded-xl px-3.5 py-2 space-y-1">
-                      <MetricRow label="Simetría Craneofacial" value={biometrics.facial_geometry.symmetry} />
-                      <MetricRow label="Distancia Interocular" value={biometrics.facial_geometry.eye_distance} />
-                      <MetricRow label="Perfil de Hocico" value={biometrics.facial_geometry.snout_profile} />
-                    </div>
+                    {biometrics.unique_marks.length > 0 && (
+                      <div className="pt-1">
+                        <span className="text-xs text-slate-500 block mb-1.5">Señas únicas</span>
+                        <ul className="list-disc list-inside text-xs text-slate-300 space-y-1">
+                          {biometrics.unique_marks.map((mark, i) => (
+                            <li key={i}>{mark}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </section>
 
                   {/* Actions */}
-                  <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={downloadCertificate}
                         disabled={downloadingPdf}
-                        className="min-h-[42px] bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        className="min-h-[42px] bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <FileDown className="w-4 h-4 text-emerald-400" />
-                        <span>{downloadingPdf ? 'Generando PDF...' : 'Certificado PDF'}</span>
+                        <span>{downloadingPdf ? 'Creando PDF...' : 'Descargar PDF'}</span>
                       </button>
 
-                      {!registeredMatch && (
-                        <button
-                          id="btn-claim-ownership-footer"
-                          type="button"
-                          onClick={() => {
-                            if (!isAuthenticated) {
-                              openAuthModal();
-                            } else {
-                              setPetCustomName(selectedSampleName ? selectedSampleName.split(' ')[0] : 'Mi Mascota');
-                              setIsRegisterModalOpen(true);
-                            }
-                          }}
-                          className="min-h-[42px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-4 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                        >
-                          <ShieldCheck className="w-4 h-4" />
-                          <span>Reclamar Titularidad</span>
-                        </button>
-                      )}
+                      <button
+                        id="btn-new-scan"
+                        type="button"
+                        onClick={() => {
+                          setBiometrics(null);
+                          setPreprocessedData(null);
+                          setLastScanDurationMs(null);
+                        }}
+                        className="min-h-[42px] px-3 py-2 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>Escanear otro</span>
+                      </button>
                     </div>
 
                     <button
-                      id="btn-new-scan"
                       type="button"
-                      onClick={() => {
-                        setBiometrics(null);
-                        setPreprocessedData(null);
-                      }}
-                      className="min-h-[40px] text-xs text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer px-2"
+                      onClick={() => setShowTechDetails((prev) => !prev)}
+                      className="min-h-[36px] text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer transition-colors"
                     >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Nuevo Escaneo</span>
+                      <span>Detalles técnicos</span>
+                      {showTechDetails ? (
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
+
+                  {/* Collapsible Technical Details */}
+                  <AnimatePresence>
+                    {showTechDetails && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+                          {biometrics.visual_dna_hash && (
+                            <div className="space-y-1">
+                              <span className="text-slate-400 block">Huella ADN visual (SHA-256)</span>
+                              <div className="flex items-center justify-between gap-2 font-mono text-emerald-400 bg-[#0F141D] border border-slate-800 rounded-lg px-3 py-2">
+                                <span className="truncate select-all">{biometrics.visual_dna_hash}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => copyDnaHash(biometrics.visual_dna_hash)}
+                                  className="text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer shrink-0"
+                                >
+                                  {copiedHash ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                      <span className="text-emerald-400">Copiado</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3.5 h-3.5" />
+                                      <span>Copiar</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          <div>
+                            <MetricRow label="Simetría facial" value={biometrics.facial_geometry.symmetry} />
+                            <MetricRow label="Distancia entre ojos" value={biometrics.facial_geometry.eye_distance} />
+                            <MetricRow label="Perfil de hocico" value={biometrics.facial_geometry.snout_profile} />
+                            {biometrics.image_quality && (
+                              <>
+                                <MetricRow
+                                  label="Resolución enviada"
+                                  value={biometrics.image_quality.resolution}
+                                />
+                                <MetricRow
+                                  label="Nitidez / Luz"
+                                  value={`${biometrics.image_quality.sharpnessScore}% · ${biometrics.image_quality.brightnessScore}/255`}
+                                />
+                              </>
+                            )}
+                            {biometrics.engine && (
+                              <MetricRow label="Modelo de IA" value={biometrics.engine} />
+                            )}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </motion.div>
               )
             ) : (
@@ -1699,32 +1435,80 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="bg-[#0F141D] border border-dashed border-slate-800 p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-3 min-h-[380px]"
+                className="bg-[#0F141D] border border-dashed border-slate-800 p-8 sm:p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]"
               >
-                <div className="w-14 h-14 bg-[#07090E] rounded-xl flex items-center justify-center border border-slate-800">
-                  <Search className="w-6 h-6 text-emerald-400/70" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-1 text-white text-base">Esperando lectura biométrica</h3>
-                  <p className="text-xs text-slate-400 max-w-[280px] leading-relaxed">
-                    Enfoca al animal frente al lente o selecciona una muestra para iniciar el análisis facial.
+                <div className="space-y-1.5">
+                  <h3 className="font-semibold text-white text-lg">
+                    Listo para identificar
+                  </h3>
+                  <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
+                    Tocá <strong>Escanear ahora</strong> o elegí una foto de ejemplo para ver la raza, si es cruza y sus rasgos.
                   </p>
                 </div>
+
+                <div className="grid grid-cols-3 gap-4 max-w-md w-full pt-2 text-xs text-slate-400">
+                  <div className="flex flex-col items-center gap-1.5">
+                    <Sun className="w-4 h-4 text-emerald-400" />
+                    <span>Buena luz</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <Focus className="w-4 h-4 text-emerald-400" />
+                    <span>Rostro centrado</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-emerald-400" />
+                    <span>Solo 2–4 seg</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => selectSample(SAMPLE_SUBJECTS[0])}
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-xs font-medium text-emerald-400 cursor-pointer transition-colors"
+                >
+                  Probar con un ejemplo
+                </button>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* Privacy Note */}
-          <div className="bg-[#0F141D] border border-slate-800 p-4 rounded-xl">
-            <div className="text-[11px] font-mono text-emerald-400 mb-1 flex items-center gap-1.5 uppercase tracking-wider font-semibold">
-              <Info className="w-3.5 h-3.5" />
-              <span>Protección de Identidad Biométrica</span>
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Los vectores biométricos se procesan de forma aislada y se firman con hash criptográfico SHA-256 sin exponer claves privadas en el navegador.
-            </p>
-          </div>
         </div>
+      </div>
+
+      {/* Quiet Live Community Footer Strip */}
+      <div
+        id="banner-apacheid-live-users"
+        className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 pt-3 border-t border-slate-800/70 text-xs text-slate-400 tabular-nums"
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-emerald-400" />
+            <strong className="text-slate-200 font-medium">{liveUsersCount}</strong>{' '}
+            {liveUsersCount === 1 ? 'usuario en línea' : 'usuarios en línea'}
+          </span>
+          <span aria-hidden="true" className="text-slate-700">·</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Scan className="w-3.5 h-3.5 text-emerald-400" />
+            <strong className="text-slate-200 font-medium">{totalProcessedAnimals.toLocaleString()}</strong>{' '}
+            escaneos realizados
+          </span>
+          {topScanningCountry && topScanningCountry.totalScans > 0 && (
+            <>
+              <span aria-hidden="true" className="text-slate-700">·</span>
+              <span>
+                País líder: <strong className="text-slate-200 font-medium">{topScanningCountry.name}</strong>
+              </span>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsSecurityDocOpen(true)}
+          className="text-xs text-slate-500 hover:text-emerald-400 flex items-center gap-1 cursor-pointer transition-colors"
+        >
+          <HelpCircle className="w-3.5 h-3.5" />
+          <span>Privacidad y seguridad</span>
+        </button>
       </div>
 
       {/* OWNERSHIP REGISTRATION MODAL */}
@@ -1755,36 +1539,20 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
-                      Propiedad declarada y verificada
-                    </span>
-                    <h3 className="text-xl font-bold text-white mt-1">
-                      "{newlyRegisteredPet.name}" quedó registrado a tu nombre
+                    <h3 className="text-xl font-bold text-white">
+                      "{newlyRegisteredPet.name}" quedó registrado
                     </h3>
                     <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                      Se emitió tu hash único firmado con tu API Key personal.
+                      Ya podés consultarlo y descargar su ficha en <strong>Mis Animales</strong>.
                     </p>
                   </div>
 
                   <div className="bg-[#07090E] border border-slate-800 rounded-xl p-4 text-left space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-emerald-400 uppercase font-semibold">
-                        Hash de Titularidad
-                      </span>
-                      <span className="text-[10px] font-mono text-cyan-400">
-                        {newlyRegisteredPet.certificateNumber || 'OFICIAL'}
-                      </span>
-                    </div>
+                    <span className="text-xs text-emerald-400 font-medium block">
+                      Código de titularidad
+                    </span>
                     <div className="font-mono text-xs font-semibold text-white bg-[#0F141D] border border-slate-800 p-2.5 rounded-lg select-all break-all">
                       {newlyRegisteredPet.customOwnershipHash}
-                    </div>
-                    {newlyRegisteredPet.certificateNumber && (
-                      <div className="text-[11px] text-cyan-300 font-mono">
-                        N° Certificado: {newlyRegisteredPet.certificateNumber}
-                      </div>
-                    )}
-                    <div className="text-[10px] text-slate-500 font-mono">
-                      Firma API: {newlyRegisteredPet.signature || 'HMAC-SHA256'}
                     </div>
                   </div>
 
@@ -1820,15 +1588,8 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 <form onSubmit={handleRegisterOwnership} className="space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                        <Key className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-white">Registrar Propiedad de Animal</h3>
-                        <p className="text-[11px] text-slate-400 font-mono">
-                          Firma criptográfica con tu API Key
-                        </p>
-                      </div>
+                      <Key className="w-4 h-4 text-emerald-400" />
+                      <h3 className="text-base font-bold text-white">Registrar animal a tu nombre</h3>
                     </div>
                     <button
                       type="button"
@@ -1848,18 +1609,15 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   <div className="flex items-center gap-3 bg-[#07090E] border border-slate-800 p-3 rounded-xl">
                     <img
                       src={currentDisplayImage || staticImage || shepadoodleImg}
-                      alt="Fotograma"
-                      className="w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0"
+                      alt="Foto del animal"
+                      className="w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0"
                     />
                     <div className="min-w-0">
-                      <span className="text-[10px] font-mono text-emerald-400 uppercase font-semibold block">
-                        Fotograma Escaneado
-                      </span>
-                      <div className="text-xs font-semibold text-white truncate">
+                      <div className="text-sm font-semibold text-white truncate">
                         {biometrics?.breed || 'Canino'}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono truncate">
-                        ADN: {biometrics?.visual_dna_hash || '0xHASH'}
+                      <div className="text-xs text-slate-400 truncate">
+                        Titular: {user.name || user.email}
                       </div>
                     </div>
                   </div>
@@ -1873,27 +1631,27 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       required
                       value={petCustomName}
                       onChange={(e) => setPetCustomName(e.target.value)}
-                      placeholder="Ej. Apache, Luna, Kaiser, Toby"
+                      placeholder="Ej. Apache, Luna, Toby"
                       className="w-full min-h-[42px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition-colors"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-slate-300 block">
-                        N° Microchip (Opcional)
+                      <label className="text-xs text-slate-300 block">
+                        Microchip (opcional)
                       </label>
                       <input
                         type="text"
                         value={petMicrochip}
                         onChange={(e) => setPetMicrochip(e.target.value)}
-                        placeholder="Ej. SB-CHIP-98200"
+                        placeholder="Ej. 982000412"
                         className="w-full min-h-[40px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none font-mono"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-slate-300 block">
-                        Notas / Señas (Opcional)
+                      <label className="text-xs text-slate-300 block">
+                        Notas o señas (opcional)
                       </label>
                       <input
                         type="text"
@@ -1902,27 +1660,6 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                         placeholder="Ej. Mancha en oreja"
                         className="w-full min-h-[40px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none"
                       />
-                    </div>
-                  </div>
-
-                  <div className="bg-[#07090E] border border-slate-800 rounded-xl p-3.5 space-y-1.5 font-mono text-[11px] tabular-nums">
-                    <div className="text-slate-400 flex justify-between">
-                      <span>Titular:</span>
-                      <span className="text-white font-semibold">{user.name || user.email}</span>
-                    </div>
-                    <div className="text-slate-400 flex justify-between">
-                      <span>API Key:</span>
-                      <span className="text-emerald-400 truncate max-w-[180px]">
-                        {user.apiKey ? user.apiKey.slice(0, 10) + '••••••••' : 'No activa'}
-                      </span>
-                    </div>
-                    <div className="text-slate-400 flex justify-between pt-1 border-t border-slate-800">
-                      <span>N° Certificado:</span>
-                      <span className="text-cyan-400 font-semibold">
-                        {(user.identificationNumber || user.id.replace('usr_', '')).trim()}/
-                        {(user.interactions?.biometricsAnalyses || 0) + 1}/
-                        {petCustomName ? petCustomName.toUpperCase().replace(/\s+/g, '_') : 'ANIMAL'}
-                      </span>
                     </div>
                   </div>
 
@@ -1943,12 +1680,12 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                       {isSubmittingOwnership ? (
                         <>
                           <RefreshCw className="w-4 h-4 animate-spin" />
-                          <span>Firmando Registro...</span>
+                          <span>Guardando...</span>
                         </>
                       ) : (
                         <>
                           <ShieldCheck className="w-4 h-4" />
-                          <span>Firmar y Reclamar Titularidad</span>
+                          <span>Guardar registro</span>
                         </>
                       )}
                     </button>
@@ -1968,21 +1705,12 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative"
+              className="bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative"
             >
               <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-[#07090E]/70">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                    <FileText className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-white leading-tight">
-                      Especificación Técnica y Seguridad
-                    </h3>
-                    <p className="text-[11px] text-slate-400 font-mono">
-                      Second Bit · Propiedad Intelectual HUAPI Rodríguez
-                    </p>
-                  </div>
+                  <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                  <h3 className="text-base font-bold text-white">Privacidad y seguridad</h3>
                 </div>
                 <button
                   type="button"
@@ -1993,30 +1721,24 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                 </button>
               </div>
 
-              <div className="p-6 overflow-y-auto space-y-5 text-sm text-slate-300 leading-relaxed">
-                <div className="bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs uppercase tracking-wider font-mono">
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Arquitectura Criptográfica</span>
-                  </div>
-                  <ul className="list-disc list-inside text-xs text-slate-300 space-y-1.5">
-                    <li>
-                      <strong className="text-white">Firma HMAC SHA-256:</strong> Cada registro recibe un hash único derivado de su ADN visual y la API Key del titular.
-                    </li>
-                    <li>
-                      <strong className="text-white">Proxy de Servidor:</strong> Las inferencias de Gemini 4 se ejecutan en el backend sin exponer credenciales en el cliente.
-                    </li>
-                    <li>
-                      <strong className="text-white">Empaquetado Ofuscado:</strong> Minificación y renombramiento de símbolos mediante Terser en producción.
-                    </li>
-                  </ul>
-                </div>
+              <div className="p-6 overflow-y-auto space-y-4 text-sm text-slate-300 leading-relaxed">
+                <ul className="list-disc list-inside text-xs text-slate-300 space-y-2">
+                  <li>
+                    <strong className="text-white">Procesamiento en servidor:</strong> Las fotos se analizan a través del servidor sin exponer claves en tu navegador.
+                  </li>
+                  <li>
+                    <strong className="text-white">Huella única (SHA-256):</strong> Cada animal registrado recibe un código firmado asociado a tu cuenta.
+                  </li>
+                  <li>
+                    <strong className="text-white">Compilación optimizada:</strong> El código publicado se entrega minificado para cargar más rápido y proteger la lógica.
+                  </li>
+                </ul>
 
                 <div className="border border-slate-800 rounded-xl p-4 bg-[#07090E] flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-semibold text-white">Documento Oficial de Seguridad</div>
+                    <div className="text-xs font-semibold text-white">Documento técnico completo</div>
                     <div className="text-[11px] text-slate-400">
-                      Especificación técnica detallada y guía de despliegue.
+                      Especificación detallada de arquitectura y despliegue.
                     </div>
                   </div>
                   <a
@@ -2025,7 +1747,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                     rel="noopener noreferrer"
                     className="min-h-[38px] px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors shrink-0 flex items-center"
                   >
-                    Ver Markdown
+                    Abrir
                   </a>
                 </div>
               </div>
@@ -2049,9 +1771,9 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center py-2 border-b border-slate-800/80 last:border-0 gap-4">
-      <span className="text-xs text-slate-400 font-mono">{label}</span>
-      <span className="text-xs font-medium text-slate-100 text-right">{value}</span>
+    <div className="flex justify-between items-center py-1.5 border-b border-slate-800/80 last:border-0 gap-4">
+      <span className="text-xs text-slate-400">{label}</span>
+      <span className="text-xs font-medium text-slate-100 text-right tabular-nums">{value}</span>
     </div>
   );
 }
