@@ -55249,7 +55249,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./DLbJBt4V.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./Dvy7SVhr.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -56416,7 +56416,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./7vXjXuoZ.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./BOxT9epx.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -88218,7 +88218,7 @@ async function scanAnimalBiometrics(imageSource, options = {}) {
 	});
 	onProgress?.("analyzing", turboMode ? `⚡ Modo Turbo: Escaneo ultrarrápido (Umbral: ${(minConfidence * 100).toFixed(0)}%)...` : `Analizando morfometría facial (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`);
 	const controller = new AbortController();
-	const requestTimeout = setTimeout(() => controller.abort(), 3e4);
+	const requestTimeout = setTimeout(() => controller.abort(), 55e3);
 	let response;
 	try {
 		response = await fetch(apiUrl("/api/analyze-biometrics"), {

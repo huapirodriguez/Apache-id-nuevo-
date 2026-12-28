@@ -93,7 +93,7 @@ export async function scanAnimalBiometrics(
       : `Analizando morfometría facial (Umbral: ${(minConfidence * 100).toFixed(0)}%)...`
   );
   const controller = new AbortController();
-  const requestTimeout = setTimeout(() => controller.abort(), 30000);
+  const requestTimeout = setTimeout(() => controller.abort(), 55000);
   let response: Response;
   try {
     response = await fetch(apiUrl('/api/analyze-biometrics'), {

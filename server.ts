@@ -1064,18 +1064,20 @@ UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Estrategia de baja latencia:
-    // - Modo Turbo: prioriza gemini-3.5-flash-lite ('minimal', ~1.2s) con respaldo gemini-4-hydrogen ('low').
-    // - Modo Estándar: prioriza gemini-4-hydrogen ('low') con fail-fast en 11s y conmutación inmediata a gemini-3.5-flash-lite ('minimal').
+    // Estrategia de baja latencia y alta confiabilidad:
+    // - gemini-3.5-flash-lite ('minimal') responde en ~3-4s y se prioriza en ambos modos
+    //   con timeout amplio para evitar falsos timeouts ante picos de red.
+    // - gemini-4-hydrogen ('low') actúa como respaldo si el primer intento falla o se agota.
+    // - Se fija maxRetries: 0 para evitar reintentos internos del SDK que bloquean >120s.
     type ThinkingLevelLiteral = 'minimal' | 'low' | 'medium';
     const candidateModels: Array<{ model: string; thinkingLevel: ThinkingLevelLiteral; timeoutMs: number }> = isTurbo
       ? [
-          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 10000 },
-          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 15000 }
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 22000 },
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 25000 }
         ]
       : [
-          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 11000 },
-          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 12000 }
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 25000 },
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 25000 }
         ];
 
     let lastError: any = null;
@@ -1121,11 +1123,12 @@ UMBRAL MÍNIMO DE CONFIANZA: ${minConfidencePercent}%.
           },
           {
             timeout: timeoutMs,
-            signal: controller.signal
+            signal: controller.signal,
+            maxRetries: 0
           }
         );
       } catch (err: any) {
-        if (timedOut || controller.signal.aborted || err?.name === 'AbortError') {
+        if (timedOut || controller.signal.aborted || err?.name === 'AbortError' || err?.name === 'TimeoutError') {
           throw new Error(`Tiempo de inferencia agotado (${Math.round(timeoutMs / 1000)}s)`);
         }
         throw err;
