@@ -1,9 +1,9 @@
 apply plugin: 'com.android.application'
 
 def rawVersionCode = project.hasProperty('APP_VERSION_CODE') ? project.property('APP_VERSION_CODE')?.toString()?.trim() : ''
-def parsedVersionCode = (rawVersionCode && rawVersionCode.isInteger() && rawVersionCode.toInteger() > 0) ? rawVersionCode.toInteger() : 5
+def parsedVersionCode = (rawVersionCode && rawVersionCode.isInteger() && rawVersionCode.toInteger() > 0) ? rawVersionCode.toInteger() : 6
 def rawVersionName = project.hasProperty('APP_VERSION_NAME') ? project.property('APP_VERSION_NAME')?.toString()?.trim() : ''
-def parsedVersionName = rawVersionName ? rawVersionName : "1.0.2"
+def parsedVersionName = rawVersionName ? rawVersionName : "2.1.0"
 
 def capConfigFile = file("../../capacitor.config.ts")
 def resolvedAppId = "com.secondbit.apacheid"
