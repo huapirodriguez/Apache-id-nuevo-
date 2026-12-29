@@ -1133,21 +1133,24 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };
 
-    // Estrategia de baja latencia y alta confiabilidad:
-    // - gemini-3.5-flash-lite ('minimal') responde en ~3-4s y se prioriza en ambos modos
-    //   con timeout amplio para evitar falsos timeouts ante picos de red.
-    // - gemini-4-hydrogen ('low') actúa como respaldo si el primer intento falla o se agota.
-    // - Se fija maxRetries: 0 para evitar reintentos internos del SDK que bloquean >120s.
+    // Estrategia de baja latencia y alta confiabilidad para Free Tier y Paid Tier:
+    // - gemini-3.5-flash-lite ('minimal') responde en ~2-4s con cuota generosa.
+    // - Se evita gemini-4-hydrogen en la ruta automática porque tiene límite de 20 req/día en Free Tier
+    //   y suele agotar el timeout de 20s.
+    // - Ante errores transitorios (no 429/auth), reintenta una vez gemini-3.5-flash-lite tras 500ms.
+    // - Como respaldo final usa gemini-helium ('minimal'). Presupuesto total <40s (<60s proxy).
     type ThinkingLevelLiteral = 'minimal' | 'low' | 'medium';
-    const candidateModels: Array<{ model: string; thinkingLevel: ThinkingLevelLiteral; timeoutMs: number }> = isTurbo
-      ? [
-          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 18000 },
-          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 20000 }
-        ]
-      : [
-          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 20000 },
-          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 20000 }
-        ];
+    const candidateModels: Array<{
+      model: string;
+      thinkingLevel: ThinkingLevelLiteral;
+      timeoutMs: number;
+      delayBeforeMs?: number;
+      skipIfRateLimited?: boolean;
+    }> = [
+      { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 12000 },
+      { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 13000, delayBeforeMs: 500, skipIfRateLimited: true },
+      { model: 'gemini-helium', thinkingLevel: 'minimal', timeoutMs: 14000 }
+    ];
 
     let lastError: any = null;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -1206,7 +1209,15 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
       }
     };
 
+    const rateLimitedModels = new Set<string>();
+
     for (const candidate of candidateModels) {
+      if (candidate.skipIfRateLimited && rateLimitedModels.has(candidate.model)) {
+        continue;
+      }
+      if (candidate.delayBeforeMs) {
+        await new Promise((resolve) => setTimeout(resolve, candidate.delayBeforeMs));
+      }
       try {
         const interaction = await invokeModelOnce(
           candidate.model,
@@ -1365,6 +1376,11 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
           combined.includes('API_KEY_INVALID') ||
           combined.includes('PERMISSION_DENIED');
 
+        const isRateLimit = errStatus === 429 || combined.includes('RESOURCE_EXHAUSTED');
+        if (isRateLimit) {
+          rateLimitedModels.add(candidate.model);
+        }
+
         console.warn(`[ApacheID Nexus] Error con ${candidate.model} (${errStatus || 'sin código'}):`, isAuthError ? 'Error de autenticación con GEMINI_API_KEY' : errMsg);
         lastError = err;
         if (isAuthError) {
@@ -1391,37 +1407,37 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
     }
     if (lastStatus === 403 || combinedErr.includes('PERMISSION_DENIED')) {
       return res.status(403).json({
-        error: 'Permiso denegado en Gemini 4. Verifica tu clave GEMINI_API_KEY y sus permisos en Settings > Secrets.'
+        error: 'Permiso denegado en el servicio de IA. Verifica tu clave GEMINI_API_KEY y sus permisos en Settings > Secrets.'
       });
     }
     if (lastStatus === 503 || combinedErr.includes('UNAVAILABLE') || combinedErr.toLowerCase().includes('high demand')) {
       return res.status(503).json({
-        error: 'El motor Gemini 4 presenta alta demanda temporal en este momento. Intenta escanear nuevamente en unos segundos.'
+        error: 'El servicio de IA tiene alta demanda temporal en este momento. Intenta escanear nuevamente en unos segundos.'
       });
     }
     if (lastStatus === 429 || combinedErr.includes('RESOURCE_EXHAUSTED')) {
       return res.status(429).json({
-        error: 'Límite de cuota alcanzado temporalmente en Gemini 4. Intenta nuevamente en unos segundos o verifica tu plan en Settings > Secrets.'
+        error: 'Se alcanzó el límite temporal de consultas gratuitas. Intenta nuevamente en unos segundos o configura un plan con más cuota en Settings > Secrets.'
       });
     }
     if (lastStatus === 400) {
       return res.status(400).json({
-        error: 'Solicitud inválida enviada a Gemini 4. Verifica la imagen e intenta nuevamente.'
+        error: 'Solicitud inválida enviada al servicio de IA. Verifica la imagen e intenta nuevamente.'
       });
     }
     if (lastStatus === 404 || combinedErr.includes('NOT_FOUND')) {
       return res.status(502).json({
-        error: 'El modelo de Gemini 4 no estuvo disponible en este punto de acceso. Intenta nuevamente.'
+        error: 'El modelo de análisis no estuvo disponible en este punto de acceso. Intenta nuevamente.'
       });
     }
     if (errMsg.includes('agotado')) {
       return res.status(504).json({
-        error: 'Tiempo de espera agotado al analizar la imagen en Gemini 4. Activa el Modo Turbo o acerca más el rostro del animal.'
+        error: 'Tiempo de espera agotado al analizar la imagen. Usa el modo Rápido o acerca más el rostro del animal.'
       });
     }
 
     return res.status(502).json({
-      error: `No se pudo completar el escaneo biométrico en Gemini 4: ${errMsg}`
+      error: `No se pudo completar el escaneo biométrico: ${errMsg}`
     });
   } catch (error: any) {
     console.error('Server error in /api/analyze-biometrics:', error);
