@@ -1,10 +1,11 @@
 {
-  "name": "Second Bit",
-  "short_name": "SecondBit",
+  "name": "ApacheID",
+  "short_name": "ApacheID",
+  "description": "Identificá la raza de tu mascota en segundos, conocé sus cuidados y guardá su ficha completa.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#f7f9fb",
+  "theme_color": "#f7f9fb",
   "icons": [
     {
       "src": "/icon-192.png",

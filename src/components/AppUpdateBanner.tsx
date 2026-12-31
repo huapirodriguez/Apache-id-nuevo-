@@ -13,7 +13,7 @@ export const AppUpdateBanner: React.FC = () => {
     available: false,
     latestVersion: null,
     title: 'Nueva versión disponible',
-    message: 'Actualizá ApacheID para usar el escáner más rápido y la interfaz más simple.',
+    message: 'Actualizá ApacheID para usar las últimas mejoras para tu mascota.',
     isUpdating: false
   });
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
@@ -23,7 +23,6 @@ export const AppUpdateBanner: React.FC = () => {
       setUpdateState(next);
     });
 
-    // Check server version immediately and whenever the user returns to the app
     checkServerAppVersion();
     const interval = window.setInterval(() => {
       checkServerAppVersion();
@@ -63,16 +62,16 @@ export const AppUpdateBanner: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.2 }}
-          className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-[#0F141D] border border-emerald-500/50 rounded-2xl p-4 shadow-2xl shadow-black/60"
+          className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-white border border-emerald-200 rounded-2xl p-4 shadow-xl"
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
               <RefreshCw className={`w-4 h-4 ${updateState.isUpdating ? 'animate-spin' : ''}`} />
             </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="text-sm font-bold text-white leading-tight">
+                <h3 className="text-sm font-bold text-slate-900 leading-tight">
                   {updateState.title}
                 </h3>
                 {!updateState.isUpdating && (
@@ -80,14 +79,14 @@ export const AppUpdateBanner: React.FC = () => {
                     type="button"
                     aria-label="Cerrar aviso de actualización"
                     onClick={() => setDismissedKey(currentKey)}
-                    className="p-1 -m-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="p-1 -m-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                 {updateState.message}
               </p>
 
@@ -99,7 +98,7 @@ export const AppUpdateBanner: React.FC = () => {
                   onClick={() => {
                     applyAppUpdate();
                   }}
-                  className="min-h-[38px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-70 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${updateState.isUpdating ? 'animate-spin' : ''}`} />
                   <span>{updateState.isUpdating ? 'Actualizando...' : 'Actualizar ahora'}</span>
@@ -110,7 +109,7 @@ export const AppUpdateBanner: React.FC = () => {
                     id="btn-app-update-later"
                     type="button"
                     onClick={() => setDismissedKey(currentKey)}
-                    className="min-h-[38px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+                    className="min-h-[38px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
                   >
                     Más tarde
                   </button>

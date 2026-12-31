@@ -21479,6 +21479,34 @@ var Bookmark = createLucideIcon("bookmark", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Calendar = createLucideIcon("calendar", [
+	["path", {
+		d: "M8 2v4",
+		key: "1cmpym"
+	}],
+	["path", {
+		d: "M16 2v4",
+		key: "4m81vk"
+	}],
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "4",
+		rx: "2",
+		key: "1hopcy"
+	}],
+	["path", {
+		d: "M3 10h18",
+		key: "8toen8"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CameraOff = createLucideIcon("camera-off", [
 	["path", {
 		d: "M14.564 14.558a3 3 0 1 1-4.122-4.121",
@@ -21970,24 +21998,10 @@ var Focus = createLucideIcon("focus", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var GitMerge = createLucideIcon("git-merge", [
-	["circle", {
-		cx: "18",
-		cy: "18",
-		r: "3",
-		key: "1xkwt0"
-	}],
-	["circle", {
-		cx: "6",
-		cy: "6",
-		r: "3",
-		key: "1lh9wr"
-	}],
-	["path", {
-		d: "M6 21V9a9 9 0 0 0 9 9",
-		key: "7kw0sc"
-	}]
-]);
+var Heart = createLucideIcon("heart", [["path", {
+	d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+	key: "mvr1a0"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -22020,28 +22034,6 @@ var ImageDown = createLucideIcon("image-down", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Key = createLucideIcon("key", [
-	["path", {
-		d: "m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4",
-		key: "g0fldk"
-	}],
-	["path", {
-		d: "m21 2-9.6 9.6",
-		key: "1j0ho8"
-	}],
-	["circle", {
-		cx: "7.5",
-		cy: "15.5",
-		r: "5.5",
-		key: "yqb3hr"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Layers = createLucideIcon("layers", [
 	["path", {
 		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
@@ -22054,29 +22046,6 @@ var Layers = createLucideIcon("layers", [
 	["path", {
 		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
 		key: "kqbvx6"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Link2 = createLucideIcon("link-2", [
-	["path", {
-		d: "M9 17H7A5 5 0 0 1 7 7h2",
-		key: "8i5ue5"
-	}],
-	["path", {
-		d: "M15 7h2a5 5 0 1 1 0 10h-2",
-		key: "1b9ql8"
-	}],
-	["line", {
-		x1: "8",
-		x2: "16",
-		y1: "12",
-		y2: "12",
-		key: "1jonct"
 	}]
 ]);
 /**
@@ -22107,6 +22076,26 @@ var Lock = createLucideIcon("lock", [["rect", {
 	d: "M7 11V7a5 5 0 0 1 10 0v4",
 	key: "fwvmzm"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LogIn = createLucideIcon("log-in", [
+	["path", {
+		d: "m10 17 5-5-5-5",
+		key: "1bsop3"
+	}],
+	["path", {
+		d: "M15 12H3",
+		key: "6jk70r"
+	}],
+	["path", {
+		d: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4",
+		key: "u53s6r"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -22150,6 +22139,41 @@ var Mail = createLucideIcon("mail", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MapPin = createLucideIcon("map-pin", [["path", {
+	d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",
+	key: "1r0f0z"
+}], ["circle", {
+	cx: "12",
+	cy: "10",
+	r: "3",
+	key: "ilqhr7"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Megaphone = createLucideIcon("megaphone", [
+	["path", {
+		d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+		key: "q8bfy3"
+	}],
+	["path", {
+		d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14",
+		key: "1853fq"
+	}],
+	["path", {
+		d: "M8 6v8",
+		key: "15ugcq"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var MessageSquare = createLucideIcon("message-square", [["path", {
 	d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",
 	key: "18887p"
@@ -22160,68 +22184,53 @@ var MessageSquare = createLucideIcon("message-square", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var QrCode = createLucideIcon("qr-code", [
-	["rect", {
-		width: "5",
-		height: "5",
-		x: "3",
-		y: "3",
-		rx: "1",
-		key: "1tu5fj"
+var PawPrint = createLucideIcon("paw-print", [
+	["circle", {
+		cx: "11",
+		cy: "4",
+		r: "2",
+		key: "vol9p0"
 	}],
-	["rect", {
-		width: "5",
-		height: "5",
-		x: "16",
-		y: "3",
-		rx: "1",
-		key: "1v8r4q"
+	["circle", {
+		cx: "18",
+		cy: "8",
+		r: "2",
+		key: "17gozi"
 	}],
-	["rect", {
-		width: "5",
-		height: "5",
-		x: "3",
-		y: "16",
-		rx: "1",
-		key: "1x03jg"
+	["circle", {
+		cx: "20",
+		cy: "16",
+		r: "2",
+		key: "1v9bxh"
 	}],
 	["path", {
-		d: "M21 16h-3a2 2 0 0 0-2 2v3",
-		key: "177gqh"
-	}],
-	["path", {
-		d: "M21 21v.01",
-		key: "ents32"
-	}],
-	["path", {
-		d: "M12 7v3a2 2 0 0 1-2 2H7",
-		key: "8crl2c"
-	}],
-	["path", {
-		d: "M3 12h.01",
-		key: "nlz23k"
-	}],
-	["path", {
-		d: "M12 3h.01",
-		key: "n36tog"
-	}],
-	["path", {
-		d: "M12 16v.01",
-		key: "133mhm"
-	}],
-	["path", {
-		d: "M16 12h1",
-		key: "1slzba"
-	}],
-	["path", {
-		d: "M21 12v.01",
-		key: "1lwtk9"
-	}],
-	["path", {
-		d: "M12 21v-1",
-		key: "1880an"
+		d: "M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z",
+		key: "1ydw1z"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Phone = createLucideIcon("phone", [["path", {
+	d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+	key: "9njp5v"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -22289,6 +22298,34 @@ var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 	d: "M3 3v5h5",
 	key: "1xhq8a"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Scale = createLucideIcon("scale", [
+	["path", {
+		d: "m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z",
+		key: "7g6ntu"
+	}],
+	["path", {
+		d: "m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z",
+		key: "ijws7r"
+	}],
+	["path", {
+		d: "M7 21h10",
+		key: "1b0cd5"
+	}],
+	["path", {
+		d: "M12 3v18",
+		key: "108xh3"
+	}],
+	["path", {
+		d: "M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2",
+		key: "3gwbw2"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -22532,6 +22569,38 @@ var Sun = createLucideIcon("sun", [
 	["path", {
 		d: "m19.07 4.93-1.41 1.41",
 		key: "1shlcs"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Syringe = createLucideIcon("syringe", [
+	["path", {
+		d: "m18 2 4 4",
+		key: "22kx64"
+	}],
+	["path", {
+		d: "m17 7 3-3",
+		key: "1w1zoj"
+	}],
+	["path", {
+		d: "M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5",
+		key: "1exhtz"
+	}],
+	["path", {
+		d: "m9 11 4 4",
+		key: "rovt3i"
+	}],
+	["path", {
+		d: "m5 19-3 3",
+		key: "59f2uf"
+	}],
+	["path", {
+		d: "m14 4 6 6",
+		key: "yqp9t2"
 	}]
 ]);
 /**
@@ -42115,7 +42184,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./CCq5E39G.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./CYpFJdyj.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -43282,7 +43351,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./B9Kgfkfv.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./Aa9TCoC3.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -56190,10 +56259,10 @@ var GUEST_KEY = "apacheid_guest_user";
 var GUEST_ANIMALS_KEY = "apacheid_guest_animals";
 var DEFAULT_GUEST_USER = {
 	id: "guest_operator",
-	email: "operador.local@secondbit.io",
-	name: "Operador en Campo (Invitado)",
+	email: "invitado@apacheid.app",
+	name: "Invitado",
 	createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-	role: "Operador Local Nexus",
+	role: "Dueño de mascota",
 	apiKey: "apid_guest_nexus_local_session",
 	preferences: {
 		primaryInterest: "canine",
@@ -56545,7 +56614,7 @@ var AuthProvider = ({ children }) => {
 	const registerAnimalOwnership = async (payload) => {
 		if (!token) {
 			openAuthModal();
-			throw new Error("Debes iniciar sesión con tu cuenta y tu API Key propia para registrar la propiedad legal de este animal.");
+			throw new Error("Iniciá sesión para guardar la ficha de tu mascota.");
 		}
 		const res = await fetch(apiUrl("/api/animals/register"), {
 			method: "POST",
@@ -56556,10 +56625,50 @@ var AuthProvider = ({ children }) => {
 			body: JSON.stringify(payload)
 		});
 		const data = await res.json();
-		if (!res.ok || !data.success) throw new Error(data.error || "Error al registrar titularidad del animal.");
+		if (!res.ok || !data.success) throw new Error(data.error || "No se pudo guardar la ficha de tu mascota.");
 		const newAnimal = data.animal;
 		setRegisteredAnimals((prev) => [newAnimal, ...prev]);
 		return newAnimal;
+	};
+	const updateRegisteredAnimal = async (animalId, updates) => {
+		if (token) {
+			const res = await fetch(apiUrl(`/api/animals/${animalId}`), {
+				method: "PATCH",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`
+				},
+				body: JSON.stringify(updates)
+			});
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok || !data.success) throw new Error(data.error || "No se pudieron guardar los cambios.");
+			const updatedAnimal = data.animal;
+			setRegisteredAnimals((prev) => prev.map((a) => a.id === animalId ? updatedAnimal : a));
+			return updatedAnimal;
+		}
+		let result = null;
+		setRegisteredAnimals((prev) => {
+			const next = prev.map((a) => {
+				if (a.id !== animalId) return a;
+				const merged = {
+					...a,
+					...updates.name !== void 0 && updates.name.trim() ? { name: updates.name.trim() } : {},
+					...updates.photoUrl !== void 0 && updates.photoUrl.trim() ? { photoUrl: updates.photoUrl.trim() } : {},
+					age: updates.age !== void 0 ? updates.age.trim() || void 0 : a.age,
+					weight: updates.weight !== void 0 ? updates.weight.trim() || void 0 : a.weight,
+					vaccines: updates.vaccines !== void 0 ? updates.vaccines.trim() || void 0 : a.vaccines,
+					notes: updates.notes !== void 0 ? updates.notes.trim() || void 0 : a.notes,
+					microchipId: updates.microchipId !== void 0 ? updates.microchipId.trim() || void 0 : a.microchipId
+				};
+				result = merged;
+				return merged;
+			});
+			try {
+				localStorage.setItem(GUEST_ANIMALS_KEY, JSON.stringify(next));
+			} catch {}
+			return next;
+		});
+		return result;
 	};
 	const deleteRegisteredAnimal = async (animalId) => {
 		if (token) try {
@@ -56691,6 +56800,7 @@ var AuthProvider = ({ children }) => {
 			isLoadingAnimals,
 			fetchRegisteredAnimals,
 			registerAnimalOwnership,
+			updateRegisteredAnimal,
 			deleteRegisteredAnimal,
 			regenerateApiKey
 		},
@@ -57196,8 +57306,14 @@ async function scanAnimalBiometrics(imageSource, options = {}) {
 		turbo_mode: Boolean(data.turbo_mode ?? turboMode),
 		visual_dna_hash: data.visual_dna_hash || "",
 		timestamp: data.timestamp || (/* @__PURE__ */ new Date()).toISOString(),
-		engine: data.engine || (turboMode ? "Nexus Gemini 4 Turbo (Campo)" : "Nexus Gemini 4 Vision"),
-		image_quality: preprocessed.metrics
+		engine: data.engine || (turboMode ? "ApacheID Rápido" : "ApacheID Detallado"),
+		image_quality: preprocessed.metrics,
+		care_guide: data.care_guide && typeof data.care_guide === "object" ? {
+			temperament: String(data.care_guide.temperament || "").trim(),
+			energy_level: String(data.care_guide.energy_level || "").trim(),
+			ideal_size: data.care_guide.ideal_size ? String(data.care_guide.ideal_size).trim() : void 0,
+			care_tips: Array.isArray(data.care_guide.care_tips) ? data.care_guide.care_tips.map((t) => String(t)).filter(Boolean).slice(0, 4) : []
+		} : void 0
 	};
 	if (clientScanCache.size >= CLIENT_CACHE_MAX) {
 		const oldest = clientScanCache.keys().next().value;
@@ -57510,6 +57626,9 @@ function VisionView({ onNavigateTab }) {
 	const topScanningCountry = liveTelemetry.topScanningCountry;
 	const [isRegisterModalOpen, setIsRegisterModalOpen] = (0, import_react.useState)(false);
 	const [petCustomName, setPetCustomName] = (0, import_react.useState)("");
+	const [petAge, setPetAge] = (0, import_react.useState)("");
+	const [petWeight, setPetWeight] = (0, import_react.useState)("");
+	const [petVaccines, setPetVaccines] = (0, import_react.useState)("");
 	const [petNotes, setPetNotes] = (0, import_react.useState)("");
 	const [petMicrochip, setPetMicrochip] = (0, import_react.useState)("");
 	const [isSubmittingOwnership, setIsSubmittingOwnership] = (0, import_react.useState)(false);
@@ -57526,7 +57645,7 @@ function VisionView({ onNavigateTab }) {
 	const handleRegisterOwnership = async (e) => {
 		e.preventDefault();
 		if (!petCustomName.trim()) {
-			setRegisterError("Por favor ingresa un nombre para tu animal.");
+			setRegisterError("Por favor ingresá un nombre para tu mascota.");
 			return;
 		}
 		setRegisterError(null);
@@ -57542,12 +57661,20 @@ function VisionView({ onNavigateTab }) {
 				lineageSummary: biometrics?.lineage_summary,
 				lineageBreakdown: biometrics?.lineage_breakdown,
 				uniqueMarks: biometrics?.unique_marks,
+				age: petAge.trim() || void 0,
+				weight: petWeight.trim() || void 0,
+				vaccines: petVaccines.trim() || void 0,
 				notes: petNotes.trim() || void 0,
 				microchipId: petMicrochip.trim() || void 0
 			});
 			setNewlyRegisteredPet(registered);
+			setPetAge("");
+			setPetWeight("");
+			setPetVaccines("");
+			setPetNotes("");
+			setPetMicrochip("");
 		} catch (err) {
-			setRegisterError(err.message || "Error al registrar titularidad.");
+			setRegisterError(err.message || "No pudimos guardar tu mascota. Probá de nuevo.");
 		} finally {
 			setIsSubmittingOwnership(false);
 		}
@@ -57760,91 +57887,108 @@ function VisionView({ onNavigateTab }) {
 				unit: "mm",
 				format: "a4"
 			});
-			doc.setFillColor(10, 15, 20);
+			doc.setFillColor(255, 255, 255);
 			doc.rect(0, 0, 210, 297, "F");
-			doc.setDrawColor(16, 185, 129);
-			doc.setLineWidth(1.5);
-			doc.line(15, 15, 195, 15);
-			doc.setTextColor(16, 185, 129);
-			doc.setFontSize(22);
-			doc.text("APACHEID • DOSSIER BIOMÉTRICO", 20, 28);
-			doc.setTextColor(200, 200, 200);
+			doc.setFillColor(5, 150, 105);
+			doc.rect(0, 0, 210, 32, "F");
+			doc.setTextColor(255, 255, 255);
+			doc.setFontSize(20);
+			doc.text("ApacheID · Ficha de Mascota", 20, 16);
 			doc.setFontSize(10);
-			doc.text("SECOND BIT DEFENSE & ANIMAL RECOGNITION NEXUS", 20, 35);
-			doc.text(`REGISTRO OFICIAL • ID: ${biometrics.visual_dna_hash || "0xUNKNOWN"}`, 20, 41);
-			doc.setDrawColor(40, 50, 60);
-			doc.setLineWidth(.5);
-			doc.line(20, 46, 190, 46);
-			doc.setFillColor(18, 24, 32);
-			doc.roundedRect(20, 50, 170, 58, 3, 3, "F");
+			doc.setTextColor(220, 252, 231);
+			doc.text(`Identificación visual y cuidados básicos · ${(/* @__PURE__ */ new Date()).toLocaleDateString("es-AR")}`, 20, 24);
+			doc.setFillColor(248, 250, 252);
+			doc.setDrawColor(226, 232, 240);
+			doc.roundedRect(18, 40, 174, 56, 3, 3, "FD");
 			try {
 				const photoSource = currentDisplayImage || staticImage || shepadoodle_dog_1790366061065_default;
 				if (photoSource && (photoSource.startsWith("data:image") || photoSource.startsWith("/"))) {
-					doc.addImage(photoSource, "JPEG", 144, 55, 38, 38);
-					doc.setDrawColor(16, 185, 129);
+					doc.addImage(photoSource, "JPEG", 146, 46, 38, 38);
+					doc.setDrawColor(5, 150, 105);
 					doc.setLineWidth(.6);
-					doc.rect(144, 55, 38, 38);
-					doc.setTextColor(16, 185, 129);
-					doc.setFontSize(6.5);
-					doc.text("FOTOGRAMA REGISTRADO", 145, 96);
+					doc.rect(146, 46, 38, 38);
 				}
 			} catch {}
-			doc.setTextColor(255, 255, 255);
-			doc.setFontSize(14);
-			doc.text(biometrics.breed.slice(0, 38), 28, 61);
+			doc.setTextColor(15, 23, 42);
+			doc.setFontSize(16);
+			doc.text(biometrics.breed.slice(0, 34), 26, 52);
+			doc.setFontSize(10);
+			doc.setTextColor(5, 150, 105);
+			doc.text(`${biometrics.is_mixed_breed ? "Mestizo / Cruza" : "Raza definida"} · Confianza: ${(biometrics.precision_score * 100).toFixed(0)}%`, 26, 60);
+			doc.setTextColor(71, 85, 105);
 			doc.setFontSize(9.5);
-			doc.setTextColor(16, 185, 129);
-			doc.text(`Índice de Precisión: ${(biometrics.precision_score * 100).toFixed(1)}% • Tipo: ${biometrics.is_mixed_breed ? "Mestizo / Cruza" : "Raza Definida"}`, 28, 68);
-			doc.setTextColor(180, 190, 200);
-			doc.setFontSize(9);
-			if (biometrics.coat_pattern) doc.text(`Patrón de Pelaje: ${biometrics.coat_pattern}`, 28, 75);
-			if (biometrics.rhinarium_analysis) doc.text(`Análisis de Trufa: ${biometrics.rhinarium_analysis}`, 28, 82);
-			doc.text(`Simetría Facial: ${biometrics.facial_geometry.symmetry}`, 28, 89);
-			doc.text(`Distancia Interocular: ${biometrics.facial_geometry.eye_distance}`, 28, 96);
-			doc.text(`Perfil Hocico: ${biometrics.facial_geometry.snout_profile}`, 28, 103);
-			doc.setFillColor(18, 24, 32);
-			doc.roundedRect(20, 112, 170, 48, 3, 3, "F");
-			doc.setTextColor(16, 185, 129);
+			let infoY = 69;
+			if (biometrics.coat_pattern) {
+				doc.text(`Pelaje: ${biometrics.coat_pattern.slice(0, 58)}`, 26, infoY);
+				infoY += 7;
+			}
+			if (biometrics.rhinarium_analysis) {
+				doc.text(`Hocico / nariz: ${biometrics.rhinarium_analysis.slice(0, 58)}`, 26, infoY);
+				infoY += 7;
+			}
+			if (biometrics.unique_marks && biometrics.unique_marks.length > 0) doc.text(`Señas: ${biometrics.unique_marks[0].slice(0, 60)}`, 26, infoY);
+			let cursorY = 104;
+			doc.setFillColor(255, 255, 255);
+			doc.setDrawColor(226, 232, 240);
+			doc.roundedRect(18, cursorY, 174, 46, 3, 3, "FD");
+			doc.setTextColor(15, 23, 42);
 			doc.setFontSize(11);
-			doc.text(biometrics.is_mixed_breed ? "COMPOSICIÓN DE CRUZA Y MESTIZAJE ESTIMADO (IA)" : "LINAJE Y PUREZA DE RAZA ESTIMADA (IA)", 28, 122);
-			doc.setTextColor(210, 210, 210);
-			doc.setFontSize(9);
-			let lineageY = 130;
+			doc.text(biometrics.is_mixed_breed ? "Posible mezcla de razas" : "Raza estimada", 26, cursorY + 10);
+			doc.setFontSize(9.5);
+			let lineageY = cursorY + 18;
 			if (biometrics.lineage_breakdown && biometrics.lineage_breakdown.length > 0) biometrics.lineage_breakdown.slice(0, 3).forEach((item) => {
-				doc.setTextColor(255, 255, 255);
-				doc.text(`• ${item.breed}: ${item.percentage}%`, 28, lineageY);
+				doc.setTextColor(15, 23, 42);
+				doc.text(`• ${item.breed}: ${item.percentage}%`, 26, lineageY);
 				if (item.observable_traits) {
-					doc.setTextColor(150, 160, 170);
-					doc.text(`   [${item.observable_traits.slice(0, 75)}]`, 28, lineageY + 4.5);
-					lineageY += 9;
-				} else lineageY += 6;
+					doc.setTextColor(100, 116, 139);
+					doc.text(`   ${item.observable_traits.slice(0, 78)}`, 26, lineageY + 4.5);
+					lineageY += 9.5;
+				} else lineageY += 6.5;
 			});
-			else doc.text(`• ${biometrics.breed}: 100%`, 28, lineageY);
-			doc.setFillColor(18, 24, 32);
-			doc.roundedRect(20, 164, 170, 38, 3, 3, "F");
-			doc.setTextColor(16, 185, 129);
-			doc.setFontSize(11);
-			doc.text("MARCAS MORFOLÓGICAS ÚNICAS", 28, 173);
-			doc.setTextColor(220, 220, 220);
-			doc.setFontSize(9);
-			let markY = 181;
-			biometrics.unique_marks.slice(0, 3).forEach((mark) => {
-				doc.text(`• ${mark}`, 28, markY);
-				markY += 6;
-			});
-			doc.setFillColor(16, 185, 129);
-			doc.roundedRect(20, 206, 170, 22, 2, 2, "F");
-			doc.setTextColor(0, 0, 0);
-			doc.setFontSize(8.5);
-			doc.text("HASH CRIPTOGRÁFICO DE ADN VISUAL (SHA-256 GENERADO):", 26, 213);
-			doc.setFontSize(10.5);
-			doc.text(biometrics.visual_dna_hash || "0x0000000000000000", 26, 221);
-			doc.setTextColor(100, 110, 120);
+			else {
+				doc.setTextColor(71, 85, 105);
+				doc.text(`• ${biometrics.breed}: 100%`, 26, lineageY);
+			}
+			cursorY += 54;
+			if (biometrics.care_guide) {
+				doc.setFillColor(236, 253, 245);
+				doc.setDrawColor(167, 243, 208);
+				doc.roundedRect(18, cursorY, 174, 54, 3, 3, "FD");
+				doc.setTextColor(6, 95, 70);
+				doc.setFontSize(11);
+				doc.text("Ficha de carácter y cuidados básicos", 26, cursorY + 10);
+				doc.setFontSize(9.5);
+				doc.setTextColor(15, 23, 42);
+				doc.text(`Carácter: ${biometrics.care_guide.temperament.slice(0, 75)}`, 26, cursorY + 19);
+				doc.text(`Energía: ${biometrics.care_guide.energy_level}${biometrics.care_guide.ideal_size ? ` · Tamaño: ${biometrics.care_guide.ideal_size}` : ""}`, 26, cursorY + 26);
+				let tipY = cursorY + 34;
+				doc.setTextColor(51, 65, 85);
+				biometrics.care_guide.care_tips.slice(0, 3).forEach((tip) => {
+					doc.text(`• ${tip.slice(0, 82)}`, 26, tipY);
+					tipY += 6;
+				});
+				cursorY += 62;
+			}
+			if (biometrics.unique_marks && biometrics.unique_marks.length > 0) {
+				doc.setFillColor(248, 250, 252);
+				doc.setDrawColor(226, 232, 240);
+				doc.roundedRect(18, cursorY, 174, 34, 3, 3, "FD");
+				doc.setTextColor(15, 23, 42);
+				doc.setFontSize(11);
+				doc.text("Rasgos distintivos observados", 26, cursorY + 10);
+				doc.setTextColor(71, 85, 105);
+				doc.setFontSize(9.5);
+				let markY = cursorY + 18;
+				biometrics.unique_marks.slice(0, 3).forEach((mark) => {
+					doc.text(`• ${mark.slice(0, 82)}`, 26, markY);
+					markY += 6;
+				});
+			}
+			doc.setTextColor(100, 116, 139);
 			doc.setFontSize(8);
-			doc.text(`Motor IA: ${biometrics.engine || "Nexus Gemini Vision"}`, 20, 265);
-			doc.text(`Fecha y Hora de Emisión: ${(/* @__PURE__ */ new Date()).toISOString()}`, 20, 270);
-			doc.text("Certificado digital generado bajo el estándar de protección biométrica ApacheID de Second Bit.", 20, 275);
-			doc.save(`ApacheID_Certificado_${(biometrics.visual_dna_hash || "Registro").slice(0, 10)}.pdf`);
+			doc.text("Generado con ApacheID · Resultado orientativo basado en la foto enviada.", 20, 278);
+			if (biometrics.visual_dna_hash) doc.text(`Ref: ${biometrics.visual_dna_hash.slice(0, 24)}`, 20, 283);
+			doc.save(`ApacheID_Ficha_${biometrics.breed.replace(/\s+/g, "_").slice(0, 18)}.pdf`);
 		} catch (e) {
 			console.error("Error generating PDF:", e);
 		} finally {
@@ -57870,36 +58014,36 @@ function VisionView({ onNavigateTab }) {
 		className: "max-w-7xl mx-auto space-y-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-800/80",
+				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-200",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-xl sm:text-2xl font-bold tracking-tight text-white",
-					children: "Identificar animal"
+					className: "text-xl sm:text-2xl font-bold tracking-tight text-slate-900",
+					children: "Identificá a tu mascota"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-sm text-slate-400 mt-0.5",
-					children: "Enfocá al animal o subí una foto para conocer su raza y registrar su identidad."
+					className: "text-sm text-slate-600 mt-0.5",
+					children: "Enfocá al animal o subí una foto para conocer su raza, cuidados básicos y guardarlo en tu lista."
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-					className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs shrink-0",
+					className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs shrink-0",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-							className: activeStep === 1 ? "text-emerald-400 font-semibold" : "text-slate-400",
+							className: activeStep === 1 ? "text-emerald-700 font-semibold" : "text-slate-500",
 							children: "1. Foto o cámara"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
 							"aria-hidden": "true",
-							className: "text-slate-700",
+							className: "text-slate-300",
 							children: "·"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-							className: activeStep === 2 ? "text-emerald-400 font-semibold" : "text-slate-400",
+							className: activeStep === 2 ? "text-emerald-700 font-semibold" : "text-slate-500",
 							children: "2. Escanear"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
 							"aria-hidden": "true",
-							className: "text-slate-700",
+							className: "text-slate-300",
 							children: "·"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-							className: activeStep === 3 ? "text-emerald-400 font-semibold" : "text-slate-400",
+							className: activeStep === 3 ? "text-emerald-700 font-semibold" : "text-slate-500",
 							children: "3. Resultado"
 						})
 					]
@@ -57908,33 +58052,33 @@ function VisionView({ onNavigateTab }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "bg-[#0F141D] border border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4",
+					className: "bg-white border border-slate-200 shadow-sm p-4 sm:p-5 rounded-2xl space-y-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative aspect-video bg-black rounded-xl border border-slate-800 overflow-hidden",
+							className: "relative aspect-video bg-slate-950 rounded-xl border border-slate-200 overflow-hidden",
 							children: [
 								!stream && !cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute inset-0 flex flex-col items-center justify-center text-slate-400 gap-2.5 bg-black/90 z-20",
+									className: "absolute inset-0 flex flex-col items-center justify-center text-slate-300 gap-2.5 bg-slate-950/90 z-20",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "animate-spin w-6 h-6 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-300",
+										className: "text-xs text-slate-200",
 										children: "Abriendo cámara..."
 									})]
 								}),
 								cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-[#07090E]/95 z-30",
+									className: "absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-slate-50 z-30",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: `w-11 h-11 rounded-xl border flex items-center justify-center ${isCameraPermissionDenied ? "bg-amber-500/15 border-amber-500/40 text-amber-400" : "bg-slate-800 border-slate-700 text-slate-300"}`,
+											className: `w-11 h-11 rounded-xl border flex items-center justify-center ${isCameraPermissionDenied ? "bg-amber-50 border-amber-200 text-amber-600" : "bg-slate-100 border-slate-200 text-slate-600"}`,
 											children: isCameraPermissionDenied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOff, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-5 h-5" })
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "max-w-sm space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "text-sm font-semibold text-white",
+												className: "text-sm font-semibold text-slate-900",
 												children: isCameraPermissionDenied ? "Cámara bloqueada" : "Cámara no disponible"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-slate-400 leading-relaxed",
-												children: isCameraPermissionDenied ? "Permití el uso de la cámara desde el ícono del candado en el navegador, o subí una foto." : cameraError
+												className: "text-xs text-slate-600 leading-relaxed",
+												children: isCameraPermissionDenied ? "Permití el uso de la cámara desde el ícono del candado en tu navegador, o subí una foto." : cameraError
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -57942,12 +58086,12 @@ function VisionView({ onNavigateTab }) {
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => startCamera(true),
-												className: "min-h-[42px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors",
+												className: "min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reintentar" })]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => fileInputRef.current?.click(),
-												className: "min-h-[42px] px-4 rounded-lg bg-[#0F141D] hover:bg-slate-800 text-slate-100 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-700 transition-colors",
+												className: "min-h-[42px] px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-300 transition-colors",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
 											})]
 										})
@@ -57961,7 +58105,7 @@ function VisionView({ onNavigateTab }) {
 									className: `w-full h-full object-cover ${staticImage ? "hidden" : "block"}`
 								}),
 								currentDisplayImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-full h-full flex items-center justify-center bg-black",
+									className: "w-full h-full flex items-center justify-center bg-slate-950",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "relative inline-flex items-center justify-center max-w-full max-h-full",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
@@ -57973,7 +58117,7 @@ function VisionView({ onNavigateTab }) {
 											className: "absolute inset-0 z-10 pointer-events-none",
 											children: [
 												biometrics.landmarks.face_box && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "absolute border border-emerald-400/90 bg-emerald-400/5 rounded-md transition-all duration-300",
+													className: "absolute border border-emerald-400/90 bg-emerald-400/10 rounded-md transition-all duration-300",
 													style: {
 														top: `${biometrics.landmarks.face_box.ymin}%`,
 														left: `${biometrics.landmarks.face_box.xmin}%`,
@@ -57981,7 +58125,7 @@ function VisionView({ onNavigateTab }) {
 														height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
 													},
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "absolute -top-5 left-0 text-[10px] font-medium tabular-nums text-emerald-200 bg-black/85 px-1.5 py-0.5 rounded",
+														className: "absolute -top-5 left-0 text-[10px] font-medium tabular-nums text-white bg-emerald-700/95 px-1.5 py-0.5 rounded",
 														children: [
 															"Rostro ",
 															(biometrics.precision_score * 100).toFixed(0),
@@ -57995,7 +58139,7 @@ function VisionView({ onNavigateTab }) {
 														left: `${biometrics.landmarks.left_eye.x}%`,
 														top: `${biometrics.landmarks.left_eye.y}%`
 													},
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-cyan-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-cyan-300" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-sky-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-sky-300" })]
 												}),
 												biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
@@ -58003,7 +58147,7 @@ function VisionView({ onNavigateTab }) {
 														left: `${biometrics.landmarks.right_eye.x}%`,
 														top: `${biometrics.landmarks.right_eye.y}%`
 													},
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-cyan-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-cyan-300" })]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-sky-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-sky-300" })]
 												}),
 												biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
 													className: "absolute inset-0 w-full h-full pointer-events-none",
@@ -58012,7 +58156,7 @@ function VisionView({ onNavigateTab }) {
 														y1: `${biometrics.landmarks.left_eye.y}%`,
 														x2: `${biometrics.landmarks.right_eye.x}%`,
 														y2: `${biometrics.landmarks.right_eye.y}%`,
-														stroke: "#67e8f9",
+														stroke: "#7dd3fc",
 														strokeWidth: "1.25",
 														strokeDasharray: "3 3"
 													})
@@ -58023,7 +58167,7 @@ function VisionView({ onNavigateTab }) {
 														left: `${biometrics.landmarks.nose_tip.x}%`,
 														top: `${biometrics.landmarks.nose_tip.y}%`
 													},
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/25" })
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/30" })
 												})
 											]
 										})]
@@ -58034,10 +58178,10 @@ function VisionView({ onNavigateTab }) {
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "w-full h-full relative",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/75 rounded-tl-sm" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/75 rounded-tr-sm" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/75 rounded-bl-sm" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/75 rounded-br-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/80 rounded-tl-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/80 rounded-tr-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/80 rounded-bl-sm" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/80 rounded-br-sm" }),
 											analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 												initial: { top: "6%" },
 												animate: { top: "92%" },
@@ -58051,7 +58195,7 @@ function VisionView({ onNavigateTab }) {
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "w-full h-[2px] bg-emerald-400 flex items-center justify-center",
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-[11px] font-medium text-emerald-100 bg-black/90 px-2.5 py-0.5 rounded -translate-y-4",
+														className: "text-[11px] font-semibold text-white bg-emerald-700/95 px-2.5 py-0.5 rounded-full -translate-y-4 shadow",
 														children: analysisStatus || "Analizando..."
 													})
 												})
@@ -58062,29 +58206,29 @@ function VisionView({ onNavigateTab }) {
 								staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "absolute top-3 right-3 z-20 flex items-center gap-1.5",
 									children: [showEnhancedView && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-medium bg-emerald-500 text-slate-950 px-2 py-1 rounded",
+										className: "text-[10px] font-semibold bg-emerald-600 text-white px-2 py-1 rounded-md",
 										children: "Contrastada"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => startCamera(true),
-										className: "min-h-[34px] bg-black/80 hover:bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer flex items-center gap-1.5 transition-colors",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cámara" })]
+										className: "min-h-[34px] bg-white/95 hover:bg-white text-slate-900 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm cursor-pointer flex items-center gap-1.5 transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cámara" })]
 									})]
 								})
 							]
 						}),
 						scanError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-start gap-2.5 text-xs",
+							className: "bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-start gap-2.5 text-xs",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-red-400 shrink-0 mt-0.5" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-rose-600 shrink-0 mt-0.5" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex-1 text-red-200 leading-relaxed",
+									className: "flex-1 text-rose-800 leading-relaxed",
 									children: scanError
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setScanError(null),
-									className: "text-red-300/70 hover:text-white cursor-pointer p-1",
+									className: "text-rose-400 hover:text-rose-700 cursor-pointer p-1",
 									"aria-label": "Cerrar error",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
 								})
@@ -58098,14 +58242,14 @@ function VisionView({ onNavigateTab }) {
 									type: "button",
 									onClick: () => analyzeBiometrics(),
 									disabled: analyzing || !stream && !staticImage,
-									className: "flex-1 min-h-[48px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap",
+									className: "flex-1 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-sm",
 									children: analyzing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: analysisStatus || "Analizando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear ahora" })] })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => fileInputRef.current?.click(),
-									className: "min-h-[48px] px-4 py-3 rounded-xl bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-slate-100 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
+									className: "min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									ref: fileInputRef,
@@ -58122,24 +58266,24 @@ function VisionView({ onNavigateTab }) {
 								id: "btn-toggle-turbo-mode",
 								role: "group",
 								"aria-label": "Velocidad de escaneo",
-								className: "inline-flex items-center gap-1 p-1 bg-[#07090E] rounded-lg border border-slate-800",
+								className: "inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => setSpeedMode(true),
-									className: `min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${turboMode ? "bg-emerald-500 text-slate-950 font-semibold" : "text-slate-400 hover:text-white"}`,
+									className: `min-h-[34px] px-3 py-1 text-xs font-medium rounded-lg transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${turboMode ? "bg-white text-emerald-700 font-semibold shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rápido" })]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setSpeedMode(false),
-									className: `min-h-[34px] px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${!turboMode ? "bg-slate-700 text-white font-semibold" : "text-slate-400 hover:text-white"}`,
+									className: `min-h-[34px] px-3 py-1 text-xs font-medium rounded-lg transition-all cursor-pointer whitespace-nowrap ${!turboMode ? "bg-white text-slate-900 font-semibold shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Detallado" })
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setShowAdvancedSettings((prev) => !prev),
-								className: "min-h-[36px] px-3 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap",
+								className: "min-h-[36px] px-3 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5 text-slate-400" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-3.5 h-3.5 text-slate-500" }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ajustes" }),
 									showAdvancedSettings ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
 								]
@@ -58160,49 +58304,49 @@ function VisionView({ onNavigateTab }) {
 							},
 							className: "overflow-hidden",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-[#07090E] border border-slate-800 p-4 rounded-xl space-y-4 text-xs",
+								className: "bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-4 text-xs",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-wrap items-center gap-4",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[32px]",
+												className: "flex items-center gap-2 text-slate-700 cursor-pointer select-none min-h-[32px]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													type: "checkbox",
 													checked: autoEnhance,
 													onChange: (e) => setAutoEnhance(e.target.checked),
-													className: "rounded border-slate-700 text-emerald-500 bg-[#0F141D] cursor-pointer"
+													className: "rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mejorar luz y contraste" })]
 											}),
 											biometrics?.landmarks && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "flex items-center gap-2 text-slate-300 cursor-pointer select-none min-h-[32px]",
+												className: "flex items-center gap-2 text-slate-700 cursor-pointer select-none min-h-[32px]",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													type: "checkbox",
 													checked: showMesh,
 													onChange: (e) => setShowMesh(e.target.checked),
-													className: "rounded border-slate-700 text-emerald-500 bg-[#0F141D] cursor-pointer"
+													className: "rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mostrar puntos faciales" })]
 											}),
 											preprocessedData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => setShowEnhancedView(!showEnhancedView),
-												className: "min-h-[32px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5 cursor-pointer",
+												className: "min-h-[32px] text-emerald-700 hover:text-emerald-800 font-medium flex items-center gap-1.5 cursor-pointer",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showEnhancedView ? "Ver original" : "Ver contrastada" })]
 											})
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-2 pt-3 border-t border-slate-800",
+										className: "space-y-2 pt-3 border-t border-slate-200",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex flex-wrap items-center justify-between gap-2",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-slate-300",
+													className: "text-slate-700",
 													children: [
 														"Exigencia mínima:",
 														" ",
 														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-															className: "text-emerald-400 tabular-nums",
+															className: "text-emerald-700 tabular-nums",
 															children: [Math.round(minConfidence * 100), "%"]
 														})
 													]
@@ -58226,7 +58370,7 @@ function VisionView({ onNavigateTab }) {
 														return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 															type: "button",
 															onClick: () => handleMinConfidenceChange(preset.val),
-															className: `min-h-[30px] px-2.5 py-1 rounded-md text-[11px] transition-colors cursor-pointer ${isActive ? "bg-emerald-500 text-slate-950 font-semibold" : "bg-[#0F141D] text-slate-400 hover:text-white border border-slate-800"}`,
+															className: `min-h-[30px] px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${isActive ? "bg-emerald-600 text-white" : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"}`,
 															children: preset.label
 														}, preset.val);
 													})
@@ -58246,7 +58390,7 @@ function VisionView({ onNavigateTab }) {
 														step: "0.05",
 														value: minConfidence,
 														onChange: (e) => handleMinConfidenceChange(parseFloat(e.target.value)),
-														className: "w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+														className: "w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "text-[11px] text-slate-500 tabular-nums",
@@ -58265,35 +58409,35 @@ function VisionView({ onNavigateTab }) {
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "pt-2 border-t border-slate-800 flex justify-end",
+										className: "pt-2 border-t border-slate-200 flex justify-end",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => setIsSecurityDocOpen(true),
-											className: "text-[11px] text-slate-400 hover:text-emerald-400 flex items-center gap-1.5 cursor-pointer transition-colors",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver privacidad y seguridad" })]
+											className: "text-[11px] text-slate-600 hover:text-emerald-700 flex items-center gap-1.5 cursor-pointer transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Privacidad y datos" })]
 										})
 									})
 								]
 							})
 						}) }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-4 border-t border-slate-800/80 space-y-2.5",
+							className: "pt-4 border-t border-slate-200 space-y-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs text-slate-400 block",
+								className: "text-xs text-slate-500 block",
 								children: "Probá con una foto de ejemplo:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "grid grid-cols-5 gap-2",
 								children: SAMPLE_SUBJECTS.map((sample, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => selectSample(sample),
-									className: `relative aspect-square rounded-lg overflow-hidden border transition-colors cursor-pointer group ${staticImage === sample.url ? "border-emerald-400 ring-1 ring-emerald-400/60" : "border-slate-800 hover:border-slate-600"}`,
+									className: `relative aspect-square rounded-xl overflow-hidden border transition-all cursor-pointer group ${staticImage === sample.url ? "border-emerald-600 ring-2 ring-emerald-200" : "border-slate-200 hover:border-slate-400"}`,
 									title: sample.description,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 										src: sample.url,
 										alt: sample.name,
 										className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent flex items-end p-1.5 text-left",
+										className: "absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent flex items-end p-1.5 text-left",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-[10px] text-white font-medium truncate",
 											children: sample.name
@@ -58322,28 +58466,28 @@ function VisionView({ onNavigateTab }) {
 									opacity: 0,
 									scale: .98
 								},
-								className: "bg-[#0F141D] border border-slate-800 p-6 rounded-2xl space-y-4",
+								className: "bg-white border border-slate-200 shadow-sm p-6 rounded-2xl space-y-4",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-start gap-3.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0",
+											className: "w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-5 h-5" })
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-lg font-bold text-white",
+											className: "text-lg font-bold text-slate-900",
 											children: isFilteredByConfidence ? "La foto no alcanzó la confianza mínima" : "No pudimos ver claramente un animal"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-sm text-slate-400 mt-1 leading-relaxed",
+											className: "text-sm text-slate-600 mt-1 leading-relaxed",
 											children: biometrics.detection_status || "Intentá acercar la cámara al rostro con mejor luz."
 										})] })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs text-slate-300 space-y-1.5 pt-2 border-t border-slate-800",
+										className: "text-xs text-slate-700 space-y-1.5 pt-3 border-t border-slate-200",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "font-medium text-white",
+											className: "font-semibold text-slate-900",
 											children: "Consejos rápidos:"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-											className: "list-disc list-inside text-slate-400 space-y-1",
+											className: "list-disc list-inside text-slate-600 space-y-1",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Buscá buena luz de frente, sin sombras fuertes." }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: "Centrá la cara del animal ocupando la mitad de la foto." }),
@@ -58360,7 +58504,7 @@ function VisionView({ onNavigateTab }) {
 												setBiometrics(null);
 												setTimeout(() => analyzeBiometrics(void 0, { bypassCache: true }), 80);
 											},
-											className: "min-h-[44px] bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
+											className: "min-h-[44px] bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersVertical, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bajar exigencia y reintentar" })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
@@ -58369,7 +58513,7 @@ function VisionView({ onNavigateTab }) {
 												setPreprocessedData(null);
 												setTimeout(() => analyzeBiometrics(void 0, { bypassCache: true }), 80);
 											},
-											className: "flex-1 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
+											className: "flex-1 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Volver a escanear" })]
 										})]
 									})
@@ -58388,17 +58532,17 @@ function VisionView({ onNavigateTab }) {
 								opacity: 0,
 								y: -8
 							},
-							className: "bg-[#0F141D] border border-slate-800 p-5 sm:p-6 rounded-2xl space-y-5",
+							className: "bg-white border border-slate-200 shadow-sm p-5 sm:p-6 rounded-2xl space-y-5",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex justify-between items-start gap-4 pb-4 border-b border-slate-800",
+									className: "flex justify-between items-start gap-4 pb-4 border-b border-slate-200",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "min-w-0",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400 mb-1",
+											className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mb-1",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-emerald-400 font-medium flex items-center gap-1",
+													className: "text-emerald-700 font-semibold flex items-center gap-1",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), biometrics.is_mixed_breed ? "Mestizo / Cruza" : "Raza definida"]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -58410,7 +58554,7 @@ function VisionView({ onNavigateTab }) {
 													"aria-hidden": "true",
 													children: "·"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 tabular-nums text-slate-400",
+													className: "inline-flex items-center gap-1 tabular-nums text-slate-500",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3 h-3" }),
 														(lastScanDurationMs / 1e3).toFixed(1),
@@ -58419,50 +58563,50 @@ function VisionView({ onNavigateTab }) {
 												})] })
 											]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-xl sm:text-2xl font-bold text-white tracking-tight",
+											className: "text-xl sm:text-2xl font-bold text-slate-900 tracking-tight",
 											children: biometrics.breed
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "text-right shrink-0 tabular-nums",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-2xl font-bold text-emerald-400 font-mono",
+											className: "text-2xl font-bold text-emerald-600",
 											children: [(biometrics.precision_score * 100).toFixed(0), "%"]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] text-slate-400",
-											children: "certeza"
+											className: "text-[11px] text-slate-500",
+											children: "confianza"
 										})]
 									})]
 								}),
 								registeredMatch ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
+									className: "bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-3 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-5 h-5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-5 h-5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-sm font-semibold text-white truncate",
-												children: ["Registrado como ", registeredMatch.name]
+												className: "text-sm font-semibold text-slate-900 truncate",
+												children: ["Guardado como ", registeredMatch.name]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-xs text-emerald-300/90 truncate",
-												children: ["Titular: ", registeredMatch.ownerName]
+												className: "text-xs text-emerald-800 truncate",
+												children: ["Dueño: ", registeredMatch.ownerName]
 											})]
 										})]
 									}), onNavigateTab && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => onNavigateTab("my-animals"),
-										className: "min-h-[38px] text-xs font-medium text-emerald-300 hover:text-white px-3 py-1.5 rounded-lg border border-emerald-500/30 transition-colors shrink-0 cursor-pointer",
+										className: "min-h-[38px] text-xs font-semibold text-emerald-800 bg-white hover:bg-emerald-100/50 px-3 py-1.5 rounded-lg border border-emerald-300 transition-colors shrink-0 cursor-pointer",
 										children: "Ver ficha →"
 									})]
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#07090E] rounded-xl p-4 border border-slate-800",
+									className: "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 rounded-xl p-4 border border-slate-200",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-0.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-sm font-semibold text-white",
-											children: "¿Es tu mascota o animal?"
+											className: "text-sm font-semibold text-slate-900",
+											children: "¿Es tu mascota?"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-slate-400",
-											children: "Guardalo a tu nombre con su certificado digital."
+											className: "text-xs text-slate-600",
+											children: "Guardala para anotar vacunas, peso o crear un cartel si se pierde."
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										id: "btn-claim-ownership-banner",
@@ -58470,23 +58614,64 @@ function VisionView({ onNavigateTab }) {
 										onClick: () => {
 											if (!isAuthenticated) openAuthModal();
 											else {
-												setPetCustomName(selectedSampleName ? selectedSampleName.split(" ")[0] : "Mi Mascota");
+												setPetCustomName(selectedSampleName ? selectedSampleName.split(" ")[0] : "Mi mascota");
 												setIsRegisterModalOpen(true);
 											}
 										},
-										className: "w-full sm:w-auto min-h-[42px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Registrar como mío" })]
+										className: "w-full sm:w-auto min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardar en Mis mascotas" })]
 									})]
+								}),
+								biometrics.care_guide && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Heart, { className: "w-4 h-4 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+												className: "text-sm font-bold text-emerald-950",
+												children: "Carácter y cuidados básicos"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-emerald-900",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "w-3.5 h-3.5 text-emerald-600" }),
+													"Energía: ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: biometrics.care_guide.energy_level })
+												]
+											}), biometrics.care_guide.ideal_size && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												className: "text-emerald-300",
+												children: "·"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Tamaño: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: biometrics.care_guide.ideal_size })] })] })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-slate-700 leading-relaxed",
+											children: biometrics.care_guide.temperament
+										}),
+										biometrics.care_guide.care_tips && biometrics.care_guide.care_tips.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+											className: "space-y-1.5 pt-2 border-t border-emerald-200/80",
+											children: biometrics.care_guide.care_tips.slice(0, 3).map((tip, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+												className: "text-xs text-slate-700 flex items-start gap-2 leading-snug",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-emerald-600 font-bold shrink-0",
+													children: "•"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tip })]
+											}, idx))
+										})
+									]
 								}),
 								biometrics.lineage_breakdown && biometrics.lineage_breakdown.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 									className: "space-y-3",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-											className: "text-sm font-semibold text-white",
+											className: "text-sm font-semibold text-slate-900",
 											children: biometrics.is_mixed_breed ? "Posible mezcla estimada" : "Raza identificada"
 										}),
 										biometrics.lineage_summary && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-slate-300 leading-relaxed",
+											className: "text-xs text-slate-600 leading-relaxed",
 											children: biometrics.lineage_summary
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -58496,14 +58681,14 @@ function VisionView({ onNavigateTab }) {
 												const photo = item.photoUrl || ref.photoUrl;
 												const traits = item.observable_traits || ref.typicalTraits;
 												const barColors = [
-													"bg-emerald-400",
-													"bg-cyan-400",
-													"bg-amber-400",
-													"bg-indigo-400"
+													"bg-emerald-500",
+													"bg-sky-500",
+													"bg-amber-500",
+													"bg-indigo-500"
 												];
 												const colorClass = barColors[idx % barColors.length];
 												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-start gap-3 pb-2.5 border-b border-slate-800/80 last:border-0 last:pb-0",
+													className: "flex items-start gap-3 pb-2.5 border-b border-slate-100 last:border-0 last:pb-0",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 														src: photo,
 														alt: `Referencia ${item.breed}`,
@@ -58511,22 +58696,22 @@ function VisionView({ onNavigateTab }) {
 														onError: (e) => {
 															e.currentTarget.src = shepadoodle_dog_1790366061065_default;
 														},
-														className: "w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0 bg-black"
+														className: "w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "min-w-0 flex-1 space-y-1",
 														children: [
 															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 																className: "flex items-center justify-between gap-2",
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "text-sm font-medium text-white truncate",
+																	className: "text-sm font-semibold text-slate-900 truncate",
 																	children: item.breed
 																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	className: "text-sm font-bold font-mono tabular-nums text-white shrink-0",
+																	className: "text-sm font-bold tabular-nums text-slate-900 shrink-0",
 																	children: [item.percentage, "%"]
 																})]
 															}),
 															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																className: "w-full bg-slate-800/90 h-1.5 rounded-full overflow-hidden",
+																className: "w-full bg-slate-100 h-2 rounded-full overflow-hidden",
 																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 																	initial: { width: 0 },
 																	animate: { width: `${item.percentage}%` },
@@ -58535,11 +58720,11 @@ function VisionView({ onNavigateTab }) {
 																		delay: idx * .06,
 																		ease: "easeOut"
 																	},
-																	className: `h-full ${colorClass}`
+																	className: `h-full ${colorClass} rounded-full`
 																})
 															}),
 															traits && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																className: "text-xs text-slate-400 leading-snug",
+																className: "text-xs text-slate-500 leading-snug",
 																children: traits
 															})
 														]
@@ -58550,10 +58735,10 @@ function VisionView({ onNavigateTab }) {
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-									className: "space-y-2.5 pt-3 border-t border-slate-800",
+									className: "space-y-2.5 pt-3 border-t border-slate-200",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-											className: "text-sm font-semibold text-white",
+											className: "text-sm font-semibold text-slate-900",
 											children: "Cómo lo reconocimos"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -58562,13 +58747,13 @@ function VisionView({ onNavigateTab }) {
 												className: "text-slate-500 block mb-0.5",
 												children: "Pelaje"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-200",
+												className: "text-slate-800",
 												children: biometrics.coat_pattern
 											})] }), biometrics.rhinarium_analysis && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "text-slate-500 block mb-0.5",
 												children: "Nariz / Hocico"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-200",
+												className: "text-slate-800",
 												children: biometrics.rhinarium_analysis
 											})] })]
 										}),
@@ -58578,22 +58763,22 @@ function VisionView({ onNavigateTab }) {
 												className: "text-xs text-slate-500 block mb-1.5",
 												children: "Señas únicas"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-												className: "list-disc list-inside text-xs text-slate-300 space-y-1",
+												className: "list-disc list-inside text-xs text-slate-700 space-y-1",
 												children: biometrics.unique_marks.map((mark, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: mark }, i))
 											})]
 										})
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5",
+									className: "pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-wrap items-center gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: downloadCertificate,
 											disabled: downloadingPdf,
-											className: "min-h-[42px] bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdf ? "Creando PDF..." : "Descargar PDF" })]
+											className: "min-h-[42px] bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdf ? "Creando PDF..." : "Descargar ficha PDF" })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											id: "btn-new-scan",
 											type: "button",
@@ -58602,14 +58787,14 @@ function VisionView({ onNavigateTab }) {
 												setPreprocessedData(null);
 												setLastScanDurationMs(null);
 											},
-											className: "min-h-[42px] px-3 py-2 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap",
+											className: "min-h-[42px] px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear otro" })]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => setShowTechDetails((prev) => !prev),
-										className: "min-h-[36px] text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer transition-colors",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Detalles técnicos" }), showTechDetails ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })]
+										className: "min-h-[36px] text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Más detalles" }), showTechDetails ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: showTechDetails && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
@@ -58627,23 +58812,23 @@ function VisionView({ onNavigateTab }) {
 									},
 									className: "overflow-hidden",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3 text-xs",
+										className: "bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs",
 										children: [biometrics.visual_dna_hash && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-400 block",
-												children: "Huella ADN visual (SHA-256)"
+												className: "text-slate-500 block",
+												children: "Código único de esta foto"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2 font-mono text-emerald-400 bg-[#0F141D] border border-slate-800 rounded-lg px-3 py-2",
+												className: "flex items-center justify-between gap-2 font-mono text-emerald-700 bg-white border border-slate-200 rounded-lg px-3 py-2",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "truncate select-all",
+													className: "truncate select-all text-[11px]",
 													children: biometrics.visual_dna_hash
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => copyDnaHash(biometrics.visual_dna_hash),
-													className: "text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer shrink-0",
-													children: copiedHash ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-emerald-400",
+													className: "text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer shrink-0 font-sans",
+													children: copiedHash ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-emerald-700",
 														children: "Copiado"
 													})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copiar" })] })
 												})]
@@ -58662,14 +58847,14 @@ function VisionView({ onNavigateTab }) {
 												value: biometrics.facial_geometry.snout_profile
 											}),
 											biometrics.image_quality && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
-												label: "Resolución enviada",
+												label: "Resolución",
 												value: biometrics.image_quality.resolution
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
 												label: "Nitidez / Luz",
 												value: `${biometrics.image_quality.sharpnessScore}% · ${biometrics.image_quality.brightnessScore}/255`
 											})] }),
 											biometrics.engine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MetricRow, {
-												label: "Modelo de IA",
+												label: "Modo",
 												value: biometrics.engine
 											})
 										] })]
@@ -58680,43 +58865,43 @@ function VisionView({ onNavigateTab }) {
 							initial: { opacity: 0 },
 							animate: { opacity: 1 },
 							exit: { opacity: 0 },
-							className: "bg-[#0F141D] border border-dashed border-slate-800 p-8 sm:p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]",
+							className: "bg-white border border-dashed border-slate-300 p-8 sm:p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "font-semibold text-white text-lg",
+										className: "font-bold text-slate-900 text-lg",
 										children: "Listo para identificar"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-sm text-slate-400 max-w-sm leading-relaxed",
+										className: "text-sm text-slate-600 max-w-sm leading-relaxed",
 										children: [
 											"Tocá ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Escanear ahora" }),
-											" o elegí una foto de ejemplo para ver la raza, si es cruza y sus rasgos."
+											" o elegí una foto de ejemplo para ver la raza, su carácter y cuidados básicos."
 										]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-3 gap-4 max-w-md w-full pt-2 text-xs text-slate-400",
+									className: "grid grid-cols-3 gap-4 max-w-md w-full pt-2 text-xs text-slate-600",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex flex-col items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Buena luz" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Buena luz" })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex flex-col items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Focus, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rostro centrado" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Focus, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rostro centrado" })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex flex-col items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solo 2–4 seg" })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solo 2–4 seg" })]
 										})
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => selectSample(SAMPLE_SUBJECTS[0]),
-									className: "min-h-[42px] px-4 py-2 rounded-xl bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-xs font-medium text-emerald-400 cursor-pointer transition-colors",
+									className: "min-h-[42px] px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-800 cursor-pointer transition-colors",
 									children: "Probar con un ejemplo"
 								})
 							]
@@ -58726,33 +58911,33 @@ function VisionView({ onNavigateTab }) {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				id: "banner-apacheid-live-users",
-				className: "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 pt-3 border-t border-slate-800/70 text-xs text-slate-400 tabular-nums",
+				className: "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 pt-3 border-t border-slate-200 text-xs text-slate-500 tabular-nums",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center gap-x-3 gap-y-1",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "inline-flex items-center gap-1.5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-3.5 h-3.5 text-emerald-400" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-3.5 h-3.5 text-emerald-600" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-slate-200 font-medium",
+									className: "text-slate-800 font-semibold",
 									children: liveUsersCount
 								}),
 								" ",
-								liveUsersCount === 1 ? "usuario en línea" : "usuarios en línea"
+								liveUsersCount === 1 ? "persona en línea" : "personas en línea"
 							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
-							className: "text-slate-700",
+							className: "text-slate-300",
 							children: "·"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "inline-flex items-center gap-1.5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 text-emerald-400" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 text-emerald-600" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-slate-200 font-medium",
+									className: "text-slate-800 font-semibold",
 									children: totalProcessedAnimals.toLocaleString()
 								}),
 								" ",
@@ -58761,22 +58946,22 @@ function VisionView({ onNavigateTab }) {
 						}),
 						topScanningCountry && topScanningCountry.totalScans > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
-							className: "text-slate-700",
+							className: "text-slate-300",
 							children: "·"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["País líder: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-							className: "text-slate-200 font-medium",
+							className: "text-slate-800 font-semibold",
 							children: topScanningCountry.name
 						})] })] })
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setIsSecurityDocOpen(true),
-					className: "text-xs text-slate-500 hover:text-emerald-400 flex items-center gap-1 cursor-pointer transition-colors",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Privacidad y seguridad" })]
+					className: "text-xs text-slate-500 hover:text-emerald-700 flex items-center gap-1 cursor-pointer transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Privacidad y datos" })]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: isRegisterModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80",
+				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "absolute inset-0",
 					onClick: () => {
@@ -58802,41 +58987,31 @@ function VisionView({ onNavigateTab }) {
 						scale: .96,
 						y: 12
 					},
-					className: "relative w-full max-w-lg bg-[#0F141D] border border-slate-800 rounded-2xl p-6 shadow-2xl z-10 space-y-5 overflow-hidden",
+					className: "relative w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 shadow-xl z-10 space-y-5 max-h-[92vh] overflow-y-auto",
 					children: newlyRegisteredPet ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "text-center space-y-4 py-2",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-14 h-14 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto",
+								className: "w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-8 h-8" })
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-								className: "text-xl font-bold text-white",
+								className: "text-xl font-bold text-slate-900",
 								children: [
 									"\"",
 									newlyRegisteredPet.name,
-									"\" quedó registrado"
+									"\" ya está en tus mascotas"
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "text-xs text-slate-400 mt-1 max-w-sm mx-auto",
+								className: "text-xs text-slate-600 mt-1 max-w-sm mx-auto leading-relaxed",
 								children: [
-									"Ya podés consultarlo y descargar su ficha en ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mis Animales" }),
-									"."
+									"Desde ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mis mascotas" }),
+									" podés editar su foto, cargar vacunas o generar un cartel si se pierde."
 								]
 							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 text-left space-y-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs text-emerald-400 font-medium block",
-									children: "Código de titularidad"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-mono text-xs font-semibold text-white bg-[#0F141D] border border-slate-800 p-2.5 rounded-lg select-all break-all",
-									children: newlyRegisteredPet.customOwnershipHash
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col sm:flex-row gap-3 pt-1",
+								className: "flex flex-col sm:flex-row gap-3 pt-2",
 								children: [onNavigateTab && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => {
@@ -58844,15 +59019,15 @@ function VisionView({ onNavigateTab }) {
 										setNewlyRegisteredPet(null);
 										onNavigateTab("my-animals");
 									},
-									className: "w-full min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver en Mis Animales" })]
+									className: "w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver en Mis mascotas" })]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => {
 										setIsRegisterModalOpen(false);
 										setNewlyRegisteredPet(null);
 									},
-									className: "w-full min-h-[44px] bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl font-semibold text-xs cursor-pointer transition-colors",
+									className: "w-full min-h-[44px] bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 py-2.5 rounded-xl font-semibold text-xs cursor-pointer transition-colors",
 									children: "Cerrar"
 								})]
 							})
@@ -58862,47 +59037,47 @@ function VisionView({ onNavigateTab }) {
 						className: "space-y-4",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between pb-3 border-b border-slate-800",
+								className: "flex items-center justify-between pb-3 border-b border-slate-200",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "text-base font-bold text-white",
-										children: "Registrar animal a tu nombre"
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "w-5 h-5 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "text-base font-bold text-slate-900",
+										children: "Guardar en Mis mascotas"
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setIsRegisterModalOpen(false),
-									className: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
+									className: "p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
 								})]
 							}),
 							registerError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300 text-xs",
+								className: "p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs",
 								children: registerError
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-3 bg-[#07090E] border border-slate-800 p-3 rounded-xl",
+								className: "flex items-center gap-3 bg-slate-50 border border-slate-200 p-3 rounded-xl",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 									src: currentDisplayImage || staticImage || shepadoodle_dog_1790366061065_default,
-									alt: "Foto del animal",
-									className: "w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0"
+									alt: "Foto de la mascota",
+									className: "w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-semibold text-white truncate",
-										children: biometrics?.breed || "Canino"
+										className: "text-sm font-semibold text-slate-900 truncate",
+										children: biometrics?.breed || "Mascota"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs text-slate-400 truncate",
-										children: ["Titular: ", user.name || user.email]
+										className: "text-xs text-slate-500 truncate",
+										children: ["Dueño: ", user.name || user.email]
 									})]
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "text-xs font-semibold text-slate-200 block",
-									children: ["Nombre del animal ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-emerald-400",
+									className: "text-xs font-semibold text-slate-700 block",
+									children: ["Nombre de tu mascota ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-rose-500",
 										children: "*"
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -58910,8 +59085,49 @@ function VisionView({ onNavigateTab }) {
 									required: true,
 									value: petCustomName,
 									onChange: (e) => setPetCustomName(e.target.value),
-									placeholder: "Ej. Apache, Luna, Toby",
-									className: "w-full min-h-[42px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition-colors"
+									placeholder: "Ej. Luna, Toby, Apache",
+									className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium text-slate-700 block",
+										children: "Edad (opcional)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: petAge,
+										onChange: (e) => setPetAge(e.target.value),
+										placeholder: "Ej. 3 años",
+										className: "w-full min-h-[40px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium text-slate-700 block",
+										children: "Peso (opcional)"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: petWeight,
+										onChange: (e) => setPetWeight(e.target.value),
+										placeholder: "Ej. 14 kg",
+										className: "w-full min-h-[40px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
+									})]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium text-slate-700 block",
+									children: "Vacunas / salud (opcional)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: petVaccines,
+									onChange: (e) => setPetVaccines(e.target.value),
+									placeholder: "Ej. Antirrábica al día · Séxtuple 03/2026",
+									className: "w-full min-h-[40px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -58919,26 +59135,26 @@ function VisionView({ onNavigateTab }) {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "text-xs text-slate-300 block",
-										children: "Microchip (opcional)"
+										className: "text-xs font-medium text-slate-700 block",
+										children: "Chip o chapita (opcional)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
 										value: petMicrochip,
 										onChange: (e) => setPetMicrochip(e.target.value),
 										placeholder: "Ej. 982000412",
-										className: "w-full min-h-[40px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none font-mono"
+										className: "w-full min-h-[40px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "space-y-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-										className: "text-xs text-slate-300 block",
+										className: "text-xs font-medium text-slate-700 block",
 										children: "Notas o señas (opcional)"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										type: "text",
 										value: petNotes,
 										onChange: (e) => setPetNotes(e.target.value),
 										placeholder: "Ej. Mancha en oreja",
-										className: "w-full min-h-[40px] bg-[#07090E] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none"
+										className: "w-full min-h-[40px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
 									})]
 								})]
 							}),
@@ -58947,13 +59163,13 @@ function VisionView({ onNavigateTab }) {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setIsRegisterModalOpen(false),
-									className: "w-1/3 min-h-[44px] bg-slate-800 hover:bg-slate-700 text-slate-200 py-2.5 rounded-xl font-semibold text-xs transition-colors cursor-pointer",
+									className: "w-1/3 min-h-[44px] bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 py-2.5 rounded-xl font-semibold text-xs transition-colors cursor-pointer",
 									children: "Cancelar"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
 									disabled: isSubmittingOwnership,
-									className: "w-2/3 min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50",
-									children: isSubmittingOwnership ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardar registro" })] })
+									className: "w-2/3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50",
+									children: isSubmittingOwnership ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardar mascota" })] })
 								})]
 							})
 						]
@@ -58961,7 +59177,7 @@ function VisionView({ onNavigateTab }) {
 				})]
 			}) }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: isSecurityDocOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80",
+				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 					initial: {
 						opacity: 0,
@@ -58975,64 +59191,49 @@ function VisionView({ onNavigateTab }) {
 						opacity: 0,
 						scale: .96
 					},
-					className: "bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative",
+					className: "bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col shadow-xl relative",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-5 border-b border-slate-800 flex items-center justify-between bg-[#07090E]/70",
+							className: "p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-5 h-5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-base font-bold text-white",
-									children: "Privacidad y seguridad"
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-5 h-5 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-base font-bold text-slate-900",
+									children: "Privacidad y cuidado de datos"
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setIsSecurityDocOpen(false),
-								className: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
+								className: "p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-6 overflow-y-auto space-y-4 text-sm text-slate-300 leading-relaxed",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-								className: "list-disc list-inside text-xs text-slate-300 space-y-2",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+								className: "list-disc list-inside text-xs text-slate-600 space-y-2.5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "text-white",
-										children: "Procesamiento en servidor:"
-									}), " Las fotos se analizan a través del servidor sin exponer claves en tu navegador."] }),
+										className: "text-slate-900",
+										children: "Tus fotos están cuidadas:"
+									}), " se analizan de forma privada desde nuestro servidor para identificar la raza y rasgos de tu mascota."] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "text-white",
-										children: "Huella única (SHA-256):"
-									}), " Cada animal registrado recibe un código firmado asociado a tu cuenta."] }),
+										className: "text-slate-900",
+										children: "Control total:"
+									}), " podés editar el nombre, la foto, las notas de salud o borrar cualquiera de tus mascotas cuando quieras."] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "text-white",
-										children: "Compilación optimizada:"
-									}), " El código publicado se entrega minificado para cargar más rápido y proteger la lógica."] })
+										className: "text-slate-900",
+										children: "Información orientativa:"
+									}), " los datos de raza y cuidados básicos son una guía general; ante dudas médicas consultá siempre a tu veterinario."] })
 								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "border border-slate-800 rounded-xl p-4 bg-[#07090E] flex items-center justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-semibold text-white",
-									children: "Documento técnico completo"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[11px] text-slate-400",
-									children: "Especificación detallada de arquitectura y despliegue."
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-									href: "/docs/SECURITY_DOCUMENTATION.md",
-									target: "_blank",
-									rel: "noopener noreferrer",
-									className: "min-h-[38px] px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors shrink-0 flex items-center",
-									children: "Abrir"
-								})]
-							})]
+							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "p-4 border-t border-slate-800 bg-[#07090E]/70 flex items-center justify-end",
+							className: "p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setIsSecurityDocOpen(false),
-								className: "min-h-[40px] px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs transition-colors cursor-pointer",
+								className: "min-h-[40px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer",
 								children: "Entendido"
 							})
 						})
@@ -59044,12 +59245,12 @@ function VisionView({ onNavigateTab }) {
 }
 function MetricRow({ label, value }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex justify-between items-center py-1.5 border-b border-slate-800/80 last:border-0 gap-4",
+		className: "flex justify-between items-center py-1.5 border-b border-slate-200/80 last:border-0 gap-4",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-xs text-slate-400",
+			className: "text-xs text-slate-500",
 			children: label
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-xs font-medium text-slate-100 text-right tabular-nums",
+			className: "text-xs font-medium text-slate-900 text-right tabular-nums",
 			children: value
 		})]
 	});
@@ -59950,63 +60151,140 @@ function RecommendationsView({ onNavigateTab }) {
 }
 //#endregion
 //#region src/components/MyAnimalsView.tsx
-var GoogleIcon$1 = ({ className = "w-4 h-4" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-	className,
-	viewBox: "0 0 24 24",
-	children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-			fill: "#4285F4",
-			d: "M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-			fill: "#34A853",
-			d: "M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-			fill: "#FBBC05",
-			d: "M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.15 0 9.92 0 12s.45 3.85 1.24 5.42l4.04-3.15z"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-			fill: "#EA4335",
-			d: "M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-		})
-	]
-});
+async function compressPetPhoto(file) {
+	const dataUrl = await new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(String(reader.result || ""));
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("No se pudo leer la imagen."));
+		reader.readAsDataURL(file);
+	});
+	return await new Promise((resolve) => {
+		const img = new Image();
+		img.crossOrigin = "anonymous";
+		img.onload = () => {
+			const ratio = Math.min(1, 640 / Math.max(img.width, img.height));
+			const w = Math.max(1, Math.round(img.width * ratio));
+			const h = Math.max(1, Math.round(img.height * ratio));
+			const canvas = document.createElement("canvas");
+			canvas.width = w;
+			canvas.height = h;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) {
+				resolve(dataUrl);
+				return;
+			}
+			ctx.drawImage(img, 0, 0, w, h);
+			resolve(canvas.toDataURL("image/jpeg", .8));
+		};
+		img.onerror = () => resolve(dataUrl);
+		img.src = dataUrl;
+	});
+}
+async function loadImageDataUrlForPdf(src) {
+	if (!src) return null;
+	if (src.startsWith("data:image/jpeg") || src.startsWith("data:image/png")) return src;
+	return await new Promise((resolve) => {
+		const img = new Image();
+		img.crossOrigin = "anonymous";
+		img.onload = () => {
+			try {
+				const ratio = Math.min(1, 700 / Math.max(img.width, img.height));
+				const w = Math.max(1, Math.round(img.width * ratio));
+				const h = Math.max(1, Math.round(img.height * ratio));
+				const canvas = document.createElement("canvas");
+				canvas.width = w;
+				canvas.height = h;
+				const ctx = canvas.getContext("2d");
+				if (!ctx) {
+					resolve(null);
+					return;
+				}
+				ctx.fillStyle = "#ffffff";
+				ctx.fillRect(0, 0, w, h);
+				ctx.drawImage(img, 0, 0, w, h);
+				resolve(canvas.toDataURL("image/jpeg", .85));
+			} catch {
+				resolve(null);
+			}
+		};
+		img.onerror = () => resolve(null);
+		img.src = src;
+	});
+}
 function MyAnimalsView({ onNavigateToScanner }) {
-	const { user, isAuthenticated, registeredAnimals, deleteRegisteredAnimal, regenerateApiKey, openAuthModal, linkGoogleAccount } = useAuth();
-	const [showApiKey, setShowApiKey] = (0, import_react.useState)(false);
-	const [copiedKey, setCopiedKey] = (0, import_react.useState)(false);
-	const [copiedHashId, setCopiedHashId] = (0, import_react.useState)(null);
-	const [isRegeneratingKey, setIsRegeneratingKey] = (0, import_react.useState)(false);
-	const [selectedAnimalForCert, setSelectedAnimalForCert] = (0, import_react.useState)(null);
+	const { user, isAuthenticated, registeredAnimals, updateRegisteredAnimal, deleteRegisteredAnimal, openAuthModal } = useAuth();
+	const photoInputRef = (0, import_react.useRef)(null);
 	const [deletingId, setDeletingId] = (0, import_react.useState)(null);
 	const [confirmDeleteId, setConfirmDeleteId] = (0, import_react.useState)(null);
-	const [confirmRegenerate, setConfirmRegenerate] = (0, import_react.useState)(false);
 	const [downloadingPdfId, setDownloadingPdfId] = (0, import_react.useState)(null);
-	const [isLinkGoogleModalOpen, setIsLinkGoogleModalOpen] = (0, import_react.useState)(false);
-	const [isLinkingGoogle, setIsLinkingGoogle] = (0, import_react.useState)(false);
-	const [linkFeedbackMsg, setLinkFeedbackMsg] = (0, import_react.useState)(null);
-	const copyApiKey = () => {
-		if (!user.apiKey) return;
-		navigator.clipboard.writeText(user.apiKey);
-		setCopiedKey(true);
-		setTimeout(() => setCopiedKey(false), 2e3);
+	const [savedToast, setSavedToast] = (0, import_react.useState)(null);
+	const [editingAnimal, setEditingAnimal] = (0, import_react.useState)(null);
+	const [editName, setEditName] = (0, import_react.useState)("");
+	const [editPhoto, setEditPhoto] = (0, import_react.useState)("");
+	const [editAge, setEditAge] = (0, import_react.useState)("");
+	const [editWeight, setEditWeight] = (0, import_react.useState)("");
+	const [editVaccines, setEditVaccines] = (0, import_react.useState)("");
+	const [editMicrochip, setEditMicrochip] = (0, import_react.useState)("");
+	const [editNotes, setEditNotes] = (0, import_react.useState)("");
+	const [isSavingEdit, setIsSavingEdit] = (0, import_react.useState)(false);
+	const [editError, setEditError] = (0, import_react.useState)(null);
+	const [posterAnimal, setPosterAnimal] = (0, import_react.useState)(null);
+	const [posterPhone, setPosterPhone] = (0, import_react.useState)("");
+	const [posterZone, setPosterZone] = (0, import_react.useState)("");
+	const [posterMessage, setPosterMessage] = (0, import_react.useState)("");
+	const [isGeneratingPoster, setIsGeneratingPoster] = (0, import_react.useState)(false);
+	const showToast = (msg) => {
+		setSavedToast(msg);
+		setTimeout(() => setSavedToast(null), 2600);
 	};
-	const copyHash = (hash, id) => {
-		navigator.clipboard.writeText(hash);
-		setCopiedHashId(id);
-		setTimeout(() => setCopiedHashId(null), 2e3);
+	const openEditModal = (animal) => {
+		setEditingAnimal(animal);
+		setEditName(animal.name);
+		setEditPhoto(animal.photoUrl || shepadoodle_dog_1790366061065_default);
+		setEditAge(animal.age || "");
+		setEditWeight(animal.weight || "");
+		setEditVaccines(animal.vaccines || "");
+		setEditMicrochip(animal.microchipId || "");
+		setEditNotes(animal.notes || "");
+		setEditError(null);
 	};
-	const handleRegenerateKey = async () => {
-		if (!confirmRegenerate) {
-			setConfirmRegenerate(true);
-			setTimeout(() => setConfirmRegenerate(false), 4e3);
+	const handleEditPhotoSelect = async (e) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+		try {
+			const compressed = await compressPetPhoto(file);
+			setEditPhoto(compressed);
+		} catch {
+			setEditError("No pudimos cargar esa foto. Probá con otra imagen.");
+		}
+		e.target.value = "";
+	};
+	const handleSaveEdit = async (e) => {
+		e.preventDefault();
+		if (!editingAnimal) return;
+		if (!editName.trim()) {
+			setEditError("Escribí el nombre de tu mascota.");
 			return;
 		}
-		setConfirmRegenerate(false);
-		setIsRegeneratingKey(true);
-		await regenerateApiKey();
-		setIsRegeneratingKey(false);
+		setIsSavingEdit(true);
+		setEditError(null);
+		try {
+			await updateRegisteredAnimal(editingAnimal.id, {
+				name: editName.trim(),
+				photoUrl: editPhoto,
+				age: editAge,
+				weight: editWeight,
+				vaccines: editVaccines,
+				microchipId: editMicrochip,
+				notes: editNotes
+			});
+			setEditingAnimal(null);
+			showToast(`Guardamos los datos de ${editName.trim()}.`);
+		} catch (err) {
+			setEditError(err?.message || "No se pudieron guardar los cambios.");
+		} finally {
+			setIsSavingEdit(false);
+		}
 	};
 	const handleDelete = async (animal) => {
 		if (confirmDeleteId !== animal.id) {
@@ -60020,8 +60298,109 @@ function MyAnimalsView({ onNavigateToScanner }) {
 		setDeletingId(animal.id);
 		await deleteRegisteredAnimal(animal.id);
 		setDeletingId(null);
+		showToast(`${animal.name} se eliminó de tu lista.`);
 	};
-	const downloadOwnershipCertificate = (animal) => {
+	const openPosterModal = (animal) => {
+		setPosterAnimal(animal);
+		setPosterPhone(user?.phoneNumber || "");
+		setPosterZone("");
+		setPosterMessage("Es muy amigable. Si lo ves, por favor llamanos o escribinos por WhatsApp.");
+	};
+	const generateLostPetPosterPdf = async (e) => {
+		e.preventDefault();
+		if (!posterAnimal) return;
+		setIsGeneratingPoster(true);
+		try {
+			const doc = new E({
+				orientation: "portrait",
+				unit: "mm",
+				format: "a4"
+			});
+			const pageW = 210;
+			doc.setFillColor(220, 38, 38);
+			doc.rect(0, 0, pageW, 38, "F");
+			doc.setTextColor(255, 255, 255);
+			doc.setFont("helvetica", "bold");
+			doc.setFontSize(34);
+			doc.text("¡MASCOTA PERDIDA!", pageW / 2, 22, { align: "center" });
+			doc.setFontSize(13);
+			doc.setFont("helvetica", "normal");
+			doc.text("Ayudanos a que vuelva a casa", pageW / 2, 31, { align: "center" });
+			doc.setTextColor(15, 23, 42);
+			doc.setFont("helvetica", "bold");
+			doc.setFontSize(30);
+			doc.text(posterAnimal.name.toUpperCase(), pageW / 2, 54, { align: "center" });
+			doc.setFontSize(13);
+			doc.setTextColor(71, 85, 105);
+			doc.setFont("helvetica", "normal");
+			doc.text(posterAnimal.breed || "Mascota", pageW / 2, 62, { align: "center" });
+			const imgData = await loadImageDataUrlForPdf(posterAnimal.photoUrl || shepadoodle_dog_1790366061065_default);
+			if (imgData) {
+				doc.setFillColor(241, 245, 249);
+				doc.roundedRect(35, 70, 140, 105, 4, 4, "F");
+				const fmt = imgData.startsWith("data:image/png") ? "PNG" : "JPEG";
+				doc.addImage(imgData, fmt, 38, 73, 134, 99, void 0, "FAST");
+			}
+			let y = 188;
+			doc.setTextColor(15, 23, 42);
+			const details = [];
+			if (posterAnimal.age) details.push(`Edad: ${posterAnimal.age}`);
+			if (posterAnimal.weight) details.push(`Peso: ${posterAnimal.weight}`);
+			if (posterAnimal.microchipId) details.push(`Chapita / Chip: ${posterAnimal.microchipId}`);
+			if (details.length > 0) {
+				doc.setFont("helvetica", "bold");
+				doc.setFontSize(12);
+				doc.text(details.join("   ·   "), pageW / 2, y, { align: "center" });
+				y += 10;
+			}
+			if (posterAnimal.uniqueMarks && posterAnimal.uniqueMarks.length > 0) {
+				doc.setFont("helvetica", "normal");
+				doc.setFontSize(11);
+				doc.setTextColor(51, 65, 85);
+				const marksText = `Señas particulares: ${posterAnimal.uniqueMarks.slice(0, 3).join(", ")}`;
+				const wrappedMarks = doc.splitTextToSize(marksText, 165);
+				doc.text(wrappedMarks, pageW / 2, y, { align: "center" });
+				y += wrappedMarks.length * 6 + 4;
+			}
+			if (posterZone.trim()) {
+				doc.setFont("helvetica", "bold");
+				doc.setFontSize(13);
+				doc.setTextColor(180, 83, 9);
+				doc.text(`Visto por última vez: ${posterZone.trim()}`, pageW / 2, y, { align: "center" });
+				y += 10;
+			}
+			if (posterMessage.trim()) {
+				doc.setFont("helvetica", "normal");
+				doc.setFontSize(12);
+				doc.setTextColor(51, 65, 85);
+				const wrappedMsg = doc.splitTextToSize(posterMessage.trim(), 165);
+				doc.text(wrappedMsg, pageW / 2, y, { align: "center" });
+				y += wrappedMsg.length * 6 + 6;
+			}
+			const boxY = Math.max(y, 232);
+			doc.setFillColor(16, 185, 129);
+			doc.roundedRect(20, boxY, 170, 36, 4, 4, "F");
+			doc.setTextColor(255, 255, 255);
+			doc.setFont("helvetica", "bold");
+			doc.setFontSize(13);
+			doc.text("SI LO VISTE, LLAMÁ O ESCRIBÍ A:", pageW / 2, boxY + 11, { align: "center" });
+			doc.setFontSize(26);
+			doc.text(posterPhone.trim() || user?.email || "Contacto del dueño", pageW / 2, boxY + 26, { align: "center" });
+			doc.setFontSize(9);
+			doc.setTextColor(148, 163, 184);
+			doc.setFont("helvetica", "normal");
+			doc.text(`Cartel generado con ApacheID · ${(/* @__PURE__ */ new Date()).toLocaleDateString("es-AR")}`, pageW / 2, 286, { align: "center" });
+			const safeName = posterAnimal.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+			doc.save(`cartel_perdida_${safeName || "mascota"}.pdf`);
+			setPosterAnimal(null);
+			showToast(`Cartel PDF de ${posterAnimal.name} descargado.`);
+		} catch {
+			showToast("No pudimos generar el cartel PDF. Intentá nuevamente.");
+		} finally {
+			setIsGeneratingPoster(false);
+		}
+	};
+	const downloadPetSheetPdf = async (animal) => {
 		setDownloadingPdfId(animal.id);
 		try {
 			const doc = new E({
@@ -60029,106 +60408,56 @@ function MyAnimalsView({ onNavigateToScanner }) {
 				unit: "mm",
 				format: "a4"
 			});
-			doc.setFillColor(10, 15, 20);
-			doc.rect(0, 0, 210, 297, "F");
-			doc.setDrawColor(16, 185, 129);
-			doc.setLineWidth(1.8);
-			doc.rect(12, 12, 186, 273);
-			doc.setDrawColor(30, 41, 59);
-			doc.setLineWidth(.5);
-			doc.rect(15, 15, 180, 267);
-			const personId = (user?.identificationNumber || animal.ownerId.replace("usr_", "")).trim();
-			const animalIndex = registeredAnimals.findIndex((a) => a.id === animal.id) + 1 || 1;
-			const safePetName = animal.name.trim().toUpperCase().replace(/\s+/g, "_");
-			const certNumber = animal.certificateNumber || `${personId}/${animalIndex}/${safePetName}`;
-			doc.setTextColor(16, 185, 129);
-			doc.setFontSize(18);
-			doc.text("CERTIFICADO OFICIAL DE TITULARIDAD", 22, 27);
-			doc.setTextColor(200, 200, 200);
-			doc.setFontSize(8.5);
-			doc.text("RED DE SEGURIDAD BIOMÉTRICA & PROTECCIÓN ANIMAL • SECOND BIT NEXUS", 22, 33);
-			doc.setTextColor(56, 189, 248);
-			doc.setFontSize(9.5);
-			doc.text(`N° OFICIAL DE CERTIFICADO: ${certNumber}`, 22, 38);
-			doc.setTextColor(160, 175, 190);
-			doc.setFontSize(7.5);
-			doc.text(`HASH DE PROPIEDAD: ${animal.customOwnershipHash}`, 22, 43);
-			doc.setDrawColor(16, 185, 129);
-			doc.setLineWidth(.8);
-			doc.line(22, 46, 188, 46);
-			doc.setFillColor(18, 24, 32);
-			doc.roundedRect(22, 50, 166, 27, 2, 2, "F");
+			const pageW = 210;
+			doc.setFillColor(5, 150, 105);
+			doc.rect(0, 0, pageW, 28, "F");
 			doc.setTextColor(255, 255, 255);
-			doc.setFontSize(10.5);
-			doc.text("DECLARACIÓN OFICIAL DE DOMINIO Y PROPIEDAD DIGITAL:", 27, 58);
-			doc.setTextColor(16, 185, 129);
+			doc.setFont("helvetica", "bold");
+			doc.setFontSize(20);
+			doc.text(`Ficha de ${animal.name}`, 18, 18);
 			doc.setFontSize(10);
-			doc.text(`Se certifica que el animal "${animal.name.toUpperCase()}" (${animal.breed})`, 27, 64);
-			doc.setTextColor(200, 210, 220);
-			doc.setFontSize(8.5);
-			const ownerDniText = user?.identificationNumber ? ` • DNI: ${user.identificationNumber}` : "";
-			doc.text(`es propiedad exclusiva y acreditada de ${animal.ownerName}${ownerDniText} (${animal.ownerEmail}).`, 27, 71);
-			doc.setFillColor(18, 24, 32);
-			doc.roundedRect(22, 80, 166, 75, 2, 2, "F");
-			try {
-				if (animal.photoUrl && (animal.photoUrl.startsWith("data:image") || animal.photoUrl.startsWith("/"))) {
-					doc.addImage(animal.photoUrl, "JPEG", 132, 83, 50, 50);
-					doc.setDrawColor(16, 185, 129);
-					doc.setLineWidth(.6);
-					doc.rect(132, 83, 50, 50);
-					doc.setTextColor(16, 185, 129);
-					doc.setFontSize(6.5);
-					doc.text("FOTOGRAMA REGISTRADO", 134, 137);
-				}
-			} catch {}
-			doc.setTextColor(255, 255, 255);
-			doc.setFontSize(14);
-			doc.text(animal.name, 28, 88);
-			doc.setTextColor(16, 185, 129);
-			doc.setFontSize(9);
-			doc.text(`Raza / Clasificación: ${animal.breed}`, 28, 95);
-			doc.text(`Tipo: ${animal.isMixedBreed ? "Ejemplar Cruza / Mestizo" : "Raza Pura Definida"}`, 28, 101);
-			doc.setTextColor(180, 190, 200);
-			doc.setFontSize(8.5);
-			if (animal.microchipId) doc.text(`Microchip ID: ${animal.microchipId}`, 28, 107);
-			doc.text(`Fecha y Hora de Registro: ${new Date(animal.registeredAt).toLocaleString()}`, 28, 113);
-			doc.text(`ADN Visual Hash: ${animal.visualDnaHash || "0xREGISTRADO"}`, 28, 119);
-			if (animal.notes) doc.text(`Notas del Dueño: ${animal.notes.slice(0, 45)}`, 28, 125);
-			if (animal.lineageBreakdown && animal.lineageBreakdown.length > 0) {
-				doc.setFillColor(18, 24, 32);
-				doc.roundedRect(22, 158, 166, 42, 2, 2, "F");
-				doc.setTextColor(16, 185, 129);
-				doc.setFontSize(10);
-				doc.text("COMPOSICIÓN DE LINAJE & CRUZA VERIFICADA (IA):", 28, 167);
-				let lineY = 174;
-				animal.lineageBreakdown.slice(0, 3).forEach((item) => {
-					doc.setTextColor(255, 255, 255);
-					doc.setFontSize(8.5);
-					doc.text(`• ${item.breed}: ${item.percentage}%`, 28, lineY);
-					lineY += 6;
-				});
+			doc.setFont("helvetica", "normal");
+			doc.text("ApacheID · Cuaderno de mascota", 192, 18, { align: "right" });
+			const imgData = await loadImageDataUrlForPdf(animal.photoUrl || shepadoodle_dog_1790366061065_default);
+			if (imgData) {
+				const fmt = imgData.startsWith("data:image/png") ? "PNG" : "JPEG";
+				doc.addImage(imgData, fmt, 18, 38, 60, 48, void 0, "FAST");
 			}
-			doc.setFillColor(16, 185, 129);
-			doc.roundedRect(22, 206, 166, 32, 2, 2, "F");
-			doc.setTextColor(0, 0, 0);
-			doc.setFontSize(8.5);
-			doc.text("HASH CRIPTOGRÁFICO ÚNICO E INMUTABLE DE TITULARIDAD:", 28, 214);
+			doc.setTextColor(15, 23, 42);
+			doc.setFont("helvetica", "bold");
+			doc.setFontSize(15);
+			doc.text(animal.name, 86, 46);
+			doc.setFont("helvetica", "normal");
 			doc.setFontSize(11);
-			doc.text(animal.customOwnershipHash, 28, 222);
-			doc.setFontSize(7.5);
-			doc.text(`Firma Digital HMAC emitida con API Key de Usuario: ${animal.signature || "FIRMADO_OK"}`, 28, 229);
-			doc.text(`ID Titular: ${animal.ownerId} • N° Identificación (DNI): ${personId} • Email: ${animal.ownerEmail}`, 28, 234);
-			doc.setTextColor(120, 130, 140);
-			doc.setFontSize(7.5);
-			doc.text("Certificado digital expedido conforme a las medidas de seguridad y verificación biométrica ApacheID de Second Bit.", 22, 258);
-			doc.text(`Identificador de Archivo Oficial: ${certNumber} • Validable en la Red Nexus de ApacheID.`, 22, 263);
-			doc.setTextColor(16, 185, 129);
-			doc.setFontSize(7);
-			doc.text("Propiedad intelectual HUAPI Rodríguez • @huapirodriguez (fundador SecondBit)", 22, 269);
-			const cleanFileName = certNumber.replace(/[\/\\?%*:|"<>]/g, "_");
-			doc.save(`Certificado_${cleanFileName}.pdf`);
-		} catch (e) {
-			console.error("Error generando certificado PDF:", e);
+			doc.setTextColor(71, 85, 105);
+			doc.text(`Raza / Cruza: ${animal.breed || "Sin especificar"}`, 86, 54);
+			doc.text(`Dueño/a: ${animal.ownerName || user?.name || "Sin especificar"}`, 86, 62);
+			if (animal.age) doc.text(`Edad: ${animal.age}`, 86, 70);
+			if (animal.weight) doc.text(`Peso: ${animal.weight}`, 86, 78);
+			let y = 100;
+			const writeSection = (title, body) => {
+				doc.setFont("helvetica", "bold");
+				doc.setFontSize(12);
+				doc.setTextColor(5, 150, 105);
+				doc.text(title, 18, y);
+				y += 6;
+				doc.setFont("helvetica", "normal");
+				doc.setFontSize(11);
+				doc.setTextColor(30, 41, 59);
+				const lines = doc.splitTextToSize(body, 174);
+				doc.text(lines, 18, y);
+				y += lines.length * 6 + 8;
+			};
+			writeSection("Vacunas y salud", animal.vaccines || "Sin vacunas cargadas todavía.");
+			if (animal.microchipId) writeSection("Chip o chapita", animal.microchipId);
+			if (animal.uniqueMarks && animal.uniqueMarks.length > 0) writeSection("Señas particulares", animal.uniqueMarks.join(" · "));
+			if (animal.notes) writeSection("Notas y cuidados", animal.notes);
+			doc.setFontSize(9);
+			doc.setTextColor(148, 163, 184);
+			doc.text(`Fecha de emisión: ${(/* @__PURE__ */ new Date()).toLocaleDateString("es-AR")} · ApacheID`, pageW / 2, 285, { align: "center" });
+			const safeName = animal.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+			doc.save(`ficha_${safeName || "mascota"}.pdf`);
+			showToast(`Ficha PDF de ${animal.name} descargada.`);
 		} finally {
 			setDownloadingPdfId(null);
 		}
@@ -60136,7 +60465,7 @@ function MyAnimalsView({ onNavigateToScanner }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 		initial: {
 			opacity: 0,
-			y: 10
+			y: 8
 		},
 		animate: {
 			opacity: 1,
@@ -60144,515 +60473,187 @@ function MyAnimalsView({ onNavigateToScanner }) {
 		},
 		exit: {
 			opacity: 0,
-			y: -10
+			y: -8
 		},
-		className: "max-w-7xl mx-auto space-y-6",
+		className: "space-y-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-[#0F141D] border border-slate-800 rounded-2xl p-5 md:p-6 space-y-5",
+				className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl sm:text-3xl font-bold tracking-tight text-slate-900",
+					children: "Mis mascotas"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-sm text-slate-600 mt-1",
+					children: "Guardá la foto, edad, peso y vacunas de cada mascota, o armá un cartel si se pierde."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					id: "btn-my-animals-scan",
+					type: "button",
+					onClick: onNavigateToScanner,
+					className: "min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-sm",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear mascota" })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: savedToast && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+				initial: {
+					opacity: 0,
+					y: -6
+				},
+				animate: {
+					opacity: 1,
+					y: 0
+				},
+				exit: {
+					opacity: 0,
+					y: -6
+				},
+				className: "flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm font-medium",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: savedToast })]
+			}) }),
+			!isAuthenticated && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-800",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[11px] font-mono uppercase tracking-[0.14em] text-emerald-400 font-semibold mb-1",
-							children: "Titularidad Biométrica y Credenciales"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-2xl font-bold text-white tracking-tight",
-							children: "Mis Animales Registrados"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed",
-							children: "Cada ejemplar registrado recibe un hash propio e inviolable firmado digitalmente con tu API Key personal."
-						})
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					className: "space-y-0.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-sm font-semibold text-slate-900",
+						children: "Iniciá sesión para no perder tus fichas"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-600",
+						children: "Con tu cuenta podés guardar tus mascotas y acceder desde cualquier dispositivo."
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: openAuthModal,
+					className: "min-h-[42px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogIn, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Iniciar sesión" })]
+				})]
+			}),
+			registeredAnimals.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "w-7 h-7" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-lg font-bold text-slate-900",
+						children: "Todavía no guardaste ninguna mascota"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-sm text-slate-600 mt-1.5 max-w-md mx-auto",
+						children: [
+							"Sacale una foto o subí una imagen en el escáner y después tocá",
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Guardar en Mis mascotas" }),
+							"."
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: onNavigateToScanner,
-						className: "min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-2 cursor-pointer transition-colors shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear y Registrar" })]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-1 md:grid-cols-3 gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "md:col-span-2 bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-2.5",
+						className: "mt-5 min-h-[44px] px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ir al escáner" })]
+					})
+				]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5",
+				children: registeredAnimals.map((animal) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "aspect-[4/3] w-full bg-slate-100 relative overflow-hidden",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: animal.photoUrl || shepadoodle_dog_1790366061065_default,
+							alt: animal.name,
+							referrerPolicy: "no-referrer",
+							className: "w-full h-full object-cover",
+							onError: (e) => {
+								e.currentTarget.src = shepadoodle_dog_1790366061065_default;
+							}
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-5 flex-1 flex flex-col gap-4",
 						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-lg font-bold text-slate-900 leading-snug truncate",
+								children: animal.name
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-600 mt-0.5 line-clamp-2",
+								children: animal.breed || "Mascota"
+							})] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-4 h-4 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs font-mono text-white font-semibold uppercase tracking-wider",
-										children: "API Key Criptográfica Personal"
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setShowApiKey(!showApiKey),
-										className: "min-h-[30px] text-[11px] font-mono text-slate-300 hover:text-white px-2.5 py-1 rounded-md bg-[#0F141D] border border-slate-800 transition-colors cursor-pointer",
-										children: showApiKey ? "Ocultar" : "Mostrar"
-									}), isAuthenticated && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: handleRegenerateKey,
-										disabled: isRegeneratingKey,
-										className: `min-h-[30px] text-[11px] font-mono px-2.5 py-1 rounded-md border flex items-center gap-1 transition-colors cursor-pointer ${confirmRegenerate ? "bg-amber-500/15 border-amber-500/40 text-amber-300" : "bg-[#0F141D] border-slate-800 text-emerald-400 hover:text-emerald-300"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3 h-3 ${isRegeneratingKey ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: confirmRegenerate ? "Confirmar" : "Regenerar" })]
-									})]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-3 bg-[#0F141D] border border-slate-800 rounded-lg px-3.5 py-2.5 font-mono text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-emerald-400 truncate select-all",
-									children: showApiKey ? user.apiKey || "No generada" : user.apiKey ? user.apiKey.slice(0, 10) + "••••••••••••••••••••••••••••" : "Inicia sesión para obtener tu clave"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: copyApiKey,
-									className: "text-slate-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0 text-[11px]",
-									title: "Copiar API Key",
-									children: copiedKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-emerald-400 font-semibold",
-										children: "Copiada"
-									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copiar" })] })
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "text-[11px] text-slate-400 font-mono",
+								className: "space-y-2 text-xs text-slate-700 border-t border-slate-100 pt-3",
 								children: [
-									"Cabecera REST:",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("code", {
-										className: "text-emerald-400",
-										children: ["X-API-Key: ", user.apiKey ? user.apiKey.slice(0, 12) + "..." : "clave"]
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className: "w-3.5 h-3.5 text-slate-400" }), animal.age || "Sin edad"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scale, { className: "w-3.5 h-3.5 text-slate-400" }), animal.weight || "Sin peso"]
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Syringe, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: animal.vaccines ? "text-slate-700 line-clamp-2" : "text-slate-400",
+											children: animal.vaccines || "Agregá sus vacunas desde Editar"
+										})]
+									}),
+									animal.notes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-slate-500 line-clamp-2 pt-0.5",
+										children: animal.notes
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-auto pt-3 border-t border-slate-100 grid grid-cols-2 gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => openEditModal(animal),
+										className: "min-h-[40px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Editar" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => openPosterModal(animal),
+										className: "min-h-[40px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Megaphone, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Se perdió" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: downloadingPdfId === animal.id,
+										onClick: () => downloadPetSheetPdf(animal),
+										className: "min-h-[40px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdfId === animal.id ? "Generando..." : "Ficha PDF" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: deletingId === animal.id,
+										onClick: () => handleDelete(animal),
+										className: `min-h-[40px] px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${confirmDeleteId === animal.id ? "bg-rose-600 text-white" : "bg-white hover:bg-slate-100 text-slate-500 border border-slate-200"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: deletingId === animal.id ? "Borrando..." : confirmDeleteId === animal.id ? "Confirmar" : "Eliminar" })]
 									})
 								]
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-mono uppercase text-slate-400",
-										children: "Titular"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] font-mono text-slate-400",
-										children: user.authProvider === "google" || user.googleEmail ? "Google" : user.phoneNumber ? "Móvil" : "Operador"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "font-semibold text-white text-sm flex items-center gap-1.5 truncate",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: user.name || user.email
-									})]
-								}),
-								user.identificationNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-[11px] text-slate-300 font-mono truncate tabular-nums",
-									children: ["DNI: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-white font-semibold",
-										children: user.identificationNumber
-									})]
-								}),
-								(user.googleEmail || user.authProvider === "google") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-[11px] text-slate-400 font-mono truncate flex items-center gap-1.5 pt-0.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon$1, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: user.googleEmail || user.email
-									})]
-								}),
-								user.phoneNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-[11px] text-emerald-400 font-mono truncate flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: user.phoneNumber })]
-								}),
-								isAuthenticated && !user.googleEmail && user.authProvider !== "google" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									id: "btn-open-link-google",
-									type: "button",
-									onClick: () => {
-										setLinkFeedbackMsg(null);
-										setIsLinkGoogleModalOpen(true);
-									},
-									className: "mt-2 min-h-[36px] text-[11px] font-mono bg-[#0F141D] hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors w-full justify-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon$1, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Asociar Google" })]
-								})
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs font-mono tabular-nums",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-slate-400",
-								children: "Activos"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-emerald-400 font-semibold",
-								children: registeredAnimals.length
-							})]
-						})]
 					})]
-				})]
+				}, animal.id))
 			}),
-			!isAuthenticated && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-[#0F141D] border border-emerald-500/30 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-5 h-5" })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-						className: "text-sm font-semibold text-white",
-						children: "Inicia sesión para registrar animales con tu API Key"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-slate-400",
-						children: "Obtén tu clave criptográfica y asigna un hash único a cada mascota."
-					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: openAuthModal,
-					className: "min-h-[42px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors shrink-0 cursor-pointer",
-					children: "Iniciar Sesión / Registro"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-							className: "text-base font-semibold text-white",
-							children: [
-								"Ejemplares bajo tu Titularidad (",
-								registeredAnimals.length,
-								")"
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-xs font-mono text-slate-400 tabular-nums",
-						children: registeredAnimals.length === 1 ? "1 verificado" : `${registeredAnimals.length} verificados`
-					})]
-				}), registeredAnimals.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "bg-[#0F141D] border border-dashed border-slate-800 rounded-2xl p-10 text-center flex flex-col items-center justify-center space-y-4",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "w-14 h-14 rounded-xl bg-[#07090E] border border-slate-800 flex items-center justify-center text-emerald-400",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-7 h-7" })
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "max-w-md space-y-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-								className: "text-base font-semibold text-white",
-								children: "Aún no has registrado ningún animal"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-400 leading-relaxed",
-								children: "Escanea a tu mascota en ApacheID para generar su ADN visual, asignarle un nombre y emitir su hash de titularidad."
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: onNavigateToScanner,
-							className: "min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-5 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-2 cursor-pointer transition-colors",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ir al Escáner" })]
-						})
-					]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-1 md:grid-cols-2 gap-6",
-					children: registeredAnimals.map((animal) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-						layout: true,
-						initial: {
-							opacity: 0,
-							scale: .98
-						},
-						animate: {
-							opacity: 1,
-							scale: 1
-						},
-						exit: {
-							opacity: 0,
-							scale: .98
-						},
-						className: "bg-[#0F141D] border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden transition-colors flex flex-col justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative aspect-video w-full bg-black overflow-hidden border-b border-slate-800",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									src: animal.photoUrl,
-									alt: animal.name,
-									onError: (e) => {
-										e.currentTarget.src = shepadoodle_dog_1790366061065_default;
-									},
-									className: "w-full h-full object-cover"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "absolute top-3 left-3.5 text-[11px] font-mono text-white/90 bg-black/75 border border-slate-700 px-2.5 py-1 rounded-md flex items-center gap-1.5",
-									children: animal.isMixedBreed ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitMerge, { className: "w-3 h-3 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cruza / Mestizo" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3 h-3 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Raza Definida" })] })
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute top-3 right-3.5 bg-black/75 px-2.5 py-1 rounded-md border border-slate-700 text-[11px] font-mono text-slate-200 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3 h-3 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: animal.ownerName || "Titular" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-											className: "text-xl font-bold text-white tracking-tight truncate",
-											children: animal.name
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-emerald-400 font-mono truncate",
-											children: animal.breed
-										})]
-									}), animal.microchipId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-[10px] font-mono bg-black/75 text-slate-200 border border-slate-700 px-2 py-0.5 rounded shrink-0 tabular-nums",
-										children: ["CHIP ", animal.microchipId]
-									})]
-								})
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-5 space-y-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-3.5 space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between text-[10px] font-mono uppercase text-slate-400",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-emerald-400 font-semibold",
-											children: "Hash de Titularidad"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SHA-256" })]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2 bg-[#0F141D] border border-slate-800 px-3 py-2 rounded-lg text-xs font-mono text-emerald-300",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "truncate select-all",
-											children: animal.customOwnershipHash
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => copyHash(animal.customOwnershipHash, animal.id),
-											className: "text-slate-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1 shrink-0 text-[11px]",
-											children: copiedHashId === animal.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-emerald-400",
-												children: "Copiado"
-											})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copiar" })] })
-										})]
-									})]
-								}),
-								animal.lineageBreakdown && animal.lineageBreakdown.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-3.5 space-y-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between text-[11px] font-mono",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-emerald-400 uppercase font-semibold flex items-center gap-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitMerge, { className: "w-3.5 h-3.5" }), "Linaje"]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-slate-400 tabular-nums",
-											children: [animal.lineageBreakdown.length, " razas"]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "grid grid-cols-1 sm:grid-cols-2 gap-2",
-										children: animal.lineageBreakdown.map((item, idx) => {
-											const ref = getBreedReference(item.breed);
-											const photo = item.photoUrl || ref.photoUrl;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center gap-2.5 p-2 bg-[#0F141D] border border-slate-800 rounded-lg",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-													src: photo,
-													alt: item.breed,
-													onError: (e) => {
-														e.currentTarget.src = shepadoodle_dog_1790366061065_default;
-													},
-													className: "w-10 h-10 rounded-md object-cover border border-slate-700 shrink-0"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "min-w-0 flex-1",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "text-[11px] font-semibold text-white truncate",
-														children: item.breed
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "text-xs font-mono font-semibold text-emerald-400 tabular-nums",
-														children: [item.percentage, "%"]
-													})]
-												})]
-											}, idx);
-										})
-									})]
-								}),
-								animal.notes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-xs text-slate-300 bg-[#07090E] border border-slate-800 rounded-lg px-3 py-2 italic",
-									children: [
-										"\"",
-										animal.notes,
-										"\""
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2 tabular-nums",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] font-mono uppercase text-cyan-400 font-semibold block",
-											children: "N° Oficial de Certificado"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-mono text-xs font-semibold text-white truncate",
-											children: animal.certificateNumber || `${(user?.identificationNumber || animal.ownerId.replace("usr_", "")).trim()}/${registeredAnimals.findIndex((a) => a.id === animal.id) + 1 || 1}/${animal.name.toUpperCase().replace(/\s+/g, "_")}`
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-mono text-slate-400 shrink-0",
-										children: "DNI / ID"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-slate-800 tabular-nums",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Registrado: ", new Date(animal.registeredAt).toLocaleDateString()] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "truncate max-w-[180px]",
-										children: [
-											"ADN: ",
-											animal.visualDnaHash.slice(0, 10),
-											"..."
-										]
-									})]
-								})
-							]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-5 pt-4 flex items-center justify-between gap-2 border-t border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => downloadOwnershipCertificate(animal),
-									disabled: downloadingPdfId === animal.id,
-									className: "min-h-[40px] bg-[#07090E] hover:bg-slate-800 border border-slate-700 text-white px-3.5 py-2 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingPdfId === animal.id ? "Generando..." : "Certificado PDF" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setSelectedAnimalForCert(animal),
-									className: "min-h-[40px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Carnet Digital" })]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => handleDelete(animal),
-								disabled: deletingId === animal.id,
-								className: `min-h-[40px] px-2.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs font-mono ${confirmDeleteId === animal.id ? "bg-red-500/20 border border-red-500/40 text-red-300" : "text-slate-400 hover:text-red-400 hover:bg-red-500/10"}`,
-								title: confirmDeleteId === animal.id ? "Pulsa de nuevo para eliminar" : "Eliminar Registro",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" }), confirmDeleteId === animal.id && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Confirmar" })]
-							})]
-						})]
-					}, animal.id))
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: selectedAnimalForCert && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: editingAnimal && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "absolute inset-0",
-					onClick: () => setSelectedAnimalForCert(null)
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-					initial: {
-						opacity: 0,
-						scale: .96
-					},
-					animate: {
-						opacity: 1,
-						scale: 1
-					},
-					exit: {
-						opacity: 0,
-						scale: .96
-					},
-					className: "relative w-full max-w-lg bg-[#0F141D] border border-slate-800 rounded-2xl p-6 shadow-2xl z-10 space-y-5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between pb-3 border-b border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-5 h-5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-sm font-bold font-mono tracking-wider text-white uppercase",
-									children: "Carnet Digital de Titularidad"
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setSelectedAnimalForCert(null),
-								className: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-[#07090E] border border-emerald-500/40 rounded-xl p-5 space-y-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between border-b border-slate-800 pb-3 text-[11px] font-mono",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-emerald-400",
-										children: "APACHEID · SECOND BIT"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-slate-400",
-										children: "TITULARIDAD OFICIAL"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex gap-4 items-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: selectedAnimalForCert.photoUrl,
-										alt: selectedAnimalForCert.name,
-										onError: (e) => {
-											e.currentTarget.src = shepadoodle_dog_1790366061065_default;
-										},
-										className: "w-20 h-20 rounded-xl object-cover border border-slate-700 shrink-0"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
-												className: "text-xl font-bold text-white truncate",
-												children: selectedAnimalForCert.name
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-emerald-400 font-mono truncate",
-												children: selectedAnimalForCert.breed
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-xs text-slate-300 mt-1",
-												children: ["Titular: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: "text-white",
-													children: selectedAnimalForCert.ownerName
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[11px] text-slate-400 font-mono truncate",
-												children: selectedAnimalForCert.ownerEmail
-											})
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pt-3 border-t border-slate-800 space-y-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[10px] font-mono uppercase text-emerald-400 font-semibold",
-										children: "Hash Propio e Inviolable"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "bg-[#0F141D] border border-slate-800 p-2.5 rounded-lg font-mono text-xs text-emerald-300 select-all break-all",
-										children: selectedAnimalForCert.customOwnershipHash
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => downloadOwnershipCertificate(selectedAnimalForCert),
-							className: "w-full min-h-[44px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Descargar Certificado PDF" })]
-						})
-					]
-				})]
-			}) }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: isLinkGoogleModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "absolute inset-0",
-					onClick: () => {
-						if (!isLinkingGoogle) {
-							setIsLinkGoogleModalOpen(false);
-							setLinkFeedbackMsg(null);
-						}
-					}
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					onClick: () => !isSavingEdit && setEditingAnimal(null)
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.form, {
+					onSubmit: handleSaveEdit,
 					initial: {
 						opacity: 0,
 						scale: .96,
@@ -60668,99 +60669,273 @@ function MyAnimalsView({ onNavigateToScanner }) {
 						scale: .96,
 						y: 12
 					},
-					className: "relative w-full max-w-md bg-[#0F141D] border border-slate-800 rounded-2xl p-6 shadow-2xl z-10 space-y-4 overflow-hidden",
+					className: "relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between pb-3 border-b border-slate-800",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-9 h-9 rounded-lg bg-white flex items-center justify-center",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon$1, { className: "w-5 h-5" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-sm font-bold text-white",
-									children: "Asociar Cuenta de Google"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-400",
-									children: "Vincula tu identidad Google a tu API Key actual"
-								})] })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "p-5 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base font-bold text-slate-900",
+								children: "Editar ficha"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-500",
+								children: "Actualizá la foto y los datos de cuidado"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => {
-									setIsLinkGoogleModalOpen(false);
-									setLinkFeedbackMsg(null);
-								},
-								className: "p-2 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
+								onClick: () => setEditingAnimal(null),
+								className: "p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
 							})]
 						}),
-						linkFeedbackMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `p-3 rounded-xl text-xs flex items-center gap-2 ${linkFeedbackMsg.error ? "bg-red-500/10 border border-red-500/30 text-red-400" : "bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"}`,
-							children: [linkFeedbackMsg.error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-semibold",
-								children: "Error:"
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: linkFeedbackMsg.text })]
-						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-[#07090E] border border-slate-800 rounded-xl p-4 space-y-3",
+							className: "p-5 space-y-4",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-[10px] font-mono",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "uppercase text-emerald-400 font-semibold",
-										children: "Google OAuth 2.0"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-slate-400",
-										children: "Verificación Segura"
-									})]
+								editError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium",
+									children: editError
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-3",
+									className: "flex items-center gap-4",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon$1, { className: "w-6 h-6" })
+										className: "w-20 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: editPhoto || shepadoodle_dog_1790366061065_default,
+											alt: "Vista previa",
+											referrerPolicy: "no-referrer",
+											className: "w-full h-full object-cover"
+										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-semibold text-white",
-											children: "Vincular Cuenta Google"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] text-slate-400",
-											children: "Selecciona tu cuenta de Google en la ventana emergente."
+										className: "space-y-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												ref: photoInputRef,
+												type: "file",
+												accept: "image/*",
+												onChange: handleEditPhotoSelect,
+												className: "hidden"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => photoInputRef.current?.click(),
+												className: "min-h-[40px] px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cambiar foto" })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] text-slate-500",
+												children: "Elegí una foto clara desde tu galería o cámara."
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Nombre"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: editName,
+									onChange: (e) => setEditName(e.target.value),
+									placeholder: "Ej: Luna, Rocky, Milo",
+									className: "w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900",
+									required: true
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-semibold text-slate-700 mb-1",
+										children: "Edad"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: editAge,
+										onChange: (e) => setEditAge(e.target.value),
+										placeholder: "Ej: 3 años",
+										className: "w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "block text-xs font-semibold text-slate-700 mb-1",
+										children: "Peso"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: editWeight,
+										onChange: (e) => setEditWeight(e.target.value),
+										placeholder: "Ej: 18 kg",
+										className: "w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Vacunas y desparasitación"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									rows: 2,
+									value: editVaccines,
+									onChange: (e) => setEditVaccines(e.target.value),
+									placeholder: "Ej: Antirrábica (mayo 2026), Séxtuple al día, próxima pipeta en enero.",
+									className: "w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900 resize-none"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Chapita o microchip (opcional)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: editMicrochip,
+									onChange: (e) => setEditMicrochip(e.target.value),
+									placeholder: "Ej: 982000412891",
+									className: "w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900"
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Notas (alergias, veterinario, carácter)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									rows: 2,
+									value: editNotes,
+									onChange: (e) => setEditNotes(e.target.value),
+									placeholder: "Ej: Veterinaria San Martín · Alérgico al pollo.",
+									className: "w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900 resize-none"
+								})] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setEditingAnimal(null),
+								className: "min-h-[42px] px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer",
+								children: "Cancelar"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: isSavingEdit,
+								className: "min-h-[42px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-60",
+								children: [isSavingEdit && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Guardar cambios" })]
+							})]
+						})
+					]
+				})]
+			}) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: posterAnimal && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "absolute inset-0",
+					onClick: () => !isGeneratingPoster && setPosterAnimal(null)
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.form, {
+					onSubmit: generateLostPetPosterPdf,
+					initial: {
+						opacity: 0,
+						scale: .96,
+						y: 12
+					},
+					animate: {
+						opacity: 1,
+						scale: 1,
+						y: 0
+					},
+					exit: {
+						opacity: 0,
+						scale: .96,
+						y: 12
+					},
+					className: "relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-5 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base font-bold text-slate-900",
+								children: "Cartel de mascota perdida"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-500",
+								children: "Se genera un PDF listo para imprimir o compartir por WhatsApp"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setPosterAnimal(null),
+								className: "p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-5 space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl border border-rose-200 overflow-hidden bg-white",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "bg-rose-600 text-white text-center py-2 px-3",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-sm font-bold tracking-wide",
+											children: "¡MASCOTA PERDIDA!"
+										})
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3 flex items-center gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: posterAnimal.photoUrl || shepadoodle_dog_1790366061065_default,
+											alt: posterAnimal.name,
+											referrerPolicy: "no-referrer",
+											className: "w-16 h-16 rounded-lg object-cover bg-slate-100 shrink-0"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-base font-bold text-slate-900 truncate",
+													children: posterAnimal.name
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-xs text-slate-600 truncate",
+													children: posterAnimal.breed
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-xs font-semibold text-emerald-700 mt-1 truncate",
+													children: posterPhone || "Tu teléfono aparecerá aquí"
+												})
+											]
 										})]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									disabled: isLinkingGoogle,
-									onClick: async () => {
-										setIsLinkingGoogle(true);
-										setLinkFeedbackMsg(null);
-										const ok = await linkGoogleAccount();
-										setIsLinkingGoogle(false);
-										if (ok) {
-											setLinkFeedbackMsg({ text: "¡Cuenta Google vinculada exitosamente con tu perfil!" });
-											setTimeout(() => {
-												setIsLinkGoogleModalOpen(false);
-											}, 1500);
-										} else setLinkFeedbackMsg({
-											text: "No se pudo completar la vinculación con Google.",
-											error: true
-										});
-									},
-									className: "w-full min-h-[42px] py-2.5 bg-white hover:bg-slate-100 text-slate-900 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-40",
-									children: isLinkingGoogle ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Vinculando con Google..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Seleccionar Cuenta de Google" })] })
-								})
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Teléfono o WhatsApp de contacto"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "tel",
+										value: posterPhone,
+										onChange: (e) => setPosterPhone(e.target.value),
+										placeholder: "Ej: +54 9 11 5555-1234",
+										className: "w-full min-h-[42px] pl-9 pr-3.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900",
+										required: true
+									})]
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Zona o barrio visto por última vez"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: posterZone,
+										onChange: (e) => setPosterZone(e.target.value),
+										placeholder: "Ej: Plaza San Martín, Palermo",
+										className: "w-full min-h-[42px] pl-9 pr-3.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900"
+									})]
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "Mensaje adicional"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									rows: 2,
+									value: posterMessage,
+									onChange: (e) => setPosterMessage(e.target.value),
+									placeholder: "Ej: Lleva collar rojo. Se ofrece recompensa.",
+									className: "w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm text-slate-900 resize-none"
+								})] })
 							]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								setIsLinkGoogleModalOpen(false);
-								setLinkFeedbackMsg(null);
-							},
-							className: "w-full min-h-[40px] py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded-xl transition-colors cursor-pointer",
-							children: "Cancelar"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setPosterAnimal(null),
+								className: "min-h-[42px] px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer",
+								children: "Cancelar"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: isGeneratingPoster,
+								className: "min-h-[42px] px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-60",
+								children: [isGeneratingPoster ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDown, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isGeneratingPoster ? "Creando PDF..." : "Descargar cartel PDF" })]
+							})]
 						})
 					]
 				})]
@@ -60966,15 +61141,15 @@ function AuthModal() {
 		clearError();
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/85 backdrop-blur-md",
+		className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "absolute inset-0",
 			onClick: closeAuthModal
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 			initial: {
 				opacity: 0,
-				scale: .95,
-				y: 15
+				scale: .96,
+				y: 12
 			},
 			animate: {
 				opacity: 1,
@@ -60983,37 +61158,39 @@ function AuthModal() {
 			},
 			exit: {
 				opacity: 0,
-				scale: .95,
-				y: 15
+				scale: .96,
+				y: 12
 			},
-			transition: { duration: .2 },
-			className: "relative w-full max-w-lg bg-[#111111] border border-white/15 rounded-3xl shadow-2xl overflow-hidden z-10",
+			transition: { duration: .18 },
+			className: "relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden z-10 max-h-[92vh] overflow-y-auto",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]",
+					className: "px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0",
+							className: "w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-5 h-5" })
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-bold text-white tracking-wide",
-							children: "AUTENTICACIÓN DE PROPIETARIO"
+							className: "text-base font-bold text-slate-900 leading-tight",
+							children: "Iniciá sesión"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[11px] text-white/50 font-mono",
-							children: "Acceso Seguro • API Key Propia • Titularidad Biimétrica"
+							className: "text-xs text-slate-500 mt-0.5",
+							children: "Guardá tus mascotas en la nube y generá sus fichas"
 						})] })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						id: "btn-close-auth-modal",
+						type: "button",
 						onClick: closeAuthModal,
-						className: "w-8 h-8 rounded-xl flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer",
+						"aria-label": "Cerrar",
+						className: "w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "px-6 pt-5",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-3 p-1 bg-white/5 border border-white/10 rounded-2xl gap-1",
+						className: "grid grid-cols-3 p-1 bg-slate-100 border border-slate-200 rounded-2xl gap-1",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								id: "btn-tab-auth-google",
@@ -61022,7 +61199,7 @@ function AuthModal() {
 									setAuthMode("google");
 									clearError();
 								},
-								className: `py-2.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === "google" ? "bg-white text-black shadow-lg shadow-white/10" : "text-white/60 hover:text-white hover:bg-white/5"}`,
+								className: `min-h-[40px] py-2 px-2 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === "google" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Google" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -61032,7 +61209,7 @@ function AuthModal() {
 									setAuthMode("phone");
 									clearError();
 								},
-								className: `py-2.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === "phone" ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20" : "text-white/60 hover:text-white hover:bg-white/5"}`,
+								className: `min-h-[40px] py-2 px-2 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === "phone" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Teléfono" })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -61042,8 +61219,8 @@ function AuthModal() {
 									setAuthMode("password");
 									clearError();
 								},
-								className: `py-2.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === "password" ? "bg-white/20 text-white shadow-lg" : "text-white/60 hover:text-white hover:bg-white/5"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Contraseña" })]
+								className: `min-h-[40px] py-2 px-2 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === "password" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Correo" })]
 							})
 						]
 					})
@@ -61052,9 +61229,9 @@ function AuthModal() {
 					className: "p-6",
 					children: [
 						error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-4 p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-xs flex items-start gap-2.5",
+							className: "mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-700 text-xs flex items-start gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-bold shrink-0",
+								className: "font-semibold shrink-0",
 								children: "Error:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: error })]
 						}),
@@ -61062,61 +61239,44 @@ function AuthModal() {
 							className: "space-y-4",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-center pb-2",
+									className: "text-center pb-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-										className: "text-sm font-bold text-white",
-										children: "Acceder con tu Cuenta de Google"
+										className: "text-sm font-bold text-slate-900",
+										children: "Entrá con tu cuenta de Google"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-white/50 mt-0.5",
-										children: "Inicio de sesión oficial OAuth 2.0 • Se asignará tu API Key propia para certificar animales"
+										className: "text-xs text-slate-500 mt-1",
+										children: "Rápido y seguro. Tus mascotas quedan guardadas a tu nombre."
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-white/5 border border-emerald-500/30 rounded-2xl p-5 relative overflow-hidden group space-y-4",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-3.5",
+									className: "bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-3.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-sm shrink-0",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon, { className: "w-6 h-6" })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-md shrink-0",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon, { className: "w-7 h-7" })
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-2",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-sm font-bold text-white",
-														children: "Google Identity"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full font-mono",
-														children: "OAuth Verificado"
-													})]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs text-white/60 mt-0.5",
-													children: "Elige cualquiera de tus cuentas de Google (@gmail.com o Workspace) en la ventana oficial."
-												})]
+												className: "text-sm font-bold text-slate-900",
+												children: "Cuenta de Google"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-600 mt-0.5 leading-relaxed",
+												children: "Elegí tu cuenta Gmail o Workspace desde la ventana oficial de Google."
 											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											id: "btn-login-google-primary",
-											type: "button",
-											disabled: isSubmittingGoogle,
-											onClick: handleGoogleLogin,
-											className: "w-full py-3.5 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-lg shadow-white/10 transition-all cursor-pointer disabled:opacity-50",
-											children: isSubmittingGoogle ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin text-slate-800" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Autenticando con Google..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Continuar con Google" })] })
-										})
-									]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										id: "btn-login-google-primary",
+										type: "button",
+										disabled: isSubmittingGoogle,
+										onClick: handleGoogleLogin,
+										className: "w-full min-h-[46px] py-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 font-semibold rounded-xl text-sm flex items-center justify-center gap-2.5 shadow-sm transition-colors cursor-pointer disabled:opacity-50",
+										children: isSubmittingGoogle ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin text-slate-700" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Conectando con Google..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Continuar con Google" })] })
+									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 bg-white/[0.02] border border-white/5 rounded-xl text-[11px] text-white/50 font-mono flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Key, { className: "w-4 h-4 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-										"Tu cuenta Google verificada recibirá su API Key única (",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-											className: "text-emerald-400",
-											children: "apid_sec_..."
-										}),
-										") automáticamente."
-									] })]
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-[11px] text-slate-500 text-center flex items-center justify-center gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Podés editar o borrar tus mascotas en cualquier momento." })]
 								})
 							]
 						}),
@@ -61127,21 +61287,21 @@ function AuthModal() {
 								className: "space-y-4",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-center pb-2",
+										className: "text-center pb-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-sm font-bold text-white",
-											children: "Acceso por Número de Teléfono"
+											className: "text-sm font-bold text-slate-900",
+											children: "Ingresar con tu teléfono"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-white/50 mt-0.5",
-											children: "Te enviaremos un código de seguridad SMS de 6 dígitos"
+											className: "text-xs text-slate-500 mt-0.5",
+											children: "Te enviamos un código SMS de 6 dígitos para verificar tu cuenta"
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1.5",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												className: "text-xs font-medium text-white/70 block",
-												children: "Número de Teléfono Móvil"
+												className: "text-xs font-medium text-slate-700 block",
+												children: "Número de celular"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex gap-2",
@@ -61154,10 +61314,9 @@ function AuthModal() {
 															const found = COUNTRY_CODES.find((c) => c.code === e.target.value);
 															if (found) setSelectedCountry(found);
 														},
-														className: "bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none cursor-pointer appearance-none pr-7 font-mono",
+														className: "min-h-[44px] bg-white border border-slate-300 focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none cursor-pointer appearance-none pr-7 font-medium",
 														children: COUNTRY_CODES.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
 															value: c.code,
-															className: "bg-[#1a1a1a] text-white",
 															children: [
 																c.flag,
 																" ",
@@ -61165,26 +61324,26 @@ function AuthModal() {
 															]
 														}, c.code))
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-white/30 text-[10px]",
+														className: "absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-[10px]",
 														children: "▼"
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "relative flex-1",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 														id: "input-phone-number",
 														type: "tel",
 														required: true,
 														value: rawPhoneNumber,
 														onChange: (e) => setRawPhoneNumber(e.target.value),
 														placeholder: "Ej. 11 4567 8901",
-														className: "w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-white/20 outline-none transition-colors font-mono"
+														className: "w-full min-h-[44px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
 													})]
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-[10px] text-white/40",
-												children: ["Código de país seleccionado: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-													className: "text-white font-mono",
+												className: "text-[11px] text-slate-500",
+												children: ["País seleccionado: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+													className: "text-slate-700",
 													children: [
 														selectedCountry.country,
 														" (",
@@ -61198,17 +61357,17 @@ function AuthModal() {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "text-xs font-medium text-white/70 block",
-											children: "Tu Nombre o Alias de Propietario (Opcional)"
+											className: "text-xs font-medium text-slate-700 block",
+											children: "Tu nombre (opcional)"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 												id: "input-phone-owner-name",
 												type: "text",
 												value: phoneUserName,
 												onChange: (e) => setPhoneUserName(e.target.value),
 												placeholder: "Ej. Martín López",
-												className: "w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-white/20 outline-none transition-colors"
+												className: "w-full min-h-[44px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
 											})]
 										})]
 									}),
@@ -61216,8 +61375,8 @@ function AuthModal() {
 										id: "btn-send-sms-code",
 										type: "submit",
 										disabled: isSendingPhone || !rawPhoneNumber,
-										className: "w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer transition-all disabled:opacity-40",
-										children: isSendingPhone ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enviando Código SMS..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solicitar Código SMS" })] })
+										className: "w-full min-h-[46px] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50",
+										children: isSendingPhone ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enviando código..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enviar código SMS" })] })
 									})
 								]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -61227,17 +61386,17 @@ function AuthModal() {
 										className: "text-center pb-1",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold",
-												children: "VERIFICACIÓN EN DOS PASOS"
+												className: "text-[11px] uppercase tracking-wider text-emerald-700 font-semibold",
+												children: "Verificación por SMS"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "text-base font-bold text-white mt-0.5",
-												children: "Ingresa el Código de 6 Dígitos"
+												className: "text-base font-bold text-slate-900 mt-0.5",
+												children: "Ingresá el código de 6 dígitos"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-xs text-white/60 mt-1",
+												className: "text-xs text-slate-500 mt-1",
 												children: ["Enviado al ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: "text-white font-mono",
+													className: "text-slate-800",
 													children: activeFullPhone
 												})]
 											}),
@@ -61254,40 +61413,40 @@ function AuthModal() {
 														""
 													]);
 												},
-												className: "text-[11px] text-emerald-400 hover:underline mt-1 font-mono cursor-pointer",
-												children: "Cambiar número de teléfono"
+												className: "text-xs text-emerald-700 hover:underline mt-1 font-medium cursor-pointer",
+												children: "Cambiar número"
 											})
 										]
 									}),
 									simulatedSmsCode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl space-y-2",
+										className: "p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center justify-between text-xs",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-2 text-emerald-400 font-bold",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SMS Recibido (Second Bit Nexus)" })]
+													className: "flex items-center gap-2 text-emerald-800 font-semibold",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SMS de prueba recibido" })]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[10px] font-mono text-white/50",
-													children: "Hace un momento"
+													className: "text-[10px] text-emerald-700",
+													children: "Ahora"
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "text-xs text-white/80 font-mono",
+												className: "text-xs text-emerald-900",
 												children: [
-													"\"Tu código de acceso oficial es ",
+													"Tu código de acceso es ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-														className: "text-emerald-300 text-sm font-bold tracking-widest",
+														className: "text-sm font-bold tracking-widest tabular-nums",
 														children: simulatedSmsCode
 													}),
-													". No lo compartas con nadie.\""
+													"."
 												]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												onClick: autofillSmsCode,
-												className: "w-full py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
-												children: copiedOtp ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Código aplicado automáticamente" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Pegar y Autocompletar ", simulatedSmsCode] })] })
+												className: "w-full min-h-[38px] py-1.5 bg-white hover:bg-emerald-100/60 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+												children: copiedOtp ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Código aplicado" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Autocompletar ", simulatedSmsCode] })] })
 											})
 										]
 									}),
@@ -61304,7 +61463,7 @@ function AuthModal() {
 											onChange: (e) => handleOtpChange(idx, e.target.value),
 											onKeyDown: (e) => handleOtpKeyDown(idx, e),
 											onPaste: handleOtpPaste,
-											className: "w-11 h-13 text-center text-xl font-bold font-mono bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl text-white outline-none transition-colors"
+											className: "w-11 h-12 text-center text-lg font-bold tabular-nums bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl text-slate-900 outline-none transition-colors"
 										}, idx))
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -61312,8 +61471,8 @@ function AuthModal() {
 										type: "button",
 										disabled: isVerifyingPhone || otpDigits.join("").length !== 6,
 										onClick: () => handleVerifyOtp(),
-										className: "w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer transition-all disabled:opacity-40",
-										children: isVerifyingPhone ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Verificando Identidad..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Verificar Código y Acceder" })] })
+										className: "w-full min-h-[46px] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50",
+										children: isVerifyingPhone ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Verificando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Verificar y entrar" })] })
 									})
 								]
 							})
@@ -61322,23 +61481,23 @@ function AuthModal() {
 							className: "space-y-4",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-2 p-1 bg-white/5 border border-white/10 rounded-xl",
+									className: "grid grid-cols-2 p-1 bg-slate-100 border border-slate-200 rounded-xl",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => {
 											setPwdTab("login");
 											clearError();
 										},
-										className: `py-1.5 text-xs font-semibold rounded-lg transition-all ${pwdTab === "login" ? "bg-emerald-500 text-black shadow-md" : "text-white/60 hover:text-white"}`,
-										children: "Iniciar Sesión"
+										className: `min-h-[36px] py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${pwdTab === "login" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+										children: "Iniciar sesión"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => {
 											setPwdTab("signup");
 											clearError();
 										},
-										className: `py-1.5 text-xs font-semibold rounded-lg transition-all ${pwdTab === "signup" ? "bg-emerald-500 text-black shadow-md" : "text-white/60 hover:text-white"}`,
-										children: "Registrarse"
+										className: `min-h-[36px] py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${pwdTab === "signup" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
+										children: "Crear cuenta"
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -61348,21 +61507,21 @@ function AuthModal() {
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "text-xs font-semibold text-white/90 block",
-												children: ["Nombre y Apellido ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-emerald-400",
+												className: "text-xs font-medium text-slate-700 block",
+												children: ["Nombre y apellido ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-rose-500",
 													children: "*"
 												})]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													id: "pwd-signup-name",
 													type: "text",
 													required: true,
 													value: name,
 													onChange: (e) => setName(e.target.value),
-													placeholder: "Ej. Lucas Nahuel Costa",
-													className: "w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none"
+													placeholder: "Ej. Lucas Costa",
+													className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
 												})]
 											})]
 										}),
@@ -61371,9 +61530,9 @@ function AuthModal() {
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "space-y-1",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													className: "text-xs font-semibold text-white/90 block",
-													children: ["Fecha de Nacimiento ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-emerald-400",
+													className: "text-xs font-medium text-slate-700 block",
+													children: ["Fecha de nacimiento ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-rose-500",
 														children: "*"
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -61382,14 +61541,14 @@ function AuthModal() {
 													required: true,
 													value: birthDate,
 													onChange: (e) => setBirthDate(e.target.value),
-													className: "w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
+													className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none"
 												})]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "space-y-1",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													className: "text-xs font-semibold text-white/90 block",
-													children: ["N° Identificación (DNI) ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-emerald-400",
+													className: "text-xs font-medium text-slate-700 block",
+													children: ["DNI / Documento ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-rose-500",
 														children: "*"
 													})]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -61399,37 +61558,37 @@ function AuthModal() {
 													value: identificationNumber,
 													onChange: (e) => setIdentificationNumber(e.target.value),
 													placeholder: "Ej. 38450123",
-													className: "w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+													className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
 												})]
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												className: "text-xs font-medium text-white/70 block",
-												children: "Correo Electrónico (para notificaciones)"
+												className: "text-xs font-medium text-slate-700 block",
+												children: "Correo electrónico"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													id: "pwd-email",
 													type: "email",
 													required: true,
 													value: email,
 													onChange: (e) => setEmail(e.target.value),
-													placeholder: "nombre@gmail.com",
-													className: "w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+													placeholder: "tu@correo.com",
+													className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
 												})]
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												className: "text-xs font-medium text-white/70 block",
-												children: "Contraseña de Acceso"
+												className: "text-xs font-medium text-slate-700 block",
+												children: "Contraseña"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 														id: "pwd-password",
 														type: showPassword ? "text" : "password",
@@ -61437,13 +61596,14 @@ function AuthModal() {
 														value: password,
 														onChange: (e) => setPassword(e.target.value),
 														placeholder: "••••••••",
-														className: "w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+														className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														onClick: () => setShowPassword(!showPassword),
-														className: "absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer",
-														children: showPassword ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5" })
+														className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer",
+														"aria-label": "Mostrar u ocultar contraseña",
+														children: showPassword ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" })
 													})
 												]
 											})]
@@ -61451,29 +61611,29 @@ function AuthModal() {
 									] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "text-xs font-medium text-white/70 block",
-											children: "Correo Electrónico"
+											className: "text-xs font-medium text-slate-700 block",
+											children: "Correo electrónico"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mail, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 												id: "pwd-login-email",
 												type: "email",
 												required: true,
 												value: email,
 												onChange: (e) => setEmail(e.target.value),
-												placeholder: "propietario@secondbit.io",
-												className: "w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+												placeholder: "tu@correo.com",
+												className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
 											})]
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "text-xs font-medium text-white/70 block",
+											className: "text-xs font-medium text-slate-700 block",
 											children: "Contraseña"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 													id: "pwd-login-password",
 													type: showPassword ? "text" : "password",
@@ -61481,13 +61641,14 @@ function AuthModal() {
 													value: password,
 													onChange: (e) => setPassword(e.target.value),
 													placeholder: "••••••••",
-													className: "w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+													className: "w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => setShowPassword(!showPassword),
-													className: "absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer",
-													children: showPassword ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5" })
+													className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer",
+													"aria-label": "Mostrar u ocultar contraseña",
+													children: showPassword ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-4 h-4" })
 												})
 											]
 										})]
@@ -61495,17 +61656,17 @@ function AuthModal() {
 										id: "btn-pwd-submit",
 										type: "submit",
 										disabled: isSubmittingPwd,
-										className: "w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow disabled:opacity-40",
-										children: isSubmittingPwd ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Procesando..." })] }) : pwdTab === "login" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Entrar a mi Cuenta" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Crear Cuenta de Propietario" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })] })
+										className: "w-full min-h-[46px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50",
+										children: isSubmittingPwd ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ingresando..." })] }) : pwdTab === "login" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Entrar a mi cuenta" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Crear mi cuenta" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4" })] })
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3 bg-white/[0.02] border-t border-white/10 flex items-center justify-between text-xs text-white/50",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Acceso rápido demo:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									className: "pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-500",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "¿Solo querés probar?" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: fillDemoCredentials,
-										className: "text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-3.5 h-3.5" }), "Cargar operador@secondbit.io"]
+										className: "text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Usar cuenta de prueba" })]
 									})]
 								})
 							]
@@ -61571,9 +61732,9 @@ var PWAInstallButton = () => {
 		id: "btn-pwa-install-app",
 		type: "button",
 		onClick: install,
-		className: "min-h-[40px] flex items-center gap-1.5 px-3 rounded-lg bg-[#0F141D] hover:bg-slate-800/80 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0",
+		className: "min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0",
 		title: "Instalar ApacheID en este dispositivo",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: "hidden sm:inline",
 			children: "Instalar"
 		})]
@@ -61582,45 +61743,45 @@ var PWAInstallButton = () => {
 		id: "btn-pwa-install-ios",
 		type: "button",
 		onClick: () => setShowIOSGuide(true),
-		className: "min-h-[40px] flex items-center gap-1.5 px-3 rounded-lg bg-[#0F141D] hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 text-slate-200 text-xs font-mono font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0",
+		className: "min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0",
 		title: "Instalar en iPhone o iPad",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: "hidden sm:inline",
-			children: "Instalar iOS"
+			children: "Instalar"
 		})]
 	}), showIOSGuide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/80 safe-area-modal",
+		className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm safe-area-modal",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-sm rounded-xl bg-[#0F141D] border border-slate-800 p-6 shadow-2xl space-y-4",
+			className: "w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-6 shadow-xl space-y-4",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between pb-3 border-b border-slate-800",
+					className: "flex items-center justify-between pb-3 border-b border-slate-100",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-sm font-semibold text-white",
-							children: "Instalación en iOS"
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-sm font-bold text-slate-900",
+							children: "Instalar en iPhone o iPad"
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => setShowIOSGuide(false),
-						className: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
+						className: "p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-2.5 text-xs text-slate-300",
+					className: "space-y-2.5 text-xs text-slate-700",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-2.5 p-3 rounded-lg bg-[#07090E] border border-slate-800",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4 text-cyan-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"1. Toca ",
+						className: "flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-4 h-4 text-emerald-600 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							"1. Tocá ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Compartir" }),
-							" en la barra inferior de Safari."
+							" en la barra de Safari."
 						] })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-2.5 p-3 rounded-lg bg-[#07090E] border border-slate-800",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquarePlus, { className: "w-4 h-4 text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"2. Selecciona ",
+						className: "flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SquarePlus, { className: "w-4 h-4 text-emerald-600 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							"2. Elegí ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Agregar a pantalla de inicio" }),
 							"."
 						] })]
@@ -61629,7 +61790,7 @@ var PWAInstallButton = () => {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => setShowIOSGuide(false),
-					className: "w-full min-h-[44px] rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors cursor-pointer",
+					className: "w-full min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer",
 					children: "Entendido"
 				})
 			]
@@ -61644,8 +61805,8 @@ function ShareButton() {
 	const handleShare = async () => {
 		const shareUrl = window.location.href;
 		const shareData = {
-			title: "ApacheID · Biometría Animal",
-			text: "Identificación biométrica de animales y cruzas con IA Gemini 4.",
+			title: "ApacheID · Identificador de Razas",
+			text: "Identificá la raza de tu mascota en segundos y guardá su ficha completa.",
 			url: shareUrl
 		};
 		if (navigator.share) try {
@@ -61664,12 +61825,12 @@ function ShareButton() {
 		id: "btn-share-app",
 		type: "button",
 		onClick: handleShare,
-		className: `min-h-[40px] px-3 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border whitespace-nowrap shrink-0 ${copied ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300" : "bg-[#0F141D] hover:bg-slate-800/80 border-slate-800 hover:border-slate-700 text-slate-200"}`,
-		title: "Compartir enlace de la aplicación",
-		children: copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: `min-h-[40px] px-3 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border whitespace-nowrap shrink-0 ${copied ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"}`,
+		title: "Compartir ApacheID",
+		children: copied ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: "hidden sm:inline",
 			children: "Copiado"
-		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Share2, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: "hidden sm:inline",
 			children: "Compartir"
 		})] })
@@ -61693,26 +61854,25 @@ function HeaderGlobalCounter({ className = "", compact = false }) {
 	}, [totalScans]);
 	if (compact) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		id: "header-global-counter-mobile",
-		className: `flex items-center gap-1.5 text-xs font-mono tabular-nums select-none whitespace-nowrap shrink-0 transition-colors duration-300 ${hasNewIncrement ? "text-emerald-400" : "text-slate-300"} ${className}`,
-		title: connectionState === "live" ? "Escaneos biométricos sincronizados en tiempo real" : "Reconectando stream en tiempo real",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "font-semibold text-white",
+		className: `flex items-center gap-1.5 text-xs font-mono tabular-nums select-none whitespace-nowrap shrink-0 transition-colors duration-300 ${hasNewIncrement ? "text-emerald-700" : "text-slate-600"} ${className}`,
+		title: connectionState === "live" ? "Escaneos realizados en la comunidad" : "Reconectando...",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "font-semibold text-slate-900",
 			children: totalScans.toLocaleString()
 		})]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		id: "header-global-counter",
-		className: `flex items-center gap-2 px-2.5 py-1.5 text-xs font-mono tabular-nums select-none whitespace-nowrap shrink-0 transition-colors duration-300 ${className}`,
-		title: "Escaneos biométricos sincronizados en tiempo real en la red ApacheID",
+		className: `flex items-center gap-1.5 px-2 py-1 text-xs tabular-nums select-none whitespace-nowrap shrink-0 transition-colors duration-300 ${className}`,
+		title: "Total de escaneos realizados en ApacheID",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-1.5 h-1.5 rounded-full shrink-0 ${connectionState === "live" ? "bg-emerald-400 animate-pulse" : "bg-amber-400 animate-ping"}` }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: `w-3.5 h-3.5 shrink-0 ${hasNewIncrement ? "text-emerald-300" : "text-emerald-400"}` }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: `w-3.5 h-3.5 shrink-0 ${hasNewIncrement ? "text-emerald-700" : "text-emerald-600"}` }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "text-[11px] text-slate-400 uppercase tracking-wider",
+				className: "text-slate-500",
 				children: "Escaneos"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: `font-semibold text-sm ${hasNewIncrement ? "text-emerald-400" : "text-white"}`,
+				className: `font-semibold font-mono ${hasNewIncrement ? "text-emerald-700" : "text-slate-900"}`,
 				children: totalScans.toLocaleString()
 			})
 		]
@@ -61740,8 +61900,8 @@ var OfflineIndicator = () => {
 	if (useOnlineStatus()) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		id: "pwa-offline-indicator",
-		className: "fixed bottom-20 md:bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-mono font-semibold border border-amber-400 shadow-lg",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Modo sin conexión — Caché local activo" })]
+		className: "fixed bottom-20 md:bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-50 text-amber-900 px-3.5 py-2 text-xs font-semibold border border-amber-300 shadow-sm",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 text-amber-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sin conexión — Mostrando datos guardados" })]
 	});
 };
 //#endregion
@@ -61851,7 +62011,7 @@ var AppUpdateBanner = () => {
 		available: false,
 		latestVersion: null,
 		title: "Nueva versión disponible",
-		message: "Actualizá ApacheID para usar el escáner más rápido y la interfaz más simple.",
+		message: "Actualizá ApacheID para usar las últimas mejoras para tu mascota.",
 		isUpdating: false
 	});
 	const [dismissedKey, setDismissedKey] = (0, import_react.useState)(null);
@@ -61897,11 +62057,11 @@ var AppUpdateBanner = () => {
 			y: 20
 		},
 		transition: { duration: .2 },
-		className: "fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-[#0F141D] border border-emerald-500/50 rounded-2xl p-4 shadow-2xl shadow-black/60",
+		className: "fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-white border border-emerald-200 rounded-2xl p-4 shadow-xl",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "flex items-start gap-3",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5",
+				className: "w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-4 h-4 ${updateState.isUpdating ? "animate-spin" : ""}` })
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex-1 min-w-0",
@@ -61909,18 +62069,18 @@ var AppUpdateBanner = () => {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-sm font-bold text-white leading-tight",
+							className: "text-sm font-bold text-slate-900 leading-tight",
 							children: updateState.title
 						}), !updateState.isUpdating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							"aria-label": "Cerrar aviso de actualización",
 							onClick: () => setDismissedKey(currentKey),
-							className: "p-1 -m-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
+							className: "p-1 -m-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-4 h-4" })
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-slate-300 mt-1 leading-relaxed",
+						className: "text-xs text-slate-600 mt-1 leading-relaxed",
 						children: updateState.message
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -61932,13 +62092,13 @@ var AppUpdateBanner = () => {
 							onClick: () => {
 								applyAppUpdate();
 							},
-							className: "min-h-[38px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-70 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer",
+							className: "min-h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${updateState.isUpdating ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateState.isUpdating ? "Actualizando..." : "Actualizar ahora" })]
 						}), !updateState.isUpdating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							id: "btn-app-update-later",
 							type: "button",
 							onClick: () => setDismissedKey(currentKey),
-							className: "min-h-[38px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors cursor-pointer",
+							className: "min-h-[38px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer",
 							children: "Más tarde"
 						})]
 					})
@@ -61982,48 +62142,48 @@ function AppContent() {
 	const [isPlayStoreModalOpen, setIsPlayStoreModalOpen] = (0, import_react.useState)(false);
 	const { user, isAuthenticated, logout, openAuthModal, registeredAnimals } = useAuth();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen bg-[#07090E] text-slate-100 font-sans selection:bg-emerald-500/30 flex flex-col",
+		className: "min-h-screen bg-[#F7F9FB] text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900 flex flex-col",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-				className: "border-b border-slate-800/90 bg-[#07090E]/95 sticky top-0 z-40 safe-area-header pb-3",
+				className: "border-b border-slate-200 bg-white/95 backdrop-blur-sm sticky top-0 z-40 safe-area-header pb-3",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "max-w-7xl mx-auto flex items-center justify-between gap-3",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-3 min-w-0",
+							className: "flex items-center gap-2.5 min-w-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-9 h-9 bg-emerald-500 rounded-lg flex items-center justify-center shrink-0",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, { className: "text-slate-950 w-5 h-5" })
+								className: "w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center shrink-0 shadow-sm",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "text-white w-5 h-5" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "min-w-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap leading-tight",
+									className: "text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap leading-tight",
 									children: "ApacheID"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-400 truncate hidden sm:block leading-tight",
-									children: "Biometría Animal · Second Bit"
+									className: "text-[11px] text-slate-500 truncate hidden sm:block leading-tight",
+									children: "Identificá y cuidá a tu mascota"
 								})]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 							"aria-label": "Navegación principal",
-							className: "hidden md:flex items-center gap-1 bg-[#0F141D] rounded-lg p-1 border border-slate-800 shrink-0",
+							className: "hidden md:flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200 shrink-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								id: "tab-apacheid",
 								type: "button",
 								onClick: () => setActiveTab("apacheid"),
-								className: `min-h-[36px] px-4 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${activeTab === "apacheid" ? "bg-emerald-500 text-slate-950 font-semibold" : "text-slate-400 hover:text-white"}`,
+								className: `min-h-[36px] px-4 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${activeTab === "apacheid" ? "bg-white text-emerald-700 font-semibold shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escáner" })]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								id: "tab-my-animals",
 								type: "button",
 								onClick: () => setActiveTab("my-animals"),
-								className: `min-h-[36px] px-4 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${activeTab === "my-animals" ? "bg-emerald-500 text-slate-950 font-semibold" : "text-slate-400 hover:text-white"}`,
+								className: `min-h-[36px] px-4 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${activeTab === "my-animals" ? "bg-white text-emerald-700 font-semibold shadow-sm" : "text-slate-600 hover:text-slate-900"}`,
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 shrink-0" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mis Animales" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "w-3.5 h-3.5 shrink-0" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mis mascotas" }),
 									registeredAnimals.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: `font-mono text-[11px] tabular-nums ${activeTab === "my-animals" ? "text-slate-900 font-bold" : "text-emerald-400"}`,
+										className: `text-[11px] tabular-nums ${activeTab === "my-animals" ? "text-emerald-600 font-bold" : "text-slate-500"}`,
 										children: [
 											"(",
 											registeredAnimals.length,
@@ -62049,16 +62209,16 @@ function AppContent() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "hidden md:flex items-center",
 									children: isAuthenticated ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2 bg-[#0F141D] border border-slate-800 rounded-lg pl-3 pr-1.5 py-1 min-h-[40px]",
+										className: "flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-1.5 py-1 min-h-[40px]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center gap-2 max-w-[160px]",
-											children: [user.authProvider === "google" || user.googleEmail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeaderGoogleIcon, {}) : user.phoneNumber ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											children: [user.authProvider === "google" || user.googleEmail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeaderGoogleIcon, {}) : user.phoneNumber ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-3.5 h-3.5 text-emerald-600 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "text-left min-w-0",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-xs font-semibold text-white leading-tight truncate",
+													className: "text-xs font-semibold text-slate-900 leading-tight truncate",
 													children: user.name || user.email.split("@")[0]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-[10px] text-slate-400 font-mono leading-tight truncate",
+													className: "text-[10px] text-slate-500 leading-tight truncate",
 													children: user.phoneNumber || user.googleEmail || user.email
 												})]
 											})]
@@ -62066,7 +62226,7 @@ function AppContent() {
 											id: "btn-logout",
 											type: "button",
 											onClick: logout,
-											className: "p-2 rounded-md hover:bg-red-500/15 text-slate-400 hover:text-red-400 transition-colors cursor-pointer",
+											className: "p-2 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer",
 											title: "Cerrar sesión",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-3.5 h-3.5" })
 										})]
@@ -62074,8 +62234,8 @@ function AppContent() {
 										id: "btn-open-auth",
 										type: "button",
 										onClick: openAuthModal,
-										className: "min-h-[40px] px-3.5 rounded-lg bg-[#0F141D] hover:bg-slate-800/80 border border-slate-700 text-slate-100 text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Acceso Operador" })]
+										className: "min-h-[40px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shadow-sm",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Iniciar sesión" })]
 									})
 								})
 							]
@@ -62094,25 +62254,24 @@ function AppContent() {
 						children: activeTab === "my-animals" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MyAnimalsView, { onNavigateToScanner: () => setActiveTab("apacheid") }, "my-animals") : activeTab === "recommendations" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecommendationsView, { onNavigateTab: (tab) => setActiveTab(tab) }, "recommendations") : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VisionView, { onNavigateTab: (tab) => setActiveTab(tab) }, "apacheid")
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
-					className: "mt-10 pt-5 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 font-mono",
+					className: "mt-10 pt-5 pb-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 						"ApacheID v",
 						getCurrentAppVersion(),
-						" · Second Bit © ",
-						(/* @__PURE__ */ new Date()).getFullYear(),
-						" · Propiedad intelectual HUAPI Rodríguez"
+						" · Hecho por HUAPI Rodríguez · ",
+						(/* @__PURE__ */ new Date()).getFullYear()
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 						href: "https://instagram.com/huapirodriguez",
 						target: "_blank",
 						rel: "noopener noreferrer",
-						className: "text-slate-400 hover:text-emerald-400 transition-colors",
+						className: "text-slate-600 hover:text-emerald-700 font-medium transition-colors",
 						children: "@huapirodriguez"
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "Navegación móvil",
-				className: "md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#07090E]/95 border-t border-slate-800 safe-area-footer pt-1.5",
+				className: "md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-t border-slate-200 safe-area-footer pt-1.5",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid grid-cols-3 gap-1 max-w-md mx-auto",
 					children: [
@@ -62120,92 +62279,92 @@ function AppContent() {
 							id: "mobile-tab-apacheid",
 							type: "button",
 							onClick: () => setActiveTab("apacheid"),
-							className: `min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${activeTab === "apacheid" ? "text-emerald-400 bg-emerald-500/10" : "text-slate-400 hover:text-slate-200"}`,
+							className: `min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${activeTab === "apacheid" ? "text-emerald-700 bg-emerald-50 font-semibold" : "text-slate-500 hover:text-slate-900"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escáner" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							id: "mobile-tab-my-animals",
 							type: "button",
 							onClick: () => setActiveTab("my-animals"),
-							className: `min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${activeTab === "my-animals" ? "text-emerald-400 bg-emerald-500/10" : "text-slate-400 hover:text-slate-200"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: `min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${activeTab === "my-animals" ? "text-emerald-700 bg-emerald-50 font-semibold" : "text-slate-500 hover:text-slate-900"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PawPrint, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "tabular-nums truncate max-w-full px-1",
-								children: ["Animales", registeredAnimals.length > 0 ? ` (${registeredAnimals.length})` : ""]
+								children: ["Mascotas", registeredAnimals.length > 0 ? ` (${registeredAnimals.length})` : ""]
 							})]
 						}),
 						isAuthenticated ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							id: "btn-mobile-logout",
 							type: "button",
 							onClick: logout,
-							className: "min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-400 hover:text-red-400 transition-colors cursor-pointer",
+							className: "min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-rose-600 transition-colors cursor-pointer",
 							title: "Cerrar sesión",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Salir" })]
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							id: "btn-mobile-login",
 							type: "button",
 							onClick: openAuthModal,
-							className: "min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer",
+							className: "min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer",
 							title: "Iniciar sesión",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Acceso" })]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Entrar" })]
 						})
 					]
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthModal, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: isPlayStoreModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80",
+				className: "fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl relative",
+					className: "bg-white border border-slate-200 rounded-2xl w-full max-w-xl overflow-hidden shadow-xl relative",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-[#07090E]/70",
+						className: "p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400",
+								className: "w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageDown, { className: "w-4 h-4" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-base font-bold text-white leading-tight",
-								children: "Recursos Oficiales de Google Play Store"
+								className: "text-base font-bold text-slate-900 leading-tight",
+								children: "Recursos para Google Play Store"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-[11px] text-slate-400 font-mono",
+								className: "text-[11px] text-slate-500",
 								children: "ApacheID · Listos para descargar y subir"
 							})] })]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => setIsPlayStoreModalOpen(false),
-							className: "p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer",
+							className: "p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X$1, { className: "w-5 h-5" })
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "p-5 space-y-4",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-300",
-								children: "Descarga estos 2 archivos para subirlos a tu ficha de Google Play Console:"
+								className: "text-xs text-slate-600",
+								children: "Descargá estos 2 archivos para subirlos a tu ficha de Google Play Console:"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-3",
+									className: "bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1.5",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center justify-between",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-semibold text-white",
+													className: "text-xs font-semibold text-slate-900",
 													children: "Gráfico de Funciones"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[10px] font-mono text-emerald-400 tabular-nums",
+													className: "text-[10px] font-medium text-emerald-700 tabular-nums",
 													children: "1024×500"
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[11px] text-slate-400",
+												className: "text-[11px] text-slate-500",
 												children: "Banner panorámico obligatorio en Google Play."
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "aspect-[1024/500] w-full rounded-lg overflow-hidden border border-slate-800 bg-black",
+												className: "aspect-[1024/500] w-full rounded-lg overflow-hidden border border-slate-200 bg-white",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 													src: "/feature-graphic-1024x500.png",
 													alt: "Previsualización 1024x500",
@@ -62216,30 +62375,30 @@ function AppContent() {
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 										href: "/feature-graphic-1024x500.png",
 										download: "feature-graphic-1024x500.png",
-										className: "w-full min-h-[40px] py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors",
+										className: "w-full min-h-[40px] py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageDown, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Descargar 1024×500" })]
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "bg-[#07090E] border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-3",
+									className: "bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1.5",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex items-center justify-between",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-semibold text-white",
+													className: "text-xs font-semibold text-slate-900",
 													children: "Ícono de la App"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[10px] font-mono text-cyan-400 tabular-nums",
+													className: "text-[10px] font-medium text-sky-700 tabular-nums",
 													children: "512×512"
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-[11px] text-slate-400",
+												className: "text-[11px] text-slate-500",
 												children: "Ícono cuadrado en alta definición."
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "aspect-square w-24 mx-auto rounded-xl overflow-hidden border border-slate-800 bg-black",
+												className: "aspect-square w-24 mx-auto rounded-xl overflow-hidden border border-slate-200 bg-white",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 													src: "/pwa-512x512.png",
 													alt: "Previsualización 512x512",
@@ -62250,7 +62409,7 @@ function AppContent() {
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 										href: "/pwa-512x512.png",
 										download: "app-icon-512x512.png",
-										className: "w-full min-h-[40px] py-2 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors",
+										className: "w-full min-h-[40px] py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImageDown, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Descargar 512×512" })]
 									})]
 								})]
@@ -62260,7 +62419,7 @@ function AppContent() {
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setIsPlayStoreModalOpen(false),
-									className: "min-h-[40px] py-2 px-5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors cursor-pointer border border-slate-700",
+									className: "min-h-[40px] py-2 px-5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-colors cursor-pointer border border-slate-300",
 									children: "Cerrar"
 								})
 							})
@@ -62302,40 +62461,40 @@ var ErrorBoundary = class extends import_react.Component {
 	}
 	render() {
 		if (this.state.hasError) {
-			let parsedFriendly = "Ocurrió un error inesperado al sincronizar con la nube.";
+			let parsedFriendly = "No pudimos cargar esta pantalla. Probá recargar la aplicación.";
 			try {
 				const parsed = JSON.parse(this.state.errorMessage);
-				if (parsed?.error) parsedFriendly = `Error de sincronización (${parsed.operationType || "operación"}): ${parsed.error}`;
+				if (parsed?.error) parsedFriendly = `No se pudo sincronizar la información: ${parsed.error}`;
 			} catch {
 				if (this.state.errorMessage) parsedFriendly = this.state.errorMessage;
 			}
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "min-h-screen bg-[#07090E] text-slate-100 flex items-center justify-center p-6",
+				className: "min-h-screen bg-[#F7F9FB] text-slate-900 flex items-center justify-center p-6",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-md w-full bg-[#0F141D] border border-red-500/30 rounded-2xl p-6 space-y-4 shadow-2xl",
+					className: "max-w-md w-full bg-white border border-rose-200 rounded-2xl p-6 space-y-4 shadow-sm",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0",
+								className: "w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-5 h-5" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-base font-bold text-white",
-								children: "Interrupción en tiempo real"
+								className: "text-base font-bold text-slate-900",
+								children: "Ocurrió un problema inesperado"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-400",
-								children: "Second Bit · ApacheID Core"
+								className: "text-xs text-slate-500",
+								children: "ApacheID · Identificación de mascotas"
 							})] })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-300 bg-black/40 border border-slate-800 rounded-xl p-3 font-mono break-words",
+							className: "text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 break-words leading-relaxed",
 							children: parsedFriendly
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: this.handleReload,
-							className: "w-full min-h-[42px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reconectar aplicación" })]
+							className: "w-full min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Recargar" })]
 						})
 					]
 				})

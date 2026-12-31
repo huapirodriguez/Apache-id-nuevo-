@@ -23,6 +23,9 @@ export interface RegisteredAnimalRecord {
   photoUrl: string;
   registeredAt: string;
   notes?: string;
+  age?: string;
+  weight?: string;
+  vaccines?: string;
   microchipId?: string;
   signature: string; // Firma criptográfica generada con la API Key del usuario
   certificateNumber?: string; // Número oficial de titularidad (DNI/1 o DNI/Nombre)
@@ -139,6 +142,9 @@ export function registerPetOwnership(
     }>;
     uniqueMarks?: string[];
     notes?: string;
+    age?: string;
+    weight?: string;
+    vaccines?: string;
     microchipId?: string;
   }
 ): RegisteredAnimalRecord {
@@ -184,6 +190,9 @@ export function registerPetOwnership(
     photoUrl: payload.photoUrl,
     registeredAt: new Date().toISOString(),
     notes: payload.notes?.trim() || undefined,
+    age: payload.age?.trim() || undefined,
+    weight: payload.weight?.trim() || undefined,
+    vaccines: payload.vaccines?.trim() || undefined,
     microchipId: payload.microchipId?.trim() || undefined,
     signature
   };
@@ -216,6 +225,43 @@ export function verifyAnimalByHash(hash: string): RegisteredAnimalRecord | null 
       a.visualDnaHash.toUpperCase() === cleanHash
   );
   return found || null;
+}
+
+export function updateRegisteredAnimal(
+  animalId: string,
+  ownerId: string,
+  updates: {
+    name?: string;
+    photoUrl?: string;
+    age?: string;
+    weight?: string;
+    vaccines?: string;
+    notes?: string;
+    microchipId?: string;
+  }
+): RegisteredAnimalRecord | null {
+  const animals = readRegisteredAnimals();
+  const index = animals.findIndex((a) => a.id === animalId && a.ownerId === ownerId);
+  if (index === -1) return null;
+
+  const current = animals[index];
+  const nextName = typeof updates.name === 'string' && updates.name.trim() ? updates.name.trim() : current.name;
+  const nextPhoto = typeof updates.photoUrl === 'string' && updates.photoUrl.trim() ? updates.photoUrl.trim() : current.photoUrl;
+
+  const updated: RegisteredAnimalRecord = {
+    ...current,
+    name: nextName,
+    photoUrl: nextPhoto,
+    age: updates.age !== undefined ? updates.age.trim() || undefined : current.age,
+    weight: updates.weight !== undefined ? updates.weight.trim() || undefined : current.weight,
+    vaccines: updates.vaccines !== undefined ? updates.vaccines.trim() || undefined : current.vaccines,
+    notes: updates.notes !== undefined ? updates.notes.trim() || undefined : current.notes,
+    microchipId: updates.microchipId !== undefined ? updates.microchipId.trim() || undefined : current.microchipId
+  };
+
+  animals[index] = updated;
+  writeRegisteredAnimals(animals);
+  return updated;
 }
 
 /**

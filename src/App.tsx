@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import {
-  Zap,
+  PawPrint,
   User as UserIcon,
   LogOut,
-  ShieldCheck,
   Smartphone,
   ImageDown,
   X,
@@ -61,21 +60,21 @@ function AppContent() {
   const { user, isAuthenticated, logout, openAuthModal, registeredAnimals } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-slate-100 font-sans selection:bg-emerald-500/30 flex flex-col">
+    <div className="min-h-screen bg-[#F7F9FB] text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-900 flex flex-col">
       {/* Crisp 3-Zone Top Header */}
-      <header className="border-b border-slate-800/90 bg-[#07090E]/95 sticky top-0 z-40 safe-area-header pb-3">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur-sm sticky top-0 z-40 safe-area-header pb-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Zone 1: Brand Wordmark */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 bg-emerald-500 rounded-lg flex items-center justify-center shrink-0">
-              <Zap className="text-slate-950 w-5 h-5" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+              <PawPrint className="text-white w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap leading-tight">
+              <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap leading-tight">
                 ApacheID
               </h1>
-              <p className="text-[11px] text-slate-400 truncate hidden sm:block leading-tight">
-                Biometría Animal · Second Bit
+              <p className="text-[11px] text-slate-500 truncate hidden sm:block leading-tight">
+                Identificá y cuidá a tu mascota
               </p>
             </div>
           </div>
@@ -83,16 +82,16 @@ function AppContent() {
           {/* Zone 2: Desktop Navigation Segmented Switch */}
           <nav
             aria-label="Navegación principal"
-            className="hidden md:flex items-center gap-1 bg-[#0F141D] rounded-lg p-1 border border-slate-800 shrink-0"
+            className="hidden md:flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200 shrink-0"
           >
             <button
               id="tab-apacheid"
               type="button"
               onClick={() => setActiveTab('apacheid')}
-              className={`min-h-[36px] px-4 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+              className={`min-h-[36px] px-4 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'apacheid'
-                  ? 'bg-emerald-500 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-emerald-700 font-semibold shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Scan className="w-3.5 h-3.5 shrink-0" />
@@ -103,18 +102,18 @@ function AppContent() {
               id="tab-my-animals"
               type="button"
               onClick={() => setActiveTab('my-animals')}
-              className={`min-h-[36px] px-4 rounded-md text-xs font-medium transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+              className={`min-h-[36px] px-4 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'my-animals'
-                  ? 'bg-emerald-500 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-emerald-700 font-semibold shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span>Mis Animales</span>
+              <PawPrint className="w-3.5 h-3.5 shrink-0" />
+              <span>Mis mascotas</span>
               {registeredAnimals.length > 0 && (
                 <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    activeTab === 'my-animals' ? 'text-slate-900 font-bold' : 'text-emerald-400'
+                  className={`text-[11px] tabular-nums ${
+                    activeTab === 'my-animals' ? 'text-emerald-600 font-bold' : 'text-slate-500'
                   }`}
                 >
                   ({registeredAnimals.length})
@@ -123,7 +122,7 @@ function AppContent() {
             </button>
           </nav>
 
-          {/* Zone 3: Compact Actions & Operator Auth */}
+          {/* Zone 3: Compact Actions & Account */}
           <div className="flex items-center gap-2 shrink-0">
             <div className="md:hidden">
               <HeaderGlobalCounter compact />
@@ -138,20 +137,20 @@ function AppContent() {
             {/* Desktop Auth Control */}
             <div className="hidden md:flex items-center">
               {isAuthenticated ? (
-                <div className="flex items-center gap-2 bg-[#0F141D] border border-slate-800 rounded-lg pl-3 pr-1.5 py-1 min-h-[40px]">
+                <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-1.5 py-1 min-h-[40px]">
                   <div className="flex items-center gap-2 max-w-[160px]">
                     {user.authProvider === 'google' || user.googleEmail ? (
                       <HeaderGoogleIcon />
                     ) : user.phoneNumber ? (
-                      <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <Smartphone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     ) : (
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <UserIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     )}
                     <div className="text-left min-w-0">
-                      <div className="text-xs font-semibold text-white leading-tight truncate">
+                      <div className="text-xs font-semibold text-slate-900 leading-tight truncate">
                         {user.name || user.email.split('@')[0]}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono leading-tight truncate">
+                      <div className="text-[10px] text-slate-500 leading-tight truncate">
                         {user.phoneNumber || user.googleEmail || user.email}
                       </div>
                     </div>
@@ -160,7 +159,7 @@ function AppContent() {
                     id="btn-logout"
                     type="button"
                     onClick={logout}
-                    className="p-2 rounded-md hover:bg-red-500/15 text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+                    className="p-2 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                     title="Cerrar sesión"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -171,10 +170,10 @@ function AppContent() {
                   id="btn-open-auth"
                   type="button"
                   onClick={openAuthModal}
-                  className="min-h-[40px] px-3.5 rounded-lg bg-[#0F141D] hover:bg-slate-800/80 border border-slate-700 text-slate-100 text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                  className="min-h-[40px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shadow-sm"
                 >
-                  <UserIcon className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Acceso Operador</span>
+                  <UserIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Iniciar sesión</span>
                 </button>
               )}
             </div>
@@ -209,15 +208,15 @@ function AppContent() {
         </div>
 
         {/* Quiet Inline Attribution Footer */}
-        <footer className="mt-10 pt-5 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 font-mono">
+        <footer className="mt-10 pt-5 pb-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>
-            ApacheID v{getCurrentAppVersion()} · Second Bit © {new Date().getFullYear()} · Propiedad intelectual HUAPI Rodríguez
+            ApacheID v{getCurrentAppVersion()} · Hecho por HUAPI Rodríguez · {new Date().getFullYear()}
           </span>
           <a
             href="https://instagram.com/huapirodriguez"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-400 hover:text-emerald-400 transition-colors"
+            className="text-slate-600 hover:text-emerald-700 font-medium transition-colors"
           >
             @huapirodriguez
           </a>
@@ -227,17 +226,17 @@ function AppContent() {
       {/* Mobile Thumb-Zone Bottom Navigation Bar */}
       <nav
         aria-label="Navegación móvil"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#07090E]/95 border-t border-slate-800 safe-area-footer pt-1.5"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-t border-slate-200 safe-area-footer pt-1.5"
       >
         <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
           <button
             id="mobile-tab-apacheid"
             type="button"
             onClick={() => setActiveTab('apacheid')}
-            className={`min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
               activeTab === 'apacheid'
-                ? 'text-emerald-400 bg-emerald-500/10'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'text-emerald-700 bg-emerald-50 font-semibold'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <Scan className="w-4 h-4" />
@@ -248,15 +247,15 @@ function AppContent() {
             id="mobile-tab-my-animals"
             type="button"
             onClick={() => setActiveTab('my-animals')}
-            className={`min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
               activeTab === 'my-animals'
-                ? 'text-emerald-400 bg-emerald-500/10'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'text-emerald-700 bg-emerald-50 font-semibold'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <ShieldCheck className="w-4 h-4" />
+            <PawPrint className="w-4 h-4" />
             <span className="tabular-nums truncate max-w-full px-1">
-              Animales{registeredAnimals.length > 0 ? ` (${registeredAnimals.length})` : ''}
+              Mascotas{registeredAnimals.length > 0 ? ` (${registeredAnimals.length})` : ''}
             </span>
           </button>
 
@@ -265,7 +264,7 @@ function AppContent() {
               id="btn-mobile-logout"
               type="button"
               onClick={logout}
-              className="min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+              className="min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 hover:text-rose-600 transition-colors cursor-pointer"
               title="Cerrar sesión"
             >
               <LogOut className="w-4 h-4" />
@@ -276,11 +275,11 @@ function AppContent() {
               id="btn-mobile-login"
               type="button"
               onClick={openAuthModal}
-              className="min-h-[46px] rounded-lg flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+              className="min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
               title="Iniciar sesión"
             >
               <UserIcon className="w-4 h-4" />
-              <span>Acceso</span>
+              <span>Entrar</span>
             </button>
           )}
         </div>
@@ -292,18 +291,18 @@ function AppContent() {
       {/* Play Store Assets Modal */}
       <AnimatePresence>
         {isPlayStoreModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/80">
-            <div className="bg-[#0F141D] border border-slate-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl relative">
-              <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-[#07090E]/70">
+          <div className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm">
+            <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-xl overflow-hidden shadow-xl relative">
+              <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
                     <ImageDown className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white leading-tight">
-                      Recursos Oficiales de Google Play Store
+                    <h3 className="text-base font-bold text-slate-900 leading-tight">
+                      Recursos para Google Play Store
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-mono">
+                    <p className="text-[11px] text-slate-500">
                       ApacheID · Listos para descargar y subir
                     </p>
                   </div>
@@ -311,30 +310,30 @@ function AppContent() {
                 <button
                   type="button"
                   onClick={() => setIsPlayStoreModalOpen(false)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="p-5 space-y-4">
-                <p className="text-xs text-slate-300">
-                  Descarga estos 2 archivos para subirlos a tu ficha de Google Play Console:
+                <p className="text-xs text-slate-600">
+                  Descargá estos 2 archivos para subirlos a tu ficha de Google Play Console:
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="bg-[#07090E] border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white">Gráfico de Funciones</span>
-                        <span className="text-[10px] font-mono text-emerald-400 tabular-nums">
+                        <span className="text-xs font-semibold text-slate-900">Gráfico de Funciones</span>
+                        <span className="text-[10px] font-medium text-emerald-700 tabular-nums">
                           1024×500
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-500">
                         Banner panorámico obligatorio en Google Play.
                       </p>
-                      <div className="aspect-[1024/500] w-full rounded-lg overflow-hidden border border-slate-800 bg-black">
+                      <div className="aspect-[1024/500] w-full rounded-lg overflow-hidden border border-slate-200 bg-white">
                         <img
                           src="/feature-graphic-1024x500.png"
                           alt="Previsualización 1024x500"
@@ -345,25 +344,25 @@ function AppContent() {
                     <a
                       href="/feature-graphic-1024x500.png"
                       download="feature-graphic-1024x500.png"
-                      className="w-full min-h-[40px] py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full min-h-[40px] py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <ImageDown className="w-4 h-4" />
                       <span>Descargar 1024×500</span>
                     </a>
                   </div>
 
-                  <div className="bg-[#07090E] border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white">Ícono de la App</span>
-                        <span className="text-[10px] font-mono text-cyan-400 tabular-nums">
+                        <span className="text-xs font-semibold text-slate-900">Ícono de la App</span>
+                        <span className="text-[10px] font-medium text-sky-700 tabular-nums">
                           512×512
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-500">
                         Ícono cuadrado en alta definición.
                       </p>
-                      <div className="aspect-square w-24 mx-auto rounded-xl overflow-hidden border border-slate-800 bg-black">
+                      <div className="aspect-square w-24 mx-auto rounded-xl overflow-hidden border border-slate-200 bg-white">
                         <img
                           src="/pwa-512x512.png"
                           alt="Previsualización 512x512"
@@ -374,7 +373,7 @@ function AppContent() {
                     <a
                       href="/pwa-512x512.png"
                       download="app-icon-512x512.png"
-                      className="w-full min-h-[40px] py-2 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full min-h-[40px] py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <ImageDown className="w-4 h-4" />
                       <span>Descargar 512×512</span>
@@ -386,7 +385,7 @@ function AppContent() {
                   <button
                     type="button"
                     onClick={() => setIsPlayStoreModalOpen(false)}
-                    className="min-h-[40px] py-2 px-5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors cursor-pointer border border-slate-700"
+                    className="min-h-[40px] py-2 px-5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-colors cursor-pointer border border-slate-300"
                   >
                     Cerrar
                   </button>

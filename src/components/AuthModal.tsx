@@ -14,11 +14,8 @@ import {
   Smartphone,
   CheckCircle2,
   MessageSquare,
-  Key,
   Copy,
-  Check,
-  RefreshCw,
-  PhoneCall
+  Check
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -228,46 +225,47 @@ export default function AuthModal() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/85 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-slate-900/50 backdrop-blur-sm">
         {/* Backdrop click */}
         <div className="absolute inset-0" onClick={closeAuthModal} />
 
         {/* Modal Window */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
+          initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ duration: 0.2 }}
-          className="relative w-full max-w-lg bg-[#111111] border border-white/15 rounded-3xl shadow-2xl overflow-hidden z-10"
+          exit={{ opacity: 0, scale: 0.96, y: 12 }}
+          transition={{ duration: 0.18 }}
+          className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden z-10 max-h-[92vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+          <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white tracking-wide">
-                  AUTENTICACIÓN DE PROPIETARIO
+                <h2 className="text-base font-bold text-slate-900 leading-tight">
+                  Iniciá sesión
                 </h2>
-                <p className="text-[11px] text-white/50 font-mono">
-                  Acceso Seguro • API Key Propia • Titularidad Biimétrica
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Guardá tus mascotas en la nube y generá sus fichas
                 </p>
               </div>
             </div>
             <button
               id="btn-close-auth-modal"
+              type="button"
               onClick={closeAuthModal}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Cerrar"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Authentication Mode Selector (Google / Phone / Password) */}
+          {/* Authentication Mode Selector (Google / Phone / Email) */}
           <div className="px-6 pt-5">
-            <div className="grid grid-cols-3 p-1 bg-white/5 border border-white/10 rounded-2xl gap-1">
-              {/* Google Button */}
+            <div className="grid grid-cols-3 p-1 bg-slate-100 border border-slate-200 rounded-2xl gap-1">
               <button
                 id="btn-tab-auth-google"
                 type="button"
@@ -275,17 +273,16 @@ export default function AuthModal() {
                   setAuthMode('google');
                   clearError();
                 }}
-                className={`py-2.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`min-h-[40px] py-2 px-2 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   authMode === 'google'
-                    ? 'bg-white text-black shadow-lg shadow-white/10'
-                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <GoogleIcon className="w-4 h-4" />
                 <span>Google</span>
               </button>
 
-              {/* Phone Button */}
               <button
                 id="btn-tab-auth-phone"
                 type="button"
@@ -293,17 +290,16 @@ export default function AuthModal() {
                   setAuthMode('phone');
                   clearError();
                 }}
-                className={`py-2.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`min-h-[40px] py-2 px-2 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   authMode === 'phone'
-                    ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/20'
-                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-white text-emerald-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Teléfono</span>
               </button>
 
-              {/* Password Button */}
               <button
                 id="btn-tab-auth-password"
                 type="button"
@@ -311,14 +307,14 @@ export default function AuthModal() {
                   setAuthMode('password');
                   clearError();
                 }}
-                className={`py-2.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`min-h-[40px] py-2 px-2 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   authMode === 'password'
-                    ? 'bg-white/20 text-white shadow-lg'
-                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Lock className="w-3.5 h-3.5" />
-                <span>Contraseña</span>
+                <Mail className="w-3.5 h-3.5" />
+                <span>Correo</span>
               </button>
             </div>
           </div>
@@ -326,8 +322,8 @@ export default function AuthModal() {
           {/* Body Content by Mode */}
           <div className="p-6">
             {error && (
-              <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-xs flex items-start gap-2.5">
-                <span className="font-bold shrink-0">Error:</span>
+              <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-700 text-xs flex items-start gap-2">
+                <span className="font-semibold shrink-0">Error:</span>
                 <span>{error}</span>
               </div>
             )}
@@ -335,32 +331,24 @@ export default function AuthModal() {
             {/* ================= MODE: GOOGLE ================= */}
             {authMode === 'google' && (
               <div className="space-y-4">
-                <div className="text-center pb-2">
-                  <h3 className="text-sm font-bold text-white">
-                    Acceder con tu Cuenta de Google
+                <div className="text-center pb-1">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Entrá con tu cuenta de Google
                   </h3>
-                  <p className="text-xs text-white/50 mt-0.5">
-                    Inicio de sesión oficial OAuth 2.0 • Se asignará tu API Key propia para certificar animales
+                  <p className="text-xs text-slate-500 mt-1">
+                    Rápido y seguro. Tus mascotas quedan guardadas a tu nombre.
                   </p>
                 </div>
 
-                {/* Real Google OAuth Card */}
-                <div className="bg-white/5 border border-emerald-500/30 rounded-2xl p-5 relative overflow-hidden group space-y-4">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-md shrink-0">
-                      <GoogleIcon className="w-7 h-7" />
+                    <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
+                      <GoogleIcon className="w-6 h-6" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">Google Identity</span>
-                        <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.2 rounded-full font-mono">
-                          OAuth Verificado
-                        </span>
-                      </div>
-                      <p className="text-xs text-white/60 mt-0.5">
-                        Elige cualquiera de tus cuentas de Google (@gmail.com o Workspace) en la ventana oficial.
+                      <div className="text-sm font-bold text-slate-900">Cuenta de Google</div>
+                      <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                        Elegí tu cuenta Gmail o Workspace desde la ventana oficial de Google.
                       </p>
                     </div>
                   </div>
@@ -370,12 +358,12 @@ export default function AuthModal() {
                     type="button"
                     disabled={isSubmittingGoogle}
                     onClick={handleGoogleLogin}
-                    className="w-full py-3.5 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-lg shadow-white/10 transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full min-h-[46px] py-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 font-semibold rounded-xl text-sm flex items-center justify-center gap-2.5 shadow-sm transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {isSubmittingGoogle ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-slate-800" />
-                        <span>Autenticando con Google...</span>
+                        <Loader2 className="w-4 h-4 animate-spin text-slate-700" />
+                        <span>Conectando con Google...</span>
                       </>
                     ) : (
                       <>
@@ -386,10 +374,10 @@ export default function AuthModal() {
                   </button>
                 </div>
 
-                <div className="p-3 bg-white/[0.02] border border-white/5 rounded-xl text-[11px] text-white/50 font-mono flex items-center gap-2">
-                  <Key className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Tu cuenta Google verificada recibirá su API Key única (<code className="text-emerald-400">apid_sec_...</code>) automáticamente.</span>
-                </div>
+                <p className="text-[11px] text-slate-500 text-center flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Podés editar o borrar tus mascotas en cualquier momento.</span>
+                </p>
               </div>
             )}
 
@@ -398,22 +386,20 @@ export default function AuthModal() {
               <div className="space-y-4">
                 {phoneStep === 'request' ? (
                   <form onSubmit={handleRequestPhoneCode} className="space-y-4">
-                    <div className="text-center pb-2">
-                      <h3 className="text-sm font-bold text-white">
-                        Acceso por Número de Teléfono
+                    <div className="text-center pb-1">
+                      <h3 className="text-sm font-bold text-slate-900">
+                        Ingresar con tu teléfono
                       </h3>
-                      <p className="text-xs text-white/50 mt-0.5">
-                        Te enviaremos un código de seguridad SMS de 6 dígitos
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Te enviamos un código SMS de 6 dígitos para verificar tu cuenta
                       </p>
                     </div>
 
-                    {/* Country & Phone Input */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-white/70 block">
-                        Número de Teléfono Móvil
+                      <label className="text-xs font-medium text-slate-700 block">
+                        Número de celular
                       </label>
                       <div className="flex gap-2">
-                        {/* Country Selector */}
                         <div className="relative shrink-0">
                           <select
                             id="select-phone-country"
@@ -422,22 +408,21 @@ export default function AuthModal() {
                               const found = COUNTRY_CODES.find((c) => c.code === e.target.value);
                               if (found) setSelectedCountry(found);
                             }}
-                            className="bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none cursor-pointer appearance-none pr-7 font-mono"
+                            className="min-h-[44px] bg-white border border-slate-300 focus:border-emerald-600 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none cursor-pointer appearance-none pr-7 font-medium"
                           >
                             {COUNTRY_CODES.map((c) => (
-                              <option key={c.code} value={c.code} className="bg-[#1a1a1a] text-white">
+                              <option key={c.code} value={c.code}>
                                 {c.flag} {c.code}
                               </option>
                             ))}
                           </select>
-                          <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-white/30 text-[10px]">
+                          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-[10px]">
                             ▼
                           </div>
                         </div>
 
-                        {/* Phone Number Input */}
                         <div className="relative flex-1">
-                          <Smartphone className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <Smartphone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             id="input-phone-number"
                             type="tel"
@@ -445,29 +430,28 @@ export default function AuthModal() {
                             value={rawPhoneNumber}
                             onChange={(e) => setRawPhoneNumber(e.target.value)}
                             placeholder="Ej. 11 4567 8901"
-                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-white/20 outline-none transition-colors font-mono"
+                            className="w-full min-h-[44px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
                           />
                         </div>
                       </div>
-                      <p className="text-[10px] text-white/40">
-                        Código de país seleccionado: <strong className="text-white font-mono">{selectedCountry.country} ({selectedCountry.code})</strong>
+                      <p className="text-[11px] text-slate-500">
+                        País seleccionado: <strong className="text-slate-700">{selectedCountry.country} ({selectedCountry.code})</strong>
                       </p>
                     </div>
 
-                    {/* Optional Name */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-white/70 block">
-                        Tu Nombre o Alias de Propietario (Opcional)
+                      <label className="text-xs font-medium text-slate-700 block">
+                        Tu nombre (opcional)
                       </label>
                       <div className="relative">
-                        <UserIcon className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           id="input-phone-owner-name"
                           type="text"
                           value={phoneUserName}
                           onChange={(e) => setPhoneUserName(e.target.value)}
                           placeholder="Ej. Martín López"
-                          className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-white/20 outline-none transition-colors"
+                          className="w-full min-h-[44px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -476,33 +460,32 @@ export default function AuthModal() {
                       id="btn-send-sms-code"
                       type="submit"
                       disabled={isSendingPhone || !rawPhoneNumber}
-                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer transition-all disabled:opacity-40"
+                      className="w-full min-h-[46px] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
                     >
                       {isSendingPhone ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Enviando Código SMS...</span>
+                          <span>Enviando código...</span>
                         </>
                       ) : (
                         <>
                           <MessageSquare className="w-4 h-4" />
-                          <span>Solicitar Código SMS</span>
+                          <span>Enviar código SMS</span>
                         </>
                       )}
                     </button>
                   </form>
                 ) : (
-                  /* Verify OTP Step */
                   <div className="space-y-4">
                     <div className="text-center pb-1">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
-                        VERIFICACIÓN EN DOS PASOS
+                      <span className="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">
+                        Verificación por SMS
                       </span>
-                      <h3 className="text-base font-bold text-white mt-0.5">
-                        Ingresa el Código de 6 Dígitos
+                      <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                        Ingresá el código de 6 dígitos
                       </h3>
-                      <p className="text-xs text-white/60 mt-1">
-                        Enviado al <strong className="text-white font-mono">{activeFullPhone}</strong>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Enviado al <strong className="text-slate-800">{activeFullPhone}</strong>
                       </p>
                       <button
                         type="button"
@@ -510,46 +493,44 @@ export default function AuthModal() {
                           setPhoneStep('request');
                           setOtpDigits(['', '', '', '', '', '']);
                         }}
-                        className="text-[11px] text-emerald-400 hover:underline mt-1 font-mono cursor-pointer"
+                        className="text-xs text-emerald-700 hover:underline mt-1 font-medium cursor-pointer"
                       >
-                        Cambiar número de teléfono
+                        Cambiar número
                       </button>
                     </div>
 
-                    {/* Live Simulated SMS Alert Banner */}
                     {simulatedSmsCode && (
-                      <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl space-y-2">
+                      <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">
                         <div className="flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-2 text-emerald-400 font-bold">
+                          <div className="flex items-center gap-2 text-emerald-800 font-semibold">
                             <MessageSquare className="w-4 h-4 shrink-0" />
-                            <span>SMS Recibido (Second Bit Nexus)</span>
+                            <span>SMS de prueba recibido</span>
                           </div>
-                          <span className="text-[10px] font-mono text-white/50">Hace un momento</span>
+                          <span className="text-[10px] text-emerald-700">Ahora</span>
                         </div>
-                        <p className="text-xs text-white/80 font-mono">
-                          "Tu código de acceso oficial es <strong className="text-emerald-300 text-sm font-bold tracking-widest">{simulatedSmsCode}</strong>. No lo compartas con nadie."
+                        <p className="text-xs text-emerald-900">
+                          Tu código de acceso es <strong className="text-sm font-bold tracking-widest tabular-nums">{simulatedSmsCode}</strong>.
                         </p>
                         <button
                           type="button"
                           onClick={autofillSmsCode}
-                          className="w-full py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-lg text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          className="w-full min-h-[38px] py-1.5 bg-white hover:bg-emerald-100/60 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
                           {copiedOtp ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
-                              <span>Código aplicado automáticamente</span>
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>Código aplicado</span>
                             </>
                           ) : (
                             <>
                               <Copy className="w-3.5 h-3.5" />
-                              <span>Pegar y Autocompletar {simulatedSmsCode}</span>
+                              <span>Autocompletar {simulatedSmsCode}</span>
                             </>
                           )}
                         </button>
                       </div>
                     )}
 
-                    {/* 6 Digit Boxes */}
                     <div className="flex justify-center gap-2">
                       {otpDigits.map((digit, idx) => (
                         <input
@@ -564,7 +545,7 @@ export default function AuthModal() {
                           onChange={(e) => handleOtpChange(idx, e.target.value)}
                           onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                           onPaste={handleOtpPaste}
-                          className="w-11 h-13 text-center text-xl font-bold font-mono bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl text-white outline-none transition-colors"
+                          className="w-11 h-12 text-center text-lg font-bold tabular-nums bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl text-slate-900 outline-none transition-colors"
                         />
                       ))}
                     </div>
@@ -574,17 +555,17 @@ export default function AuthModal() {
                       type="button"
                       disabled={isVerifyingPhone || otpDigits.join('').length !== 6}
                       onClick={() => handleVerifyOtp()}
-                      className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer transition-all disabled:opacity-40"
+                      className="w-full min-h-[46px] py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
                     >
                       {isVerifyingPhone ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Verificando Identidad...</span>
+                          <span>Verificando...</span>
                         </>
                       ) : (
                         <>
                           <ShieldCheck className="w-4 h-4" />
-                          <span>Verificar Código y Acceder</span>
+                          <span>Verificar y entrar</span>
                         </>
                       )}
                     </button>
@@ -593,24 +574,23 @@ export default function AuthModal() {
               </div>
             )}
 
-            {/* ================= MODE: PASSWORD ================= */}
+            {/* ================= MODE: EMAIL / PASSWORD ================= */}
             {authMode === 'password' && (
               <div className="space-y-4">
-                {/* Tab Login / Signup */}
-                <div className="grid grid-cols-2 p-1 bg-white/5 border border-white/10 rounded-xl">
+                <div className="grid grid-cols-2 p-1 bg-slate-100 border border-slate-200 rounded-xl">
                   <button
                     type="button"
                     onClick={() => {
                       setPwdTab('login');
                       clearError();
                     }}
-                    className={`py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`min-h-[36px] py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                       pwdTab === 'login'
-                        ? 'bg-emerald-500 text-black shadow-md'
-                        : 'text-white/60 hover:text-white'
+                        ? 'bg-white text-emerald-700 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Iniciar Sesión
+                    Iniciar sesión
                   </button>
                   <button
                     type="button"
@@ -618,13 +598,13 @@ export default function AuthModal() {
                       setPwdTab('signup');
                       clearError();
                     }}
-                    className={`py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`min-h-[36px] py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                       pwdTab === 'signup'
-                        ? 'bg-emerald-500 text-black shadow-md'
-                        : 'text-white/60 hover:text-white'
+                        ? 'bg-white text-emerald-700 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Registrarse
+                    Crear cuenta
                   </button>
                 </div>
 
@@ -632,27 +612,27 @@ export default function AuthModal() {
                   {pwdTab === 'signup' ? (
                     <>
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-white/90 block">
-                          Nombre y Apellido <span className="text-emerald-400">*</span>
+                        <label className="text-xs font-medium text-slate-700 block">
+                          Nombre y apellido <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
-                          <UserIcon className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             id="pwd-signup-name"
                             type="text"
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Ej. Lucas Nahuel Costa"
-                            className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none"
+                            placeholder="Ej. Lucas Costa"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-xs font-semibold text-white/90 block">
-                            Fecha de Nacimiento <span className="text-emerald-400">*</span>
+                          <label className="text-xs font-medium text-slate-700 block">
+                            Fecha de nacimiento <span className="text-rose-500">*</span>
                           </label>
                           <input
                             id="pwd-signup-birthdate"
@@ -660,13 +640,13 @@ export default function AuthModal() {
                             required
                             value={birthDate}
                             onChange={(e) => setBirthDate(e.target.value)}
-                            className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none"
                           />
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-semibold text-white/90 block">
-                            N° Identificación (DNI) <span className="text-emerald-400">*</span>
+                          <label className="text-xs font-medium text-slate-700 block">
+                            DNI / Documento <span className="text-rose-500">*</span>
                           </label>
                           <input
                             id="pwd-signup-dni"
@@ -675,35 +655,35 @@ export default function AuthModal() {
                             value={identificationNumber}
                             onChange={(e) => setIdentificationNumber(e.target.value)}
                             placeholder="Ej. 38450123"
-                            className="w-full bg-white/5 border border-white/15 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-medium text-white/70 block">
-                          Correo Electrónico (para notificaciones)
+                        <label className="text-xs font-medium text-slate-700 block">
+                          Correo electrónico
                         </label>
                         <div className="relative">
-                          <Mail className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             id="pwd-email"
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="nombre@gmail.com"
-                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                            placeholder="tu@correo.com"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-medium text-white/70 block">
-                          Contraseña de Acceso
+                        <label className="text-xs font-medium text-slate-700 block">
+                          Contraseña
                         </label>
                         <div className="relative">
-                          <Lock className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             id="pwd-password"
                             type={showPassword ? 'text' : 'password'}
@@ -711,14 +691,15 @@ export default function AuthModal() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
-                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            aria-label="Mostrar u ocultar contraseña"
                           >
-                            {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
                       </div>
@@ -726,29 +707,29 @@ export default function AuthModal() {
                   ) : (
                     <>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium text-white/70 block">
-                          Correo Electrónico
+                        <label className="text-xs font-medium text-slate-700 block">
+                          Correo electrónico
                         </label>
                         <div className="relative">
-                          <Mail className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             id="pwd-login-email"
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="propietario@secondbit.io"
-                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                            placeholder="tu@correo.com"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-medium text-white/70 block">
+                        <label className="text-xs font-medium text-slate-700 block">
                           Contraseña
                         </label>
                         <div className="relative">
-                          <Lock className="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             id="pwd-login-password"
                             type={showPassword ? 'text' : 'password'}
@@ -756,14 +737,15 @@ export default function AuthModal() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
-                            className="w-full bg-white/5 border border-white/10 focus:border-emerald-500 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder:text-white/20 outline-none font-mono"
+                            className="w-full min-h-[42px] bg-white border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl pl-9 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            aria-label="Mostrar u ocultar contraseña"
                           >
-                            {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
                       </div>
@@ -774,36 +756,36 @@ export default function AuthModal() {
                     id="btn-pwd-submit"
                     type="submit"
                     disabled={isSubmittingPwd}
-                    className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow disabled:opacity-40"
+                    className="w-full min-h-[46px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
                   >
                     {isSubmittingPwd ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Procesando...</span>
+                        <span>Ingresando...</span>
                       </>
                     ) : pwdTab === 'login' ? (
                       <>
-                        <span>Entrar a mi Cuenta</span>
+                        <span>Entrar a mi cuenta</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     ) : (
                       <>
-                        <span>Crear Cuenta de Propietario</span>
+                        <span>Crear mi cuenta</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
                 </form>
 
-                <div className="p-3 bg-white/[0.02] border-t border-white/10 flex items-center justify-between text-xs text-white/50">
-                  <span>Acceso rápido demo:</span>
+                <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>¿Solo querés probar?</span>
                   <button
                     type="button"
                     onClick={fillDemoCredentials}
-                    className="text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 cursor-pointer"
+                    className="text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    Cargar operador@secondbit.io
+                    <span>Usar cuenta de prueba</span>
                   </button>
                 </div>
               </div>

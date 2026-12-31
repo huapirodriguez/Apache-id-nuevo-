@@ -8,9 +8,17 @@
 @layer base {
   html,
   body {
-    background-color: #07090e;
-    color: #f1f5f9;
+    background-color: #f7f9fb;
+    color: #0f172a;
     overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: #059669;
   }
 }
 
@@ -33,12 +41,12 @@
 .safe-area-main {
   padding-left: max(1rem, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   padding-right: max(1rem, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
-  padding-bottom: calc(5rem + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  padding-bottom: calc(5.5rem + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
 }
 
 @media (min-width: 768px) {
   .safe-area-main {
-    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
   }
 }
 

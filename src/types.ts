@@ -64,6 +64,12 @@ export interface AnimalBiometricsResult {
   timestamp?: string;
   engine?: string;
   image_quality?: ImageQualityMetrics;
+  care_guide?: {
+    temperament: string;
+    energy_level: string;
+    care_tips: string[];
+    ideal_size?: string;
+  };
 }
 
 export interface OrientationData {
@@ -90,6 +96,9 @@ export interface RegisteredAnimal {
   photoUrl: string;
   registeredAt: string;
   notes?: string;
+  age?: string;
+  weight?: string;
+  vaccines?: string;
   microchipId?: string;
   signature: string; // Firma criptográfica generada con la API Key del usuario
   certificateNumber?: string; // Número oficial de certificado (ej. DNI/1 o DNI/Nombre)

@@ -55,8 +55,23 @@ export interface AuthContextType {
     lineageBreakdown?: any[];
     uniqueMarks?: string[];
     notes?: string;
+    age?: string;
+    weight?: string;
+    vaccines?: string;
     microchipId?: string;
   }) => Promise<RegisteredAnimal>;
+  updateRegisteredAnimal: (
+    animalId: string,
+    updates: {
+      name?: string;
+      photoUrl?: string;
+      age?: string;
+      weight?: string;
+      vaccines?: string;
+      notes?: string;
+      microchipId?: string;
+    }
+  ) => Promise<RegisteredAnimal | null>;
   deleteRegisteredAnimal: (animalId: string) => Promise<boolean>;
   regenerateApiKey: () => Promise<string | null>;
 }
@@ -70,10 +85,10 @@ const GUEST_ANIMALS_KEY = 'apacheid_guest_animals';
 
 export const DEFAULT_GUEST_USER: User = {
   id: 'guest_operator',
-  email: 'operador.local@secondbit.io',
-  name: 'Operador en Campo (Invitado)',
+  email: 'invitado@apacheid.app',
+  name: 'Invitado',
   createdAt: new Date().toISOString(),
-  role: 'Operador Local Nexus',
+  role: 'Dueño de mascota',
   apiKey: 'apid_guest_nexus_local_session',
   preferences: {
     primaryInterest: 'canine',
@@ -520,12 +535,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     lineageBreakdown?: any[];
     uniqueMarks?: string[];
     notes?: string;
+    age?: string;
+    weight?: string;
+    vaccines?: string;
     microchipId?: string;
   }): Promise<RegisteredAnimal> => {
     if (!token) {
-      // Prompt user to login/signup first
       openAuthModal();
-      throw new Error('Debes iniciar sesión con tu cuenta y tu API Key propia para registrar la propiedad legal de este animal.');
+      throw new Error('Iniciá sesión para guardar la ficha de tu mascota.');
     }
 
     const res = await fetch(apiUrl('/api/animals/register'), {
@@ -539,12 +556,69 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const data = await res.json();
     if (!res.ok || !data.success) {
-      throw new Error(data.error || 'Error al registrar titularidad del animal.');
+      throw new Error(data.error || 'No se pudo guardar la ficha de tu mascota.');
     }
 
     const newAnimal = data.animal as RegisteredAnimal;
     setRegisteredAnimals((prev) => [newAnimal, ...prev]);
     return newAnimal;
+  };
+
+  const updateRegisteredAnimal = async (
+    animalId: string,
+    updates: {
+      name?: string;
+      photoUrl?: string;
+      age?: string;
+      weight?: string;
+      vaccines?: string;
+      notes?: string;
+      microchipId?: string;
+    }
+  ): Promise<RegisteredAnimal | null> => {
+    if (token) {
+      const res = await fetch(apiUrl(`/api/animals/${animalId}`), {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(updates)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'No se pudieron guardar los cambios.');
+      }
+      const updatedAnimal = data.animal as RegisteredAnimal;
+      setRegisteredAnimals((prev) => prev.map((a) => (a.id === animalId ? updatedAnimal : a)));
+      return updatedAnimal;
+    }
+
+    let result: RegisteredAnimal | null = null;
+    setRegisteredAnimals((prev) => {
+      const next = prev.map((a) => {
+        if (a.id !== animalId) return a;
+        const merged: RegisteredAnimal = {
+          ...a,
+          ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
+          ...(updates.photoUrl !== undefined && updates.photoUrl.trim() ? { photoUrl: updates.photoUrl.trim() } : {}),
+          age: updates.age !== undefined ? updates.age.trim() || undefined : a.age,
+          weight: updates.weight !== undefined ? updates.weight.trim() || undefined : a.weight,
+          vaccines: updates.vaccines !== undefined ? updates.vaccines.trim() || undefined : a.vaccines,
+          notes: updates.notes !== undefined ? updates.notes.trim() || undefined : a.notes,
+          microchipId: updates.microchipId !== undefined ? updates.microchipId.trim() || undefined : a.microchipId
+        };
+        result = merged;
+        return merged;
+      });
+      try {
+        localStorage.setItem(GUEST_ANIMALS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    return result;
   };
 
   const deleteRegisteredAnimal = async (animalId: string): Promise<boolean> => {
@@ -711,6 +785,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isLoadingAnimals,
         fetchRegisteredAnimals,
         registerAnimalOwnership,
+        updateRegisteredAnimal,
         deleteRegisteredAnimal,
         regenerateApiKey
       }}

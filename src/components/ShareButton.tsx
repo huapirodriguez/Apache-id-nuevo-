@@ -7,8 +7,8 @@ export function ShareButton() {
   const handleShare = async () => {
     const shareUrl = window.location.href;
     const shareData = {
-      title: 'ApacheID · Biometría Animal',
-      text: 'Identificación biométrica de animales y cruzas con IA Gemini 4.',
+      title: 'ApacheID · Identificador de Razas',
+      text: 'Identificá la raza de tu mascota en segundos y guardá su ficha completa.',
       url: shareUrl
     };
 
@@ -35,21 +35,21 @@ export function ShareButton() {
       id="btn-share-app"
       type="button"
       onClick={handleShare}
-      className={`min-h-[40px] px-3 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border whitespace-nowrap shrink-0 ${
+      className={`min-h-[40px] px-3 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border whitespace-nowrap shrink-0 ${
         copied
-          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-          : 'bg-[#0F141D] hover:bg-slate-800/80 border-slate-800 hover:border-slate-700 text-slate-200'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
       }`}
-      title="Compartir enlace de la aplicación"
+      title="Compartir ApacheID"
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           <span className="hidden sm:inline">Copiado</span>
         </>
       ) : (
         <>
-          <Share2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <Share2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           <span className="hidden sm:inline">Compartir</span>
         </>
       )}

@@ -1,6 +1,6 @@
 {
   "name": "ApacheID Core",
-  "description": "Control avanzado y telemetría de alta exigencia. Sistema de prevención proactiva Agente Centinela y biometría animal Agente Visión.",
+  "description": "Identificá la raza o cruza de tu mascota en segundos, descubrí sus cuidados básicos y guardá su ficha con vacunas, edad, peso y cartel de mascota perdida.",
   "requestFramePermissions": [
     "camera"
   ],

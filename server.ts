@@ -29,6 +29,7 @@ import {
   getAnimalsByOwner,
   readRegisteredAnimals,
   verifyAnimalByHash,
+  updateRegisteredAnimal,
   deleteRegisteredAnimal
 } from './server/animalService.ts';
 import { computeRecommendations } from './src/lib/recommendations.ts';
@@ -865,22 +866,48 @@ app.post('/api/animals/register', (req, res) => {
   if (!user) {
     return res.status(401).json({
       success: false,
-      error: 'Debes iniciar sesión con tu cuenta y tu API Key propia para registrar la propiedad de un animal.'
+      error: 'Iniciá sesión para guardar la ficha de tu mascota.'
     });
   }
 
   try {
     const registered = registerPetOwnership(user, req.body);
-    // Track biometrics analysis interaction for user recommendations
     recordInteraction(user.id, 'biometrics_analysis');
 
     res.status(201).json({
       success: true,
-      message: `¡Animal "${registered.name}" registrado oficialmente con éxito! Hash de Titularidad generado: ${registered.customOwnershipHash}`,
+      message: `¡${registered.name} se guardó en Mis Mascotas!`,
       animal: registered
     });
   } catch (err: any) {
-    res.status(400).json({ success: false, error: err.message || 'Error al registrar titularidad' });
+    res.status(400).json({ success: false, error: err.message || 'No se pudo guardar la mascota.' });
+  }
+});
+
+app.patch('/api/animals/:id', (req, res) => {
+  const user = extractUserFromRequest(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Iniciá sesión para editar esta mascota.' });
+  }
+  try {
+    const updated = updateRegisteredAnimal(req.params.id, user.id, {
+      name: req.body?.name,
+      photoUrl: req.body?.photoUrl,
+      age: req.body?.age,
+      weight: req.body?.weight,
+      vaccines: req.body?.vaccines,
+      notes: req.body?.notes,
+      microchipId: req.body?.microchipId
+    });
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        error: 'No encontramos esa mascota en tu cuenta.'
+      });
+    }
+    res.json({ success: true, animal: updated });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message || 'No se pudo actualizar la ficha.' });
   }
 });
 
@@ -893,10 +920,10 @@ app.delete('/api/animals/:id', (req, res) => {
   if (!deleted) {
     return res.status(404).json({
       success: false,
-      error: 'Animal no encontrado o no tienes permisos de titularidad sobre este registro.'
+      error: 'No encontramos esa mascota en tu cuenta.'
     });
   }
-  res.json({ success: true, message: 'Registro de titularidad eliminado exitosamente.' });
+  res.json({ success: true, message: 'Mascota eliminada de tu lista.' });
 });
 
 // Public verification endpoint by ownership hash or DNA hash
@@ -1046,11 +1073,11 @@ app.post('/api/analyze-biometrics', async (req, res) => {
     const ai = getGeminiClient(apiKey);
 
     const minConfidencePercent = Math.round(numericMinConfidence * 100);
-    const systemPrompt = `Eres ApacheID, identificador biométrico animal. Responde JSON breve y claro en español.
+    const systemPrompt = `Eres ApacheID, identificador amigable de razas de mascotas. Responde JSON breve y claro en español cotidiano.
 ${isTurbo ? 'MODO RÁPIDO: textos muy cortos (máx. 1 frase).' : 'Textos concisos y fáciles de entender.'}
 Umbral mínimo de confianza: ${minConfidencePercent}%.
-- Si NO es un animal vivo o certeza < ${minConfidencePercent}%: is_animal=false, detection_status breve, breed="Sujeto no animal", unique_marks=[], facial_geometry={symmetry:"No aplicable",eye_distance:"No aplicable",snout_profile:"No aplicable"}, precision_score < ${numericMinConfidence}, visual_dna_hash="".
-- Si SÍ es animal y certeza >= ${minConfidencePercent}%: is_animal=true, detection_status breve, breed (nombre común o "Mestizo / Cruza: ..."), 3 unique_marks cortas, facial_geometry (symmetry con %, eye_distance mm, snout_profile), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern breve, rhinarium_analysis breve, is_mixed_breed, lineage_summary breve, lineage_breakdown (suma=100), landmarks 0..100 (face_box, left_eye, right_eye, nose_tip).`;
+- Si NO es un animal vivo o certeza < ${minConfidencePercent}%: is_animal=false, detection_status breve, breed="No detectamos una mascota", unique_marks=[], facial_geometry={symmetry:"No aplicable",eye_distance:"No aplicable",snout_profile:"No aplicable"}, precision_score < ${numericMinConfidence}, visual_dna_hash="".
+- Si SÍ es animal y certeza >= ${minConfidencePercent}%: is_animal=true, detection_status breve, breed (nombre común o "Cruza: ..."), 3 unique_marks cortas, facial_geometry (symmetry con %, eye_distance mm, snout_profile), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern breve, rhinarium_analysis breve, is_mixed_breed, lineage_summary breve, lineage_breakdown (suma=100), landmarks 0..100 (face_box, left_eye, right_eye, nose_tip), y care_guide con temperament (ej. "Cariñoso y sociable"), energy_level ("Baja" | "Media" | "Alta" + 2 palabras), ideal_size (ej. "Mediano (12–22 kg)") y 3 care_tips prácticos y cortos para dueños.`;
 
     const schema = {
       type: 'object',
@@ -1128,7 +1155,17 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
           required: ['face_box', 'left_eye', 'right_eye', 'nose_tip']
         },
         precision_score: { type: 'number' },
-        visual_dna_hash: { type: 'string' }
+        visual_dna_hash: { type: 'string' },
+        care_guide: {
+          type: 'object',
+          properties: {
+            temperament: { type: 'string' },
+            energy_level: { type: 'string' },
+            ideal_size: { type: 'string' },
+            care_tips: { type: 'array', items: { type: 'string' } }
+          },
+          required: ['temperament', 'energy_level', 'care_tips']
+        }
       },
       required: ['is_animal', 'detection_status', 'breed', 'unique_marks', 'facial_geometry', 'precision_score']
     };

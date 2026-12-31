@@ -197,8 +197,19 @@ export async function scanAnimalBiometrics(
     turbo_mode: Boolean(data.turbo_mode ?? turboMode),
     visual_dna_hash: data.visual_dna_hash || '',
     timestamp: data.timestamp || new Date().toISOString(),
-    engine: data.engine || (turboMode ? 'Nexus Gemini 4 Turbo (Campo)' : 'Nexus Gemini 4 Vision'),
-    image_quality: preprocessed.metrics
+    engine: data.engine || (turboMode ? 'ApacheID Rápido' : 'ApacheID Detallado'),
+    image_quality: preprocessed.metrics,
+    care_guide:
+      data.care_guide && typeof data.care_guide === 'object'
+        ? {
+            temperament: String(data.care_guide.temperament || '').trim(),
+            energy_level: String(data.care_guide.energy_level || '').trim(),
+            ideal_size: data.care_guide.ideal_size ? String(data.care_guide.ideal_size).trim() : undefined,
+            care_tips: Array.isArray(data.care_guide.care_tips)
+              ? data.care_guide.care_tips.map((t: any) => String(t)).filter(Boolean).slice(0, 4)
+              : []
+          }
+        : undefined
   };
 
   if (clientScanCache.size >= CLIENT_CACHE_MAX) {
