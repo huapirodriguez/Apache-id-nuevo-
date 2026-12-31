@@ -49,17 +49,17 @@ function ensureStorage(): void {
         ownerEmail: 'operador@secondbit.io',
         customOwnershipHash: 'APACHE-OWNER-7E9B41F0A8C2D3',
         visualDnaHash: '0x8F4A2B9C7E1D3F05',
-        breed: 'Ovejero cruza Caniche (Shepadoodle)',
+        breed: 'Cruza de Ovejero Alemán y Caniche',
         isMixedBreed: true,
-        lineageSummary: 'Mestizo con predominio fenotípico de Pastor Alemán (Ovejero) en estructura craneal y Caniche estándar en pelaje hipoalergénico.',
+        lineageSummary: 'Mezcla con rasgos faciales de Ovejero Alemán y pelaje ondulado similar al del Caniche.',
         lineageBreakdown: [
-          { breed: 'Pastor Alemán (Ovejero)', percentage: 55, observable_traits: 'Estructura craneal mesocéfala y stop moderado' },
-          { breed: 'Caniche Estándar (Poodle)', percentage: 45, observable_traits: 'Pelaje ensortijado de doble capa e inserción auricular' }
+          { breed: 'Ovejero Alemán', percentage: 55, observable_traits: 'Forma de la cabeza, hocico y orejas' },
+          { breed: 'Caniche Estándar', percentage: 45, observable_traits: 'Pelaje ondulado y suave que suelta poco pelo' }
         ],
         uniqueMarks: [
-          'Manto ondulado bicoloreado crema y carbón',
-          'Trufa negra pigmentada con queratina densa',
-          'Máscara facial simétrica con stop pronunciado'
+          'Pelaje ondulado en tonos crema y oscuro',
+          'Hocico negro bien definido',
+          'Máscara facial simétrica en la frente'
         ],
         photoUrl: '/assets/images/shepadoodle_dog_1790366061065.jpg',
         registeredAt: new Date(Date.now() - 86400000 * 2).toISOString(),

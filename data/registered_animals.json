@@ -7,8 +7,8 @@
     "ownerEmail": "nahuelrcosta@gmail.com",
     "customOwnershipHash": "APACHE-OWNER-290560D920009F40",
     "visualDnaHash": "0x8F4A2B9C7E1D3F05",
-    "breed": "Ovejero Cruza",
-    "isMixedBreed": false,
+    "breed": "Cruza de Ovejero Alemán",
+    "isMixedBreed": true,
     "uniqueMarks": [],
     "photoUrl": "/assets/images/shepadoodle_dog_1790366061065.jpg",
     "registeredAt": "2026-09-25T20:20:21.333Z",
@@ -39,25 +39,25 @@
     "ownerEmail": "operador@secondbit.io",
     "customOwnershipHash": "APACHE-OWNER-7E9B41F0A8C2D3",
     "visualDnaHash": "0x8F4A2B9C7E1D3F05",
-    "breed": "Ovejero cruza Caniche (Shepadoodle)",
+    "breed": "Cruza de Ovejero Alemán y Caniche",
     "isMixedBreed": true,
-    "lineageSummary": "Mestizo con predominio fenotípico de Pastor Alemán (Ovejero) en estructura craneal y Caniche estándar en pelaje hipoalergénico.",
+    "lineageSummary": "Mezcla con rasgos faciales de Ovejero Alemán y pelaje ondulado similar al del Caniche.",
     "lineageBreakdown": [
       {
-        "breed": "Pastor Alemán (Ovejero)",
+        "breed": "Ovejero Alemán",
         "percentage": 55,
-        "observable_traits": "Estructura craneal mesocéfala y stop moderado"
+        "observable_traits": "Forma de la cabeza, hocico y orejas"
       },
       {
-        "breed": "Caniche Estándar (Poodle)",
+        "breed": "Caniche Estándar",
         "percentage": 45,
-        "observable_traits": "Pelaje ensortijado de doble capa e inserción auricular"
+        "observable_traits": "Pelaje ondulado y suave que suelta poco pelo"
       }
     ],
     "uniqueMarks": [
-      "Manto ondulado bicoloreado crema y carbón",
-      "Trufa negra pigmentada con queratina densa",
-      "Máscara facial simétrica con stop pronunciado"
+      "Pelaje ondulado en tonos crema y oscuro",
+      "Hocico negro bien definido",
+      "Máscara facial simétrica en la frente"
     ],
     "photoUrl": "/assets/images/shepadoodle_dog_1790366061065.jpg",
     "registeredAt": "2026-09-23T20:13:56.859Z",

@@ -47,35 +47,35 @@ import horseSampleImg from '../assets/images/arabian_horse_sample_1795933078099.
 
 const SAMPLE_SUBJECTS = [
   {
-    name: 'Boyero x Caniche',
+    name: 'Boyero y Caniche',
     url: shepadoodleImg,
     type: 'Cruza',
     isMixed: true,
     description: 'Cruza de Boyero de Berna y Caniche'
   },
   {
-    name: 'Corgi',
+    name: 'Corgi Galés',
     url: corgiSampleImg,
     type: 'Raza pura',
     isMixed: false,
-    description: 'Welsh Corgi Pembroke'
+    description: 'Corgi Galés de Pembroke'
   },
   {
-    name: 'Golden',
+    name: 'Golden Retriever',
     url: goldenSampleImg,
     type: 'Raza pura',
     isMixed: false,
     description: 'Golden Retriever'
   },
   {
-    name: 'Gato',
+    name: 'Gato Europeo',
     url: catSampleImg,
     type: 'Felino',
     isMixed: true,
-    description: 'Gato atigrado europeo'
+    description: 'Gato Común Europeo'
   },
   {
-    name: 'Caballo',
+    name: 'Caballo Árabe',
     url: horseSampleImg,
     type: 'Equino',
     isMixed: false,
@@ -117,12 +117,36 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
   const [scanError, setScanError] = useState<string | null>(null);
   const [isCameraPermissionDenied, setIsCameraPermissionDenied] = useState(false);
   const [staticImage, setStaticImage] = useState<string | null>(shepadoodleImg);
-  const [selectedSampleName, setSelectedSampleName] = useState<string>('Boyero x Caniche');
+  const [selectedSampleName, setSelectedSampleName] = useState<string>('Boyero y Caniche');
   const [copiedHash, setCopiedHash] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [isSecurityDocOpen, setIsSecurityDocOpen] = useState(false);
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
   const [showTechDetails, setShowTechDetails] = useState(false);
+  const [scanTickProgress, setScanTickProgress] = useState(0);
+
+  // Smoothly sweep Face ID radial ticks clockwise while analyzing
+  useEffect(() => {
+    if (!analyzing) {
+      if (biometrics?.is_animal) {
+        setScanTickProgress(60);
+      } else if (biometrics?.is_animal === false) {
+        setScanTickProgress(60);
+      } else {
+        setScanTickProgress(0);
+      }
+      return;
+    }
+
+    setScanTickProgress(4);
+    const interval = window.setInterval(() => {
+      setScanTickProgress((prev) => {
+        if (prev >= 54) return prev;
+        return prev + (prev < 30 ? 3 : prev < 46 ? 2 : 1);
+      });
+    }, 110);
+    return () => window.clearInterval(interval);
+  }, [analyzing, biometrics]);
 
   const { telemetry: liveTelemetry } = useRealtimeStream();
   const liveUsersCount = liveTelemetry.connectedUsers;
@@ -648,207 +672,185 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
 
       {/* Main Split Grid: Scanner Left / Clear Result Right */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* LEFT COLUMN: Camera / Photo + Primary Action */}
-        <div className="bg-white border border-slate-200 shadow-sm p-4 sm:p-5 rounded-2xl space-y-4">
-          {/* Viewfinder */}
-          <div className="relative aspect-video bg-slate-950 rounded-xl border border-slate-200 overflow-hidden">
-            {!stream && !cameraError && !staticImage && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-300 gap-2.5 bg-slate-950/90 z-20">
-                <RefreshCw className="animate-spin w-6 h-6 text-emerald-400" />
-                <span className="text-xs text-slate-200">Abriendo cámara...</span>
-              </div>
-            )}
+        {/* LEFT COLUMN: Face ID Circular Scanner + Clean Actions */}
+        <div className="bg-white border border-slate-200 shadow-sm p-5 sm:p-6 rounded-3xl space-y-5">
+          {(() => {
+            const ringState: 'idle' | 'scanning' | 'success' | 'warning' = analyzing
+              ? 'scanning'
+              : scanError || biometrics?.is_animal === false
+                ? 'warning'
+                : biometrics?.is_animal
+                  ? 'success'
+                  : 'idle';
 
-            {cameraError && !staticImage && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-slate-50 z-30">
-                <div
-                  className={`w-11 h-11 rounded-xl border flex items-center justify-center ${
-                    isCameraPermissionDenied
-                      ? 'bg-amber-50 border-amber-200 text-amber-600'
-                      : 'bg-slate-100 border-slate-200 text-slate-600'
+            const statusLine = analyzing
+              ? analysisStatus || 'Analizando rasgos faciales...'
+              : scanError
+                ? 'No se pudo completar el escaneo'
+                : biometrics?.is_animal === false
+                  ? 'No se detectó bien la cara. Probá con mejor luz.'
+                  : biometrics?.is_animal
+                    ? `Listo · ${Math.round(biometrics.precision_score * 100)}% de confianza`
+                    : 'Centrá la cara de tu mascota en el círculo';
+
+            return (
+              <div className="flex flex-col items-center space-y-3.5 pt-1">
+                {/* Circular Face ID Aperture */}
+                <div className="relative w-[264px] h-[264px] sm:w-[300px] sm:h-[300px] flex items-center justify-center shrink-0">
+                  <FaceIdRing state={ringState} activeTicks={scanTickProgress} />
+
+                  {/* Inner Circular Lens */}
+                  <div className="relative w-[212px] h-[212px] sm:w-[244px] sm:h-[244px] rounded-full overflow-hidden bg-slate-100 ring-1 ring-slate-200/80 shadow-inner">
+                    {!stream && !cameraError && !staticImage && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 gap-2 bg-slate-50 z-20 px-4 text-center">
+                        <RefreshCw className="animate-spin w-6 h-6 text-emerald-600" />
+                        <span className="text-xs font-medium text-slate-700">Abriendo cámara...</span>
+                      </div>
+                    )}
+
+                    {cameraError && !staticImage && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-2.5 bg-slate-50 z-30">
+                        <div
+                          className={`w-10 h-10 rounded-full border flex items-center justify-center ${
+                            isCameraPermissionDenied
+                              ? 'bg-amber-50 border-amber-200 text-amber-600'
+                              : 'bg-white border-slate-200 text-slate-600'
+                          }`}
+                        >
+                          {isCameraPermissionDenied ? (
+                            <CameraOff className="w-5 h-5" />
+                          ) : (
+                            <Camera className="w-5 h-5" />
+                          )}
+                        </div>
+                        <p className="text-xs font-semibold text-slate-900 leading-tight">
+                          {isCameraPermissionDenied ? 'Cámara bloqueada' : 'Sin cámara'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 leading-snug max-w-[165px]">
+                          Subí una foto o permití la cámara.
+                        </p>
+                      </div>
+                    )}
+
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className={`w-full h-full object-cover object-center ${staticImage ? 'hidden' : 'block'}`}
+                    />
+
+                    {currentDisplayImage && (
+                      <div className="w-full h-full relative">
+                        <img
+                          src={currentDisplayImage}
+                          alt="Foto de la mascota a identificar"
+                          crossOrigin="anonymous"
+                          className="w-full h-full object-cover object-center block"
+                        />
+
+                        {/* Subtle radial sheen while scanning (compositor-only opacity/transform) */}
+                        {analyzing && (
+                          <motion.div
+                            initial={{ opacity: 0.15, scale: 0.92 }}
+                            animate={{ opacity: [0.18, 0.36, 0.18], scale: [0.96, 1.03, 0.96] }}
+                            transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+                            className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.28)_0%,rgba(16,185,129,0.06)_55%,transparent_78%)] pointer-events-none"
+                          />
+                        )}
+
+                        {/* Minimal Face ID landmark dots (no harsh rectangular box) */}
+                        {biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && (
+                          <div className="absolute inset-0 z-10 pointer-events-none">
+                            {biometrics.landmarks.left_eye && (
+                              <div
+                                className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-emerald-500 shadow-sm"
+                                style={{
+                                  left: `${biometrics.landmarks.left_eye.x}%`,
+                                  top: `${biometrics.landmarks.left_eye.y}%`
+                                }}
+                              />
+                            )}
+                            {biometrics.landmarks.right_eye && (
+                              <div
+                                className="absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-emerald-500 shadow-sm"
+                                style={{
+                                  left: `${biometrics.landmarks.right_eye.x}%`,
+                                  top: `${biometrics.landmarks.right_eye.y}%`
+                                }}
+                              />
+                            )}
+                            {biometrics.landmarks.nose_tip && (
+                              <div
+                                className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-emerald-500/90 ring-2 ring-white shadow-sm"
+                                style={{
+                                  left: `${biometrics.landmarks.nose_tip.x}%`,
+                                  top: `${biometrics.landmarks.nose_tip.y}%`
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Quick circular camera switch docked cleanly at bottom-right edge */}
+                  {staticImage && (
+                    <button
+                      type="button"
+                      onClick={() => startCamera(true)}
+                      aria-label="Usar cámara en vivo"
+                      title="Usar cámara en vivo"
+                      className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 w-11 h-11 rounded-full bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-700 border border-slate-200 shadow-md flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-5 h-5" />
+                    </button>
+                  )}
+
+                  {/* Crisp completion check badge on bottom-left edge when identified */}
+                  <AnimatePresence>
+                    {ringState === 'success' && (
+                      <motion.div
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.6, opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-30 w-10 h-10 rounded-full bg-emerald-600 text-white border-2 border-white shadow-md flex items-center justify-center pointer-events-none"
+                      >
+                        <Check className="w-5 h-5 stroke-[2.75]" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Friendly single-line Face ID guidance below ring */}
+                <p
+                  className={`text-sm font-medium text-center px-2 ${
+                    ringState === 'scanning'
+                      ? 'text-emerald-700'
+                      : ringState === 'success'
+                        ? 'text-emerald-700'
+                        : ringState === 'warning'
+                          ? 'text-amber-700'
+                          : 'text-slate-600'
                   }`}
                 >
-                  {isCameraPermissionDenied ? (
-                    <CameraOff className="w-5 h-5" />
-                  ) : (
-                    <Camera className="w-5 h-5" />
-                  )}
-                </div>
+                  {statusLine}
+                </p>
 
-                <div className="max-w-sm space-y-1">
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    {isCameraPermissionDenied ? 'Cámara bloqueada' : 'Cámara no disponible'}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {isCameraPermissionDenied
-                      ? 'Permití el uso de la cámara desde el ícono del candado en tu navegador, o subí una foto.'
-                      : cameraError}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => startCamera(true)}
-                    className="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Reintentar</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[42px] px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-300 transition-colors"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Subir foto</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className={`w-full h-full object-cover ${staticImage ? 'hidden' : 'block'}`}
-            />
-
-            {currentDisplayImage && (
-              <div className="w-full h-full flex items-center justify-center bg-slate-950">
-                <div className="relative inline-flex items-center justify-center max-w-full max-h-full">
-                  <img
-                    src={currentDisplayImage}
-                    alt="Foto del animal a identificar"
-                    crossOrigin="anonymous"
-                    className="max-w-full max-h-full w-auto h-auto object-contain block"
-                  />
-
-                  {/* Friendly Facial Landmarks Overlay */}
-                  {biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && (
-                    <div className="absolute inset-0 z-10 pointer-events-none">
-                      {biometrics.landmarks.face_box && (
-                        <div
-                          className="absolute border border-emerald-400/90 bg-emerald-400/10 rounded-md transition-all duration-300"
-                          style={{
-                            top: `${biometrics.landmarks.face_box.ymin}%`,
-                            left: `${biometrics.landmarks.face_box.xmin}%`,
-                            width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
-                            height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
-                          }}
-                        >
-                          <div className="absolute -top-5 left-0 text-[10px] font-medium tabular-nums text-white bg-emerald-700/95 px-1.5 py-0.5 rounded">
-                            Rostro {(biometrics.precision_score * 100).toFixed(0)}%
-                          </div>
-                        </div>
-                      )}
-
-                      {biometrics.landmarks.left_eye && (
-                        <div
-                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                          style={{
-                            left: `${biometrics.landmarks.left_eye.x}%`,
-                            top: `${biometrics.landmarks.left_eye.y}%`
-                          }}
-                        >
-                          <div className="w-3.5 h-3.5 rounded-full border border-sky-300/90" />
-                          <div className="absolute w-1.5 h-1.5 rounded-full bg-sky-300" />
-                        </div>
-                      )}
-
-                      {biometrics.landmarks.right_eye && (
-                        <div
-                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                          style={{
-                            left: `${biometrics.landmarks.right_eye.x}%`,
-                            top: `${biometrics.landmarks.right_eye.y}%`
-                          }}
-                        >
-                          <div className="w-3.5 h-3.5 rounded-full border border-sky-300/90" />
-                          <div className="absolute w-1.5 h-1.5 rounded-full bg-sky-300" />
-                        </div>
-                      )}
-
-                      {biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && (
-                        <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                          <line
-                            x1={`${biometrics.landmarks.left_eye.x}%`}
-                            y1={`${biometrics.landmarks.left_eye.y}%`}
-                            x2={`${biometrics.landmarks.right_eye.x}%`}
-                            y2={`${biometrics.landmarks.right_eye.y}%`}
-                            stroke="#7dd3fc"
-                            strokeWidth="1.25"
-                            strokeDasharray="3 3"
-                          />
-                        </svg>
-                      )}
-
-                      {biometrics.landmarks.nose_tip && (
-                        <div
-                          className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-                          style={{
-                            left: `${biometrics.landmarks.nose_tip.x}%`,
-                            top: `${biometrics.landmarks.nose_tip.y}%`
-                          }}
-                        >
-                          <div className="w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/30" />
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Simple Viewfinder Guides */}
-            <div className="absolute inset-0 pointer-events-none p-3.5">
-              <div className="w-full h-full relative">
-                <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/80 rounded-tl-sm" />
-                <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/80 rounded-tr-sm" />
-                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/80 rounded-bl-sm" />
-                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/80 rounded-br-sm" />
-
-                {analyzing && (
-                  <motion.div
-                    initial={{ top: '6%' }}
-                    animate={{ top: '92%' }}
-                    transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut', repeatType: 'reverse' }}
-                    className="absolute left-0 right-0 z-20 flex flex-col items-center"
-                  >
-                    <div className="w-full h-[2px] bg-emerald-400 flex items-center justify-center">
-                      <span className="text-[11px] font-semibold text-white bg-emerald-700/95 px-2.5 py-0.5 rounded-full -translate-y-4 shadow">
-                        {analysisStatus || 'Analizando...'}
-                      </span>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-
-            {/* Minimal camera return button when showing a static image */}
-            {staticImage && (
-              <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
-                {showEnhancedView && (
-                  <span className="text-[10px] font-semibold bg-emerald-600 text-white px-2 py-1 rounded-md">
-                    Contrastada
+                {showEnhancedView && staticImage && (
+                  <span className="text-[11px] font-medium text-emerald-700">
+                    Vista con contraste mejorado
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={() => startCamera(true)}
-                  className="min-h-[34px] bg-white/95 hover:bg-white text-slate-900 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm cursor-pointer flex items-center gap-1.5 transition-colors"
-                >
-                  <Eye className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Cámara</span>
-                </button>
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           {/* Scan Error Message */}
           {scanError && (
-            <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-start gap-2.5 text-xs">
+            <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-start gap-2.5 text-xs">
               <TriangleAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div className="flex-1 text-rose-800 leading-relaxed">{scanError}</div>
               <button
@@ -869,17 +871,17 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
               type="button"
               onClick={() => analyzeBiometrics()}
               disabled={analyzing || (!stream && !staticImage)}
-              className="flex-1 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-sm"
+              className="flex-1 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-full font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-sm"
             >
               {analyzing ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>{analysisStatus || 'Analizando...'}</span>
+                  <span>Escaneando...</span>
                 </>
               ) : (
                 <>
-                  <Crosshair className="w-4 h-4" />
-                  <span>Escanear ahora</span>
+                  <Scan className="w-4 h-4" />
+                  <span>{biometrics ? 'Volver a escanear' : 'Escanear ahora'}</span>
                 </>
               )}
             </button>
@@ -887,7 +889,7 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
+              className="min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
             >
               <Upload className="w-4 h-4 text-emerald-600" />
               <span>Subir foto</span>
@@ -1060,36 +1062,45 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
             )}
           </AnimatePresence>
 
-          {/* Simple Sample Photos */}
-          <div className="pt-4 border-t border-slate-200 space-y-2.5">
-            <span className="text-xs text-slate-500 block">
+          {/* Simple Circular Sample Avatars */}
+          <div className="pt-4 border-t border-slate-200 space-y-3">
+            <span className="text-xs text-slate-500 block text-center sm:text-left">
               Probá con una foto de ejemplo:
             </span>
             <div className="grid grid-cols-5 gap-2">
-              {SAMPLE_SUBJECTS.map((sample, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => selectSample(sample)}
-                  className={`relative aspect-square rounded-xl overflow-hidden border transition-all cursor-pointer group ${
-                    staticImage === sample.url
-                      ? 'border-emerald-600 ring-2 ring-emerald-200'
-                      : 'border-slate-200 hover:border-slate-400'
-                  }`}
-                  title={sample.description}
-                >
-                  <img
-                    src={sample.url}
-                    alt={sample.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent flex items-end p-1.5 text-left">
-                    <span className="text-[10px] text-white font-medium truncate">
+              {SAMPLE_SUBJECTS.map((sample, i) => {
+                const isSelected = staticImage === sample.url;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => selectSample(sample)}
+                    className="flex flex-col items-center gap-1.5 cursor-pointer group min-w-0"
+                    title={sample.description}
+                  >
+                    <div
+                      className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 transition-all ${
+                        isSelected
+                          ? 'border-emerald-600 ring-2 ring-emerald-100 scale-105'
+                          : 'border-slate-200 group-hover:border-slate-400'
+                      }`}
+                    >
+                      <img
+                        src={sample.url}
+                        alt={sample.name}
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                    <span
+                      className={`text-[11px] truncate max-w-full leading-tight ${
+                        isSelected ? 'text-emerald-700 font-semibold' : 'text-slate-600'
+                      }`}
+                    >
                       {sample.name}
                     </span>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -1103,7 +1114,8 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
                   const isFilteredByConfidence = Boolean(
                     biometrics.detection_status?.toLowerCase().includes('umbral') ||
                       biometrics.detection_status?.toLowerCase().includes('confianza') ||
-                      biometrics.breed?.toLowerCase().includes('falso positivo')
+                      biometrics.breed?.toLowerCase().includes('falso positivo') ||
+                      biometrics.breed?.toLowerCase().includes('no pudimos identificar')
                   );
 
                   return (
@@ -1854,6 +1866,88 @@ export default function VisionView({ onNavigateTab }: VisionViewProps) {
         )}
       </AnimatePresence>
     </motion.div>
+  );
+}
+
+function FaceIdRing({
+  state,
+  activeTicks
+}: {
+  state: 'idle' | 'scanning' | 'success' | 'warning';
+  activeTicks: number;
+}) {
+  const totalTicks = 60;
+  const cx = 160;
+  const cy = 160;
+
+  return (
+    <svg
+      viewBox="0 0 320 320"
+      className="absolute inset-0 w-full h-full pointer-events-none select-none"
+      aria-hidden="true"
+    >
+      {/* Subtle outer guide circle */}
+      <circle
+        cx={cx}
+        cy={cy}
+        r={133}
+        fill="none"
+        stroke={
+          state === 'success'
+            ? '#A7F3D0'
+            : state === 'warning'
+              ? '#FDE68A'
+              : state === 'scanning'
+                ? '#D1FAE5'
+                : '#E2E8F0'
+        }
+        strokeWidth="1.5"
+        className="transition-colors duration-300"
+      />
+
+      {/* 60 radial Face ID ticks */}
+      {Array.from({ length: totalTicks }).map((_, i) => {
+        const angleDeg = (i * 360) / totalTicks - 90;
+        const rad = (angleDeg * Math.PI) / 180;
+        const isFilled =
+          state === 'success' ||
+          state === 'warning' ||
+          (state === 'scanning' && i < activeTicks);
+        const isMajor = i % 5 === 0;
+        const rInner = isFilled ? 140 : 142;
+        const rOuter = isFilled ? (isMajor ? 156 : 153) : isMajor ? 151 : 149;
+
+        const x1 = cx + rInner * Math.cos(rad);
+        const y1 = cy + rInner * Math.sin(rad);
+        const x2 = cx + rOuter * Math.cos(rad);
+        const y2 = cy + rOuter * Math.sin(rad);
+
+        const strokeColor =
+          state === 'success'
+            ? '#059669'
+            : state === 'warning'
+              ? '#F59E0B'
+              : state === 'scanning' && isFilled
+                ? '#10B981'
+                : '#CBD5E1';
+
+        return (
+          <line
+            key={i}
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            stroke={strokeColor}
+            strokeWidth={isFilled ? 3.2 : 2.2}
+            strokeLinecap="round"
+            style={{
+              transition: 'stroke 180ms ease, stroke-width 180ms ease'
+            }}
+          />
+        );
+      })}
+    </svg>
   );
 }
 

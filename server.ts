@@ -33,6 +33,7 @@ import {
   deleteRegisteredAnimal
 } from './server/animalService.ts';
 import { computeRecommendations } from './src/lib/recommendations.ts';
+import { normalizeBreedName, normalizeLineageBreakdown } from './src/utils/breedNames.ts';
 
 dotenv.config();
 
@@ -1073,11 +1074,15 @@ app.post('/api/analyze-biometrics', async (req, res) => {
     const ai = getGeminiClient(apiKey);
 
     const minConfidencePercent = Math.round(numericMinConfidence * 100);
-    const systemPrompt = `Eres ApacheID, identificador amigable de razas de mascotas. Responde JSON breve y claro en español cotidiano.
+    const systemPrompt = `Eres ApacheID, identificador amigable de razas de mascotas. Responde JSON breve y claro en español cotidiano (estilo Río de la Plata/Latinoamérica, sin tecnicismos veterinarios).
 ${isTurbo ? 'MODO RÁPIDO: textos muy cortos (máx. 1 frase).' : 'Textos concisos y fáciles de entender.'}
+Reglas para nombres de razas:
+- Usa SIEMPRE el nombre común y oficial en español (sin paréntesis en inglés ni palabras mezcladas). Ejemplos: "Ovejero Alemán" (no "German Shepherd"), "Caniche" (no "Poodle"), "Boyero de Berna", "Golden Retriever", "Labrador Retriever", "Corgi Galés de Pembroke", "Salchicha (Dachshund)", "Bulldog Francés", "Bóxer", "Dóberman", "Husky Siberiano", "Bichón Maltés", "Gato Común Europeo", "Gato Siamés", "Gato Persa", "Caballo Árabe", "Caballo Criollo".
+- Si es cruza o mestizo, NO uses "Cruza:", "Shepadoodle", "Goldendoodle" ni mezclas inventadas; escribe "Cruza de [Raza 1] y [Raza 2]" (ej. "Cruza de Ovejero Alemán y Caniche") o simplemente "Mestizo" si no se distinguen las razas.
+- En lineage_breakdown, pon el nombre limpio de cada raza por separado (sin repetir "Cruza de").
 Umbral mínimo de confianza: ${minConfidencePercent}%.
 - Si NO es un animal vivo o certeza < ${minConfidencePercent}%: is_animal=false, detection_status breve, breed="No detectamos una mascota", unique_marks=[], facial_geometry={symmetry:"No aplicable",eye_distance:"No aplicable",snout_profile:"No aplicable"}, precision_score < ${numericMinConfidence}, visual_dna_hash="".
-- Si SÍ es animal y certeza >= ${minConfidencePercent}%: is_animal=true, detection_status breve, breed (nombre común o "Cruza: ..."), 3 unique_marks cortas, facial_geometry (symmetry con %, eye_distance mm, snout_profile), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern breve, rhinarium_analysis breve, is_mixed_breed, lineage_summary breve, lineage_breakdown (suma=100), landmarks 0..100 (face_box, left_eye, right_eye, nose_tip), y care_guide con temperament (ej. "Cariñoso y sociable"), energy_level ("Baja" | "Media" | "Alta" + 2 palabras), ideal_size (ej. "Mediano (12–22 kg)") y 3 care_tips prácticos y cortos para dueños.`;
+- Si SÍ es animal y certeza >= ${minConfidencePercent}%: is_animal=true, detection_status breve, breed (nombre limpio en español), 3 unique_marks cortas en lenguaje simple, facial_geometry (symmetry con %, eye_distance mm, snout_profile en palabras simples), precision_score (${numericMinConfidence}..0.99), visual_dna_hash (16 hex ej "0x8F4A2B9C7E1D3F05"), coat_pattern breve, rhinarium_analysis breve, is_mixed_breed, lineage_summary breve en español simple, lineage_breakdown (suma=100), landmarks 0..100 (face_box, left_eye, right_eye, nose_tip), y care_guide con temperament (ej. "Cariñoso y sociable"), energy_level ("Baja" | "Media" | "Alta" + 2 palabras), ideal_size (ej. "Mediano (12–22 kg)") y 3 care_tips prácticos y cortos para dueños.`;
 
     const schema = {
       type: 'object',
@@ -1281,10 +1286,16 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
         // If precision is below user's minimum confidence threshold, reject as low confidence/false positive
         if (parsed.is_animal && typeof parsed.precision_score === 'number' && parsed.precision_score < numericMinConfidence) {
           parsed.is_animal = false;
-          parsed.detection_status = `Fotograma descartado por umbral de confianza (${minConfidencePercent}%): la certeza observada (${(parsed.precision_score * 100).toFixed(0)}%) no superó el filtro configurado para evitar falsos positivos. Enfoque el rostro del animal más cerca o con mejor iluminación.`;
-          parsed.breed = 'Falso positivo / Confianza insuficiente';
+          parsed.detection_status = `La foto no alcanzó la confianza mínima (${minConfidencePercent}%): la certeza fue de ${(parsed.precision_score * 100).toFixed(0)}%. Acercá más el rostro de tu mascota o probá con mejor luz.`;
+          parsed.breed = 'No pudimos identificar la raza';
           parsed.unique_marks = [];
           delete parsed.landmarks;
+        } else if (parsed.is_animal) {
+          parsed.breed = normalizeBreedName(String(parsed.breed || ''), {
+            isMixed: Boolean(parsed.is_mixed_breed)
+          });
+        } else {
+          parsed.breed = normalizeBreedName(String(parsed.breed || 'No detectamos una mascota'));
         }
 
         if (parsed.is_animal && !parsed.visual_dna_hash) {
@@ -1348,36 +1359,13 @@ Umbral mínimo de confianza: ${minConfidencePercent}%.
           }
         }
 
-        // Normalize lineage breakdown percentages
+        // Normalize lineage breakdown percentages and clean breed names
         if (parsed.is_animal) {
-          if (!Array.isArray(parsed.lineage_breakdown) || parsed.lineage_breakdown.length === 0) {
-            if (parsed.is_mixed_breed) {
-              parsed.lineage_breakdown = [
-                { breed: parsed.breed || 'Mestizo Dominante', percentage: 65, observable_traits: 'Rasgos fenotípicos craneales y de manto' },
-                { breed: 'Cruza secundaria / Indeterminada', percentage: 35, observable_traits: 'Estructura ósea y proporciones zootécnicas' }
-              ];
-            } else {
-              parsed.lineage_breakdown = [
-                { breed: parsed.breed || 'Raza Pura Identificada', percentage: 100, observable_traits: 'Conformación fenotípica estándar de la raza' }
-              ];
-            }
-          } else {
-            let total = 0;
-            parsed.lineage_breakdown = parsed.lineage_breakdown.map((item: any) => {
-              const pct = Math.max(1, Math.min(100, Math.round(Number(item.percentage) || 0)));
-              total += pct;
-              return {
-                breed: String(item.breed || 'Raza no especificada'),
-                percentage: pct,
-                observable_traits: item.observable_traits ? String(item.observable_traits) : undefined
-              };
-            });
-
-            if (total > 0 && total !== 100 && parsed.lineage_breakdown.length > 0) {
-              const diff = 100 - total;
-              parsed.lineage_breakdown[0].percentage = Math.max(1, parsed.lineage_breakdown[0].percentage + diff);
-            }
-          }
+          parsed.lineage_breakdown = normalizeLineageBreakdown(
+            parsed.lineage_breakdown,
+            String(parsed.breed || 'Raza por confirmar'),
+            Boolean(parsed.is_mixed_breed)
+          );
         }
 
         // Increment strictly monotonic processed animal counter with real geo-tracking

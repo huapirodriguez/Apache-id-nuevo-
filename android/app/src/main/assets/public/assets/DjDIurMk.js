@@ -21767,48 +21767,6 @@ var Cpu = createLucideIcon("cpu", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Crosshair = createLucideIcon("crosshair", [
-	["circle", {
-		cx: "12",
-		cy: "12",
-		r: "10",
-		key: "1mglay"
-	}],
-	["line", {
-		x1: "22",
-		x2: "18",
-		y1: "12",
-		y2: "12",
-		key: "l9bcsi"
-	}],
-	["line", {
-		x1: "6",
-		x2: "2",
-		y1: "12",
-		y2: "12",
-		key: "13hhkx"
-	}],
-	["line", {
-		x1: "12",
-		x2: "12",
-		y1: "6",
-		y2: "2",
-		key: "10w3f3"
-	}],
-	["line", {
-		x1: "12",
-		x2: "12",
-		y1: "22",
-		y2: "18",
-		key: "15g9kq"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Dog = createLucideIcon("dog", [
 	["path", {
 		d: "M11.25 16.25h1.5L12 17z",
@@ -42184,7 +42142,7 @@ function le() {
 	}, t.allowFsRead = void 0, t.loadImageFile = t.loadFile;
 }(E.API), function(e) {
 	function r() {
-		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./CYpFJdyj.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
+		return (i.html2canvas ? Promise.resolve(i.html2canvas) : __vitePreload(() => import("./Czks3iW0.js").then((m) => /* @__PURE__ */ __toESM(m.default)), [])).catch(function(t) {
 			return Promise.reject(/* @__PURE__ */ new Error("Could not load html2canvas: " + t));
 		}).then(function(t) {
 			return t.default ? t.default : t;
@@ -43351,7 +43309,7 @@ function le() {
 		ignoreAnimation: !0,
 		ignoreDimensions: !0
 	}, d = this;
-	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./Aa9TCoC3.js"), [])).catch(function(t) {
+	return (i.canvg ? Promise.resolve(i.canvg) : __vitePreload(() => import("./CRQP7tyb.js"), [])).catch(function(t) {
 		return Promise.reject(/* @__PURE__ */ new Error("Could not load canvg: " + t));
 	}).then(function(t) {
 		return t.default ? t.default : t;
@@ -57012,151 +56970,558 @@ var tabby_cat_sample_1795933077923_default = "/assets/BQGV59Q5.jpg";
 //#region src/assets/images/arabian_horse_sample_1795933078099.jpg
 var arabian_horse_sample_1795933078099_default = "/assets/BhtLQTg5.jpg";
 //#endregion
+//#region src/utils/breedNames.ts
+var stripAccents = (value) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+/**
+* Mapa de alias (inglés, jerga, variantes o nombres compuestos) -> nombre limpio en español.
+* Las claves deben estar en minúsculas y sin tildes.
+*/
+var EXACT_BREED_ALIASES = {
+	shepadoodle: "Cruza de Ovejero Alemán y Caniche",
+	goldendoodle: "Cruza de Golden Retriever y Caniche",
+	labradoodle: "Cruza de Labrador Retriever y Caniche",
+	cockapoo: "Cruza de Cocker Spaniel y Caniche",
+	maltipoo: "Cruza de Bichón Maltés y Caniche",
+	cavapoo: "Cruza de Cavalier King Charles y Caniche",
+	pomsky: "Cruza de Pomerania y Husky Siberiano",
+	puggle: "Cruza de Pug y Beagle",
+	schnoodle: "Cruza de Schnauzer y Caniche",
+	yorkipoo: "Cruza de Yorkshire Terrier y Caniche",
+	bernese_doodle: "Cruza de Boyero de Berna y Caniche",
+	bernedoodle: "Cruza de Boyero de Berna y Caniche",
+	aussiedoodle: "Cruza de Pastor Australiano y Caniche",
+	chiweenie: "Cruza de Chihuahua y Salchicha",
+	morkie: "Cruza de Bichón Maltés y Yorkshire Terrier",
+	chug: "Cruza de Chihuahua y Pug",
+	"german shepherd": "Ovejero Alemán",
+	"german shepherd dog": "Ovejero Alemán",
+	"pastor aleman": "Ovejero Alemán",
+	"ovejero aleman": "Ovejero Alemán",
+	ovejero: "Ovejero Alemán",
+	alsatian: "Ovejero Alemán",
+	poodle: "Caniche",
+	"standard poodle": "Caniche Estándar",
+	"caniche estandar": "Caniche Estándar",
+	"miniature poodle": "Caniche Mini",
+	"caniche mini": "Caniche Mini",
+	"caniche miniatura": "Caniche Mini",
+	"toy poodle": "Caniche Toy",
+	"caniche toy": "Caniche Toy",
+	caniche: "Caniche",
+	"bernese mountain dog": "Boyero de Berna",
+	"boyero de berna": "Boyero de Berna",
+	bernese: "Boyero de Berna",
+	"golden retriever": "Golden Retriever",
+	golden: "Golden Retriever",
+	"labrador retriever": "Labrador Retriever",
+	labrador: "Labrador Retriever",
+	lab: "Labrador Retriever",
+	"pembroke welsh corgi": "Corgi Galés de Pembroke",
+	"welsh corgi pembroke": "Corgi Galés de Pembroke",
+	"cardigan welsh corgi": "Corgi Galés de Cardigan",
+	"welsh corgi cardigan": "Corgi Galés de Cardigan",
+	"welsh corgi": "Corgi Galés",
+	corgi: "Corgi Galés",
+	dachshund: "Salchicha (Dachshund)",
+	teckel: "Salchicha (Dachshund)",
+	"perro salchicha": "Salchicha (Dachshund)",
+	salchicha: "Salchicha (Dachshund)",
+	"miniature dachshund": "Salchicha Mini",
+	"french bulldog": "Bulldog Francés",
+	frenchie: "Bulldog Francés",
+	"bulldog frances": "Bulldog Francés",
+	"english bulldog": "Bulldog Inglés",
+	"british bulldog": "Bulldog Inglés",
+	"bulldog ingles": "Bulldog Inglés",
+	bulldog: "Bulldog",
+	"siberian husky": "Husky Siberiano",
+	husky: "Husky Siberiano",
+	"alaskan malamute": "Malamute de Alaska",
+	malamute: "Malamute de Alaska",
+	samoyed: "Samoyedo",
+	samoyedo: "Samoyedo",
+	"border collie": "Border Collie",
+	"rough collie": "Collie de Pelo Largo",
+	collie: "Border Collie",
+	"australian shepherd": "Pastor Australiano",
+	"pastor australiano": "Pastor Australiano",
+	"belgian malinois": "Pastor Belga Malinois",
+	malinois: "Pastor Belga Malinois",
+	"shetland sheepdog": "Pastor de Shetland",
+	"old english sheepdog": "Bobtail",
+	bobtail: "Bobtail",
+	"white swiss shepherd": "Ovejero Blanco Suizo",
+	"pastor blanco suizo": "Ovejero Blanco Suizo",
+	boxer: "Bóxer",
+	doberman: "Dóberman",
+	dobermann: "Dóberman",
+	"doberman pinscher": "Dóberman",
+	rottweiler: "Rottweiler",
+	beagle: "Beagle",
+	"basset hound": "Basset Hound",
+	bloodhound: "Sabueso de San Huberto",
+	"english pointer": "Pointer Inglés",
+	pointer: "Pointer Inglés",
+	"german shorthaired pointer": "Braco Alemán",
+	weimaraner: "Braco de Weimar",
+	vizsla: "Braco Húngaro",
+	"irish setter": "Setter Irlandés",
+	"english setter": "Setter Inglés",
+	"yorkshire terrier": "Yorkshire Terrier",
+	yorkshire: "Yorkshire Terrier",
+	yorkie: "Yorkshire Terrier",
+	"jack russell terrier": "Jack Russell Terrier",
+	"jack russell": "Jack Russell Terrier",
+	"parson russell terrier": "Parson Russell Terrier",
+	"fox terrier": "Fox Terrier",
+	"bull terrier": "Bull Terrier",
+	"west highland white terrier": "West Highland Terrier",
+	westie: "West Highland Terrier",
+	"scottish terrier": "Terrier Escocés",
+	"boston terrier": "Boston Terrier",
+	"american pit bull terrier": "Pit Bull Terrier",
+	pitbull: "Pit Bull Terrier",
+	"pit bull": "Pit Bull Terrier",
+	"american staffordshire terrier": "Staffordshire Terrier Americano",
+	amstaff: "Staffordshire Terrier Americano",
+	"staffordshire bull terrier": "Staffordshire Bull Terrier",
+	"american bully": "American Bully",
+	"shih tzu": "Shih Tzu",
+	"lhasa apso": "Lhasa Apso",
+	"bichon frise": "Bichón Frisé",
+	maltese: "Bichón Maltés",
+	maltes: "Bichón Maltés",
+	"bichon maltes": "Bichón Maltés",
+	chihuahua: "Chihuahua",
+	pomeranian: "Pomerania",
+	pomerania: "Pomerania",
+	pug: "Pug",
+	carlino: "Pug",
+	pekingese: "Pequinés",
+	pequines: "Pequinés",
+	papillon: "Papillón",
+	"miniature pinscher": "Pinscher Miniatura",
+	"pinscher miniatura": "Pinscher Miniatura",
+	"cavalier king charles spaniel": "Cavalier King Charles",
+	"cavalier king charles": "Cavalier King Charles",
+	"english cocker spaniel": "Cocker Spaniel Inglés",
+	"american cocker spaniel": "Cocker Spaniel Americano",
+	"cocker spaniel": "Cocker Spaniel",
+	cocker: "Cocker Spaniel",
+	"english springer spaniel": "Springer Spaniel Inglés",
+	"schnauzer": "Schnauzer",
+	"miniature schnauzer": "Schnauzer Miniatura",
+	"standard schnauzer": "Schnauzer Estándar",
+	"giant schnauzer": "Schnauzer Gigante",
+	"great dane": "Gran Danés",
+	"dogo aleman": "Gran Danés",
+	"gran danes": "Gran Danés",
+	"dogo argentino": "Dogo Argentino",
+	"cane corso": "Cane Corso",
+	"neapolitan mastiff": "Mastín Napolitano",
+	mastiff: "Mastín Inglés",
+	"saint bernard": "San Bernardo",
+	"san bernardo": "San Bernardo",
+	"newfoundland": "Terranova",
+	terranova: "Terranova",
+	"great pyrenees": "Gran Pirineo",
+	"chow chow": "Chow Chow",
+	"shar pei": "Shar Pei",
+	"akita inu": "Akita Inu",
+	akita: "Akita Inu",
+	"shiba inu": "Shiba Inu",
+	shiba: "Shiba Inu",
+	"basenji": "Basenji",
+	dalmatian: "Dálmata",
+	dalmata: "Dálmata",
+	"rhodesian ridgeback": "Crestado Rodesiano",
+	greyhound: "Galgo Inglés",
+	"spanish greyhound": "Galgo Español",
+	"galgo espanol": "Galgo Español",
+	galgo: "Galgo",
+	whippet: "Whippet",
+	"italian greyhound": "Galgo Italiano",
+	"afghan hound": "Leurel Afgano",
+	"cimarron uruguayo": "Cimarrón Uruguayo",
+	"perro sin pelo del peru": "Perro sin Pelo del Perú",
+	xoloitzcuintli: "Xoloitzcuintle",
+	"brazilian terrier": "Terrier Brasileño",
+	"fila brasileiro": "Fila Brasileño",
+	"brazilian mastiff": "Fila Brasileño",
+	"mixed breed": "Mestizo",
+	"mixed-breed": "Mestizo",
+	mutt: "Mestizo",
+	mongrel: "Mestizo",
+	criollo: "Mestizo",
+	"mestizo dominante": "Mestizo",
+	"raza pura identificada": "Raza principal",
+	"cruza secundaria": "Otra raza no definida",
+	"cruza secundaria / indeterminada": "Otra raza no definida",
+	"indeterminada": "Otra raza no definida",
+	"especie no identificada": "No pudimos identificar la raza",
+	"falso positivo / confianza insuficiente": "No pudimos identificar la raza",
+	"raza no especificada": "Raza por confirmar",
+	"domestic shorthair": "Gato Común Europeo",
+	"domestic short hair": "Gato Común Europeo",
+	"european shorthair": "Gato Común Europeo",
+	"gato comun europeo": "Gato Común Europeo",
+	"gato atigrado europeo": "Gato Común Europeo",
+	"gato atigrado": "Gato Común Europeo",
+	"tabby cat": "Gato Común Europeo",
+	tabby: "Gato Común Europeo",
+	"gato comun": "Gato Común Europeo",
+	"domestic longhair": "Gato de Pelo Largo",
+	"domestic long hair": "Gato de Pelo Largo",
+	"siamese": "Gato Siamés",
+	"siamese cat": "Gato Siamés",
+	"siames": "Gato Siamés",
+	"persian": "Gato Persa",
+	"persian cat": "Gato Persa",
+	"persa": "Gato Persa",
+	"maine coon": "Maine Coon",
+	"bengal": "Gato Bengalí",
+	"bengal cat": "Gato Bengalí",
+	"bengali": "Gato Bengalí",
+	"ragdoll": "Ragdoll",
+	"british shorthair": "Británico de Pelo Corto",
+	"american shorthair": "Americano de Pelo Corto",
+	"scottish fold": "Scottish Fold",
+	sphynx: "Gato Esfinge",
+	"russian blue": "Azul Ruso",
+	"norwegian forest cat": "Bosque de Noruega",
+	"birman": "Sagrado de Birmania",
+	"abyssinian": "Gato Abisinio",
+	"exotic shorthair": "Exótico de Pelo Corto",
+	"bombay cat": "Gato Bombay",
+	"calico": "Gato Calicó",
+	"calico cat": "Gato Calicó",
+	tuxedo: "Gato Bicolor",
+	"tuxedo cat": "Gato Bicolor",
+	arabian: "Caballo Árabe",
+	"arabian horse": "Caballo Árabe",
+	"caballo arabe": "Caballo Árabe",
+	"caballo criollo": "Caballo Criollo",
+	"quarter horse": "Cuarto de Milla",
+	"american quarter horse": "Cuarto de Milla",
+	"cuarto de milla": "Cuarto de Milla",
+	thoroughbred: "Pura Sangre Inglés",
+	"pura sangre ingles": "Pura Sangre Inglés",
+	friesian: "Caballo Frisón",
+	"friesian horse": "Caballo Frisón",
+	andalusian: "Pura Raza Española",
+	"pura raza espanola": "Pura Raza Española",
+	appaloosa: "Caballo Appaloosa",
+	mustang: "Caballo Mustang",
+	percheron: "Caballo Percherón",
+	clydesdale: "Caballo Clydesdale",
+	"shetland pony": "Poni Shetland",
+	pony: "Poni",
+	poni: "Poni"
+};
+/**
+* Normaliza un término individual de raza (sin separadores de cruza).
+*/
+function normalizeSingleBreed(raw) {
+	let cleaned = raw.trim().replace(/\s+/g, " ").replace(/^["'`]+|["'`]+$/g, "").replace(/^(raza|especie|posible|probable|aparente|predominio de)\s*:\s*/i, "").replace(/^(posible|probable)\s+/i, "");
+	if (!cleaned) return "";
+	const key = stripAccents(cleaned);
+	if (EXACT_BREED_ALIASES[key]) return EXACT_BREED_ALIASES[key];
+	const parenMatch = cleaned.match(/^([^()]+?)\s*\(([^()]+)\)$/);
+	if (parenMatch) {
+		const mainPart = parenMatch[1].trim();
+		const insidePart = parenMatch[2].trim();
+		const mainKey = stripAccents(mainPart);
+		const insideKey = stripAccents(insidePart);
+		if (EXACT_BREED_ALIASES[mainKey]) return EXACT_BREED_ALIASES[mainKey];
+		if (EXACT_BREED_ALIASES[insideKey]) return EXACT_BREED_ALIASES[insideKey];
+		if (mainPart.length >= 3) cleaned = mainPart;
+	}
+	const finalKey = stripAccents(cleaned);
+	if (EXACT_BREED_ALIASES[finalKey]) return EXACT_BREED_ALIASES[finalKey];
+	cleaned = cleaned.replace(/\baleman\b/gi, "Alemán").replace(/\bfrances\b/gi, "Francés").replace(/\bingles\b/gi, "Inglés").replace(/\bgales\b/gi, "Galés").replace(/\bespanol\b/gi, "Español").replace(/\bmaltes\b/gi, "Maltés").replace(/\bpequines\b/gi, "Pequinés").replace(/\bportugues\b/gi, "Portugués").replace(/\bbelga\b/gi, "Belga").replace(/\bdoberman\b/gi, "Dóberman").replace(/\bboxer\b/gi, "Bóxer").replace(/\bfrise\b/gi, "Frisé").replace(/\bbichon\b/gi, "Bichón").replace(/\bestandar\b/gi, "Estándar").replace(/\bsiames\b/gi, "Siamés").replace(/\bbengali\b/gi, "Bengalí").replace(/\barabe\b/gi, "Árabe").replace(/\bfrison\b/gi, "Frisón").replace(/\bpercheron\b/gi, "Percherón");
+	if (cleaned.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "") && (cleaned === cleaned.toLowerCase() || cleaned === cleaned.toUpperCase())) {
+		const lowercaseWords = /* @__PURE__ */ new Set([
+			"de",
+			"del",
+			"la",
+			"las",
+			"el",
+			"los",
+			"y",
+			"con",
+			"sin"
+		]);
+		cleaned = cleaned.toLowerCase().split(" ").map((word, index) => {
+			if (!word) return word;
+			if (index > 0 && lowercaseWords.has(word)) return word;
+			return word.charAt(0).toUpperCase() + word.slice(1);
+		}).join(" ");
+	}
+	return cleaned;
+}
+/**
+* Normaliza cualquier nombre de raza (pura o cruza) al formato limpio de ApacheID.
+* Ejemplos:
+* - "Cruza: German Shepherd x Poodle" -> "Cruza de Ovejero Alemán y Caniche"
+* - "Ovejero cruza Caniche (Shepadoodle)" -> "Cruza de Ovejero Alemán y Caniche"
+* - "Boyero de Berna (Bernese Mountain Dog)" -> "Boyero de Berna"
+* - "Domestic Shorthair / Tabby" -> "Gato Común Europeo"
+*/
+function normalizeBreedName(raw, options) {
+	if (!raw || !raw.trim()) return options?.forBreakdown ? "Otra raza no definida" : "Raza por confirmar";
+	const trimmed = raw.trim().replace(/\s+/g, " ");
+	const key = stripAccents(trimmed);
+	if (key.includes("falso positivo") || key.includes("confianza insuficiente") || key.includes("no pudimos identificar")) return "No pudimos identificar la raza";
+	if (key.includes("no detectamos una mascota") || key.includes("no es un animal")) return "No detectamos una mascota";
+	if (EXACT_BREED_ALIASES[key]) {
+		const mapped = EXACT_BREED_ALIASES[key];
+		if (options?.forBreakdown && mapped.startsWith("Cruza de ")) return mapped.replace(/^Cruza de /, "");
+		return mapped;
+	}
+	let body = trimmed.replace(/^(cruza|cruce|mezcla|mix)\s*:\s*/i, "").replace(/^(cruza|cruce|mezcla)\s+(de|entre)\s+/i, "").replace(/^mestizo\s+(de|con rasgos de)\s+/i, "");
+	const hadCrossSuffix = /\s+(cruza|cruce|mezcla|mix)$/i.test(body);
+	body = body.replace(/\s+(cruza|cruce|mezcla|mix)$/i, "").trim();
+	const hadCrossPrefix = body !== trimmed || hadCrossSuffix;
+	const trailingCrossAlias = body.match(/^(.+?)\s*\(([A-Za-z\s-]+)\)$/);
+	if (trailingCrossAlias) {
+		if (EXACT_BREED_ALIASES[stripAccents(trailingCrossAlias[2])]?.startsWith("Cruza de ")) body = trailingCrossAlias[1].trim();
+	}
+	const splitParts = body.split(/\s+(?:x|X|\/|cruza(?:\s+con)?|cruce(?:\s+con)?|y)\s+/).map((p) => normalizeSingleBreed(p)).filter((p) => p && p !== "Mestizo");
+	const finalParts = splitParts.length >= 2 ? splitParts : body.includes("/") ? body.split("/").map((p) => normalizeSingleBreed(p)).filter((p) => p && p !== "Mestizo") : splitParts;
+	const uniqueParts = Array.from(new Set(finalParts));
+	if (uniqueParts.length === 1) {
+		const single = uniqueParts[0];
+		if (options?.forBreakdown) return single;
+		if ((hadCrossPrefix || options?.isMixed) && single !== "Mestizo" && !single.startsWith("Cruza de ")) return `Cruza de ${single}`;
+		return single;
+	}
+	if (uniqueParts.length >= 2) {
+		if (options?.forBreakdown) return uniqueParts[0];
+		if (uniqueParts.length === 2) return `Cruza de ${uniqueParts[0]} y ${uniqueParts[1]}`;
+		const last = uniqueParts[uniqueParts.length - 1];
+		return `Cruza de ${uniqueParts.slice(0, -1).join(", ")} y ${last}`;
+	}
+	return normalizeSingleBreed(body) || (options?.forBreakdown ? "Otra raza no definida" : "Mestizo");
+}
+//#endregion
 //#region src/utils/breedImages.ts
 /**
-* Biblioteca de imágenes de referencia zootécnica de razas puras
-* para desglosar cruzas y mestizajes en ApacheID usando recursos locales verificados.
+* Biblioteca de imágenes y descripciones amigables de razas para ApacheID.
 */
 var BREED_REFERENCE_LIBRARY = {
 	"boyero de berna": {
-		name: "Boyero de Berna (Bernese Mountain Dog)",
+		name: "Boyero de Berna",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Manto denso tricolor (negro azabache con manchas fuego y blanco en pecho y rostro), porte robusto, orejas caídas y stop moderado.",
+		typicalTraits: "Pelaje largo tricolor (negro, blanco y tonos fuego), contextura fuerte y orejas caídas.",
 		origin: "Suiza"
 	},
-	"caniche": {
-		name: "Caniche (Poodle)",
+	caniche: {
+		name: "Caniche",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Pelaje rizado u ondulado continuo hipoalergénico, hocico recto y fino, ojos oscuros almendrados, porte elegante y alerta.",
+		typicalTraits: "Pelaje rizado y suave que casi no se cae, hocico fino, ojos oscuros y porte elegante.",
 		origin: "Francia / Alemania"
 	},
-	"pointer": {
+	"pointer ingles": {
 		name: "Pointer Inglés",
 		photoUrl: golden_retriever_sample_1795933077790_default,
-		typicalTraits: "Cuerpo atlético y esbelto, pelaje corto liso moteado, orejas delgadas de inserción media y cuello arqueado.",
+		typicalTraits: "Cuerpo atlético y ágil, pelaje corto liso con manchas, orejas finas y cuello largo.",
 		origin: "Reino Unido"
 	},
-	"pastor aleman": {
-		name: "Pastor Alemán (Ovejero)",
+	"ovejero aleman": {
+		name: "Ovejero Alemán",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Orejas erectas triangulares, máscara negra sobre manto tostado o rojizo, contextura angular firme y trote ágil.",
+		typicalTraits: "Orejas paradas triangulares, máscara oscura en el hocico, cuerpo firme y gran agilidad.",
 		origin: "Alemania"
 	},
 	"golden retriever": {
 		name: "Golden Retriever",
 		photoUrl: golden_retriever_sample_1795933077790_default,
-		typicalTraits: "Manto dorado ondulado hidrófugo, cabeza armónica con stop bien marcado, expresión amigable y mirada castaña.",
+		typicalTraits: "Pelaje dorado ondulado, expresión dulce, cabeza armónica y mirada cálida.",
 		origin: "Escocia"
 	},
-	"labrador": {
+	"labrador retriever": {
 		name: "Labrador Retriever",
 		photoUrl: golden_retriever_sample_1795933077790_default,
-		typicalTraits: "Cola de nutria ancha en base, manto corto y denso sin ondulaciones, cráneo amplio y trufa pigmentada.",
+		typicalTraits: "Pelaje corto y denso, cola gruesa y fuerte, cabeza ancha y expresión muy amigable.",
 		origin: "Canadá / Reino Unido"
 	},
 	"border collie": {
 		name: "Border Collie",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Pelaje semilargo bicolor o mirlo, mirada intensa e hipnótica, porte ágil de pastoreo y orejas semi-erectas.",
+		typicalTraits: "Pelaje medio bicolor o marmolado, mirada atenta, cuerpo ágil y orejas semierectas.",
 		origin: "Escocia / Inglaterra"
 	},
-	"rottweiler": {
+	rottweiler: {
 		name: "Rottweiler",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Estructura ósea masiva y compacta, manto negro con manchas caoba delimitadas, cráneo ancho y mandíbula potente.",
+		typicalTraits: "Cuerpo robusto y compacto, pelaje negro con marcas color fuego bien definidas.",
 		origin: "Alemania"
 	},
-	"corgi": {
-		name: "Welsh Corgi Pembroke",
+	"corgi gales": {
+		name: "Corgi Galés de Pembroke",
 		photoUrl: corgi_pembroke_sample_1795933076506_default,
-		typicalTraits: "Patas cortas con torso alargado, orejas grandes puntiagudas de zorro, manto doble rojizo o tricolor.",
+		typicalTraits: "Patas cortas y cuerpo alargado, orejas grandes paradas y pelaje doble rojizo o tricolor.",
 		origin: "Gales"
 	},
-	"beagle": {
+	beagle: {
 		name: "Beagle",
 		photoUrl: corgi_pembroke_sample_1795933076506_default,
-		typicalTraits: "Manto tricolor de sabueso, orejas largas caídas con puntas redondeadas, cola erguida con punta blanca.",
+		typicalTraits: "Pelaje tricolor corto, orejas largas y caídas, cola alegre con la punta blanca.",
 		origin: "Reino Unido"
 	},
-	"boxer": {
-		name: "Boxer",
+	boxer: {
+		name: "Bóxer",
 		photoUrl: golden_retriever_sample_1795933077790_default,
-		typicalTraits: "Cabeza braquicefálica proporcionada con prognatismo ligero, manto leonado o atigrado con máscara negra.",
+		typicalTraits: "Hocico corto y fuerte, cuerpo musculoso, pelaje leonado o atigrado con máscara oscura.",
 		origin: "Alemania"
 	},
-	"husky": {
+	"husky siberiano": {
 		name: "Husky Siberiano",
 		photoUrl: corgi_pembroke_sample_1795933076506_default,
-		typicalTraits: "Ojos azules o heterocromáticos, máscara facial distintiva, pelaje doble ártico y orejas erectas medianas.",
-		origin: "Siberia (Rusia)"
+		typicalTraits: "Pelaje doble espeso, máscara facial marcada, orejas paradas y ojos claros o de distinto color.",
+		origin: "Siberia"
 	},
-	"salchicha": {
-		name: "Dachshund (Teckel / Salchicha)",
+	salchicha: {
+		name: "Salchicha (Dachshund)",
 		photoUrl: corgi_pembroke_sample_1795933076506_default,
-		typicalTraits: "Cuerpo bajo y muy alargado con patas cortas musculosas, hocico prolongado y orejas caídas.",
+		typicalTraits: "Cuerpo largo y bajo con patas cortas, hocico alargado y orejas caídas.",
 		origin: "Alemania"
 	},
-	"schnauzer": {
+	schnauzer: {
 		name: "Schnauzer",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Cejas pobladas y barba espesa característica, manto de alambre color sal y pimienta o negro sólido.",
+		typicalTraits: "Cejas y barba características, pelaje áspero sal y pimienta, negro o blanco.",
 		origin: "Alemania"
 	},
-	"doberman": {
+	doberman: {
 		name: "Dóberman",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Línea dorsal elegante y musculosa, manto negro o marrón brillante con marcas fuego nítidas, cuello estilizado.",
+		typicalTraits: "Figura estilizada y musculosa, pelaje corto brillante negro o marrón con marcas fuego.",
 		origin: "Alemania"
 	},
-	"bulldog": {
+	"bulldog frances": {
 		name: "Bulldog Francés",
 		photoUrl: corgi_pembroke_sample_1795933076506_default,
-		typicalTraits: "Orejas de murciélago erguidas, rostro chato con arrugas simétricas, cuerpo compacto y cola corta natural.",
+		typicalTraits: "Orejas grandes paradas, carita chata con arrugas suaves y cuerpo compacto.",
 		origin: "Francia"
 	},
-	"gato comun": {
-		name: "Gato Común Europeo (Atigrado)",
+	"cocker spaniel": {
+		name: "Cocker Spaniel",
+		photoUrl: golden_retriever_sample_1795933077790_default,
+		typicalTraits: "Orejas largas con flecos de pelo sedoso, mirada dulce y tamaño mediano.",
+		origin: "Reino Unido"
+	},
+	"yorkshire terrier": {
+		name: "Yorkshire Terrier",
+		photoUrl: corgi_pembroke_sample_1795933076506_default,
+		typicalTraits: "Tamaño pequeño, pelo largo sedoso en tonos acero y dorado, orejas pequeñas paradas.",
+		origin: "Inglaterra"
+	},
+	"shih tzu": {
+		name: "Shih Tzu",
+		photoUrl: corgi_pembroke_sample_1795933076506_default,
+		typicalTraits: "Pelaje largo y abundante, hocico corto y porte alegre de compañía.",
+		origin: "Tíbet / China"
+	},
+	pug: {
+		name: "Pug",
+		photoUrl: corgi_pembroke_sample_1795933076506_default,
+		typicalTraits: "Cuerpo compacto, cara chata con pliegues, ojos grandes redondos y cola enroscada.",
+		origin: "China"
+	},
+	chihuahua: {
+		name: "Chihuahua",
+		photoUrl: corgi_pembroke_sample_1795933076506_default,
+		typicalTraits: "Tamaño muy pequeño, cabeza redondeada, ojos expresivos y orejas grandes.",
+		origin: "México"
+	},
+	"pit bull terrier": {
+		name: "Pit Bull Terrier",
+		photoUrl: golden_retriever_sample_1795933077790_default,
+		typicalTraits: "Cuerpo atlético y musculoso, pelaje corto brillante y cabeza ancha.",
+		origin: "Reino Unido / EE. UU."
+	},
+	"dogo argentino": {
+		name: "Dogo Argentino",
+		photoUrl: golden_retriever_sample_1795933077790_default,
+		typicalTraits: "Pelaje corto blanco puro, porte fuerte y musculoso, gran agilidad.",
+		origin: "Argentina"
+	},
+	"galgo": {
+		name: "Galgo",
+		photoUrl: golden_retriever_sample_1795933077790_default,
+		typicalTraits: "Cuerpo muy esbelto y aerodinámico, patas largas y hocico fino.",
+		origin: "España / Reino Unido"
+	},
+	"gato comun europeo": {
+		name: "Gato Común Europeo",
 		photoUrl: tabby_cat_sample_1795933077923_default,
-		typicalTraits: "Manto atigrado con la M clásica en la frente, cuerpo ágil y ojos vivaces verdes o amarillos.",
+		typicalTraits: "Pelaje corto (a menudo atigrado con una “M” en la frente), cuerpo ágil y ojos expresivos.",
 		origin: "Europa"
 	},
-	"caballo": {
+	"gato siames": {
+		name: "Gato Siamés",
+		photoUrl: tabby_cat_sample_1795933077923_default,
+		typicalTraits: "Pelaje claro con cara, orejas, patas y cola oscuras, y ojos azules intensos.",
+		origin: "Tailandia"
+	},
+	"gato persa": {
+		name: "Gato Persa",
+		photoUrl: tabby_cat_sample_1795933077923_default,
+		typicalTraits: "Pelaje largo y esponjoso, cara redondeada y carácter tranquilo.",
+		origin: "Irán (Persia)"
+	},
+	"maine coon": {
+		name: "Maine Coon",
+		photoUrl: tabby_cat_sample_1795933077923_default,
+		typicalTraits: "Tamaño grande, cola muy tupida y mechones de pelo en las puntas de las orejas.",
+		origin: "EE. UU."
+	},
+	"caballo arabe": {
 		name: "Caballo Árabe",
 		photoUrl: arabian_horse_sample_1795933078099_default,
-		typicalTraits: "Perfil cóncavo (chafán), cola levantada en movimiento, ojos prominentes y cuello arqueado.",
+		typicalTraits: "Perfil levemente curvado, cuello arqueado, ojos grandes y porte elegante.",
 		origin: "Península Arábiga"
+	},
+	"caballo criollo": {
+		name: "Caballo Criollo",
+		photoUrl: arabian_horse_sample_1795933078099_default,
+		typicalTraits: "Cuerpo resistente y proporcionado, gran aguante y adaptación al campo.",
+		origin: "Sudamérica"
 	}
 };
 /**
-* Normaliza y busca la mejor foto de referencia para una raza dada
+* Busca la mejor ficha de referencia para un nombre de raza dado.
 */
 function getBreedReference(breedName) {
-	if (!breedName) return {
-		name: "Raza no especificada",
+	const normalized = normalizeBreedName(breedName, { forBreakdown: true });
+	if (!breedName || normalized === "Raza por confirmar") return {
+		name: "Raza por confirmar",
 		photoUrl: shepadoodle_dog_1790366061065_default,
-		typicalTraits: "Conformación fenotípica mixta",
-		origin: "Diversa"
+		typicalTraits: "Rasgos mezclados de distintas razas.",
+		origin: "Diverso"
 	};
-	const clean = breedName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-	for (const [key, info] of Object.entries(BREED_REFERENCE_LIBRARY)) {
-		const cleanKey = key.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-		if (clean.includes(cleanKey) || cleanKey.includes(clean)) return info;
-	}
+	const clean = normalized.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+	for (const [key, info] of Object.entries(BREED_REFERENCE_LIBRARY)) if (clean.includes(key) || key.includes(clean)) return info;
 	if (clean.includes("berna") || clean.includes("bernese") || clean.includes("boyero")) return BREED_REFERENCE_LIBRARY["boyero de berna"];
-	if (clean.includes("caniche") || clean.includes("poodle")) return BREED_REFERENCE_LIBRARY["caniche"];
-	if (clean.includes("pointer")) return BREED_REFERENCE_LIBRARY["pointer"];
-	if (clean.includes("ovejero") || clean.includes("pastor") || clean.includes("shepherd")) return BREED_REFERENCE_LIBRARY["pastor aleman"];
+	if (clean.includes("caniche") || clean.includes("poodle")) return BREED_REFERENCE_LIBRARY.caniche;
+	if (clean.includes("pointer")) return BREED_REFERENCE_LIBRARY["pointer ingles"];
+	if (clean.includes("ovejero") || clean.includes("pastor") || clean.includes("shepherd")) return BREED_REFERENCE_LIBRARY["ovejero aleman"];
 	if (clean.includes("golden")) return BREED_REFERENCE_LIBRARY["golden retriever"];
-	if (clean.includes("labrador")) return BREED_REFERENCE_LIBRARY["labrador"];
+	if (clean.includes("labrador")) return BREED_REFERENCE_LIBRARY["labrador retriever"];
 	if (clean.includes("collie")) return BREED_REFERENCE_LIBRARY["border collie"];
-	if (clean.includes("corgi")) return BREED_REFERENCE_LIBRARY["corgi"];
-	if (clean.includes("gato") || clean.includes("cat") || clean.includes("felino")) return BREED_REFERENCE_LIBRARY["gato comun"];
-	if (clean.includes("caballo") || clean.includes("equino") || clean.includes("horse")) return BREED_REFERENCE_LIBRARY["caballo"];
+	if (clean.includes("corgi")) return BREED_REFERENCE_LIBRARY["corgi gales"];
+	if (clean.includes("salchicha") || clean.includes("dachshund") || clean.includes("teckel")) return BREED_REFERENCE_LIBRARY.salchicha;
+	if (clean.includes("siames")) return BREED_REFERENCE_LIBRARY["gato siames"];
+	if (clean.includes("persa")) return BREED_REFERENCE_LIBRARY["gato persa"];
+	if (clean.includes("gato") || clean.includes("cat") || clean.includes("felino")) return BREED_REFERENCE_LIBRARY["gato comun europeo"];
+	if (clean.includes("criollo") && clean.includes("caballo")) return BREED_REFERENCE_LIBRARY["caballo criollo"];
+	if (clean.includes("caballo") || clean.includes("equino") || clean.includes("horse")) return BREED_REFERENCE_LIBRARY["caballo arabe"];
 	return {
-		name: breedName,
+		name: normalized,
 		photoUrl: golden_retriever_sample_1795933077790_default,
-		typicalTraits: "Patrones fenotípicos y conformación zootécnica de la raza " + breedName,
-		origin: "Estándar Oficial"
+		typicalTraits: `Rasgos físicos característicos de ${normalized}.`,
+		origin: "Referencia general"
 	};
 }
 //#endregion
@@ -57274,10 +57639,13 @@ async function scanAnimalBiometrics(imageSource, options = {}) {
 	}
 	if (!response.ok || !data) throw new Error(data?.error || `Error del servidor biométrico (HTTP ${response.status}). Intenta nuevamente.`);
 	const landmarks = data.is_animal ? ensureBiometricLandmarks(data.landmarks) : void 0;
+	const isMixed = Boolean(data.is_mixed_breed);
+	const normalizedMainBreed = data.is_animal === false ? normalizeBreedName(data.breed || "No detectamos una mascota") : normalizeBreedName(data.breed || "Raza por confirmar", { isMixed });
 	const enrichedLineage = (Array.isArray(data.lineage_breakdown) ? data.lineage_breakdown : void 0)?.map((item) => {
-		const ref = getBreedReference(item.breed);
+		const cleanItemBreed = normalizeBreedName(item.breed || "", { forBreakdown: true });
+		const ref = getBreedReference(cleanItemBreed);
 		return {
-			breed: item.breed || ref.name,
+			breed: cleanItemBreed === "Mestizo" ? "Otra raza no definida" : cleanItemBreed,
 			percentage: typeof item.percentage === "number" ? item.percentage : 50,
 			observable_traits: item.observable_traits || ref.typicalTraits,
 			photoUrl: item.photoUrl || ref.photoUrl,
@@ -57286,10 +57654,10 @@ async function scanAnimalBiometrics(imageSource, options = {}) {
 	});
 	const result = {
 		is_animal: data.is_animal ?? true,
-		detection_status: data.detection_status || (data.is_animal ? "Firma biométrica registrada con éxito." : "Sujeto no animal."),
-		breed: data.breed || "Especie no identificada",
+		detection_status: data.detection_status || (data.is_animal ? "Análisis listo." : "No pudimos detectar una mascota."),
+		breed: normalizedMainBreed,
 		animal_type: data.animal_type,
-		is_mixed_breed: Boolean(data.is_mixed_breed),
+		is_mixed_breed: isMixed,
 		lineage_breakdown: enrichedLineage,
 		lineage_summary: data.lineage_summary,
 		coat_pattern: data.coat_pattern,
@@ -57558,35 +57926,35 @@ function useRealtimeStream() {
 //#region src/components/VisionView.tsx
 var SAMPLE_SUBJECTS = [
 	{
-		name: "Boyero x Caniche",
+		name: "Boyero y Caniche",
 		url: shepadoodle_dog_1790366061065_default,
 		type: "Cruza",
 		isMixed: true,
 		description: "Cruza de Boyero de Berna y Caniche"
 	},
 	{
-		name: "Corgi",
+		name: "Corgi Galés",
 		url: corgi_pembroke_sample_1795933076506_default,
 		type: "Raza pura",
 		isMixed: false,
-		description: "Welsh Corgi Pembroke"
+		description: "Corgi Galés de Pembroke"
 	},
 	{
-		name: "Golden",
+		name: "Golden Retriever",
 		url: golden_retriever_sample_1795933077790_default,
 		type: "Raza pura",
 		isMixed: false,
 		description: "Golden Retriever"
 	},
 	{
-		name: "Gato",
+		name: "Gato Europeo",
 		url: tabby_cat_sample_1795933077923_default,
 		type: "Felino",
 		isMixed: true,
-		description: "Gato atigrado europeo"
+		description: "Gato Común Europeo"
 	},
 	{
-		name: "Caballo",
+		name: "Caballo Árabe",
 		url: arabian_horse_sample_1795933078099_default,
 		type: "Equino",
 		isMixed: false,
@@ -57614,12 +57982,29 @@ function VisionView({ onNavigateTab }) {
 	const [scanError, setScanError] = (0, import_react.useState)(null);
 	const [isCameraPermissionDenied, setIsCameraPermissionDenied] = (0, import_react.useState)(false);
 	const [staticImage, setStaticImage] = (0, import_react.useState)(shepadoodle_dog_1790366061065_default);
-	const [selectedSampleName, setSelectedSampleName] = (0, import_react.useState)("Boyero x Caniche");
+	const [selectedSampleName, setSelectedSampleName] = (0, import_react.useState)("Boyero y Caniche");
 	const [copiedHash, setCopiedHash] = (0, import_react.useState)(false);
 	const [downloadingPdf, setDownloadingPdf] = (0, import_react.useState)(false);
 	const [isSecurityDocOpen, setIsSecurityDocOpen] = (0, import_react.useState)(false);
 	const [showAdvancedSettings, setShowAdvancedSettings] = (0, import_react.useState)(false);
 	const [showTechDetails, setShowTechDetails] = (0, import_react.useState)(false);
+	const [scanTickProgress, setScanTickProgress] = (0, import_react.useState)(0);
+	(0, import_react.useEffect)(() => {
+		if (!analyzing) {
+			if (biometrics?.is_animal) setScanTickProgress(60);
+			else if (biometrics?.is_animal === false) setScanTickProgress(60);
+			else setScanTickProgress(0);
+			return;
+		}
+		setScanTickProgress(4);
+		const interval = window.setInterval(() => {
+			setScanTickProgress((prev) => {
+				if (prev >= 54) return prev;
+				return prev + (prev < 30 ? 3 : prev < 46 ? 2 : 1);
+			});
+		}, 110);
+		return () => window.clearInterval(interval);
+	}, [analyzing, biometrics]);
 	const { telemetry: liveTelemetry } = useRealtimeStream();
 	const liveUsersCount = liveTelemetry.connectedUsers;
 	const totalProcessedAnimals = liveTelemetry.totalProcessedAnimals;
@@ -58052,173 +58437,158 @@ function VisionView({ onNavigateTab }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "bg-white border border-slate-200 shadow-sm p-4 sm:p-5 rounded-2xl space-y-4",
+					className: "bg-white border border-slate-200 shadow-sm p-5 sm:p-6 rounded-3xl space-y-5",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative aspect-video bg-slate-950 rounded-xl border border-slate-200 overflow-hidden",
-							children: [
-								!stream && !cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute inset-0 flex flex-col items-center justify-center text-slate-300 gap-2.5 bg-slate-950/90 z-20",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "animate-spin w-6 h-6 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-200",
-										children: "Abriendo cámara..."
-									})]
-								}),
-								cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-3 bg-slate-50 z-30",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: `w-11 h-11 rounded-xl border flex items-center justify-center ${isCameraPermissionDenied ? "bg-amber-50 border-amber-200 text-amber-600" : "bg-slate-100 border-slate-200 text-slate-600"}`,
-											children: isCameraPermissionDenied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOff, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-5 h-5" })
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "max-w-sm space-y-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "text-sm font-semibold text-slate-900",
-												children: isCameraPermissionDenied ? "Cámara bloqueada" : "Cámara no disponible"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-slate-600 leading-relaxed",
-												children: isCameraPermissionDenied ? "Permití el uso de la cámara desde el ícono del candado en tu navegador, o subí una foto." : cameraError
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center justify-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => startCamera(true),
-												className: "min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reintentar" })]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => fileInputRef.current?.click(),
-												className: "min-h-[42px] px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-slate-300 transition-colors",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
-											})]
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-									ref: videoRef,
-									autoPlay: true,
-									playsInline: true,
-									muted: true,
-									className: `w-full h-full object-cover ${staticImage ? "hidden" : "block"}`
-								}),
-								currentDisplayImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-full h-full flex items-center justify-center bg-slate-950",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative inline-flex items-center justify-center max-w-full max-h-full",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-											src: currentDisplayImage,
-											alt: "Foto del animal a identificar",
-											crossOrigin: "anonymous",
-											className: "max-w-full max-h-full w-auto h-auto object-contain block"
-										}), biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "absolute inset-0 z-10 pointer-events-none",
-											children: [
-												biometrics.landmarks.face_box && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "absolute border border-emerald-400/90 bg-emerald-400/10 rounded-md transition-all duration-300",
-													style: {
-														top: `${biometrics.landmarks.face_box.ymin}%`,
-														left: `${biometrics.landmarks.face_box.xmin}%`,
-														width: `${biometrics.landmarks.face_box.xmax - biometrics.landmarks.face_box.xmin}%`,
-														height: `${biometrics.landmarks.face_box.ymax - biometrics.landmarks.face_box.ymin}%`
-													},
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "absolute -top-5 left-0 text-[10px] font-medium tabular-nums text-white bg-emerald-700/95 px-1.5 py-0.5 rounded",
+						(() => {
+							const ringState = analyzing ? "scanning" : scanError || biometrics?.is_animal === false ? "warning" : biometrics?.is_animal ? "success" : "idle";
+							const statusLine = analyzing ? analysisStatus || "Analizando rasgos faciales..." : scanError ? "No se pudo completar el escaneo" : biometrics?.is_animal === false ? "No se detectó bien la cara. Probá con mejor luz." : biometrics?.is_animal ? `Listo · ${Math.round(biometrics.precision_score * 100)}% de confianza` : "Centrá la cara de tu mascota en el círculo";
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col items-center space-y-3.5 pt-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "relative w-[264px] h-[264px] sm:w-[300px] sm:h-[300px] flex items-center justify-center shrink-0",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FaceIdRing, {
+												state: ringState,
+												activeTicks: scanTickProgress
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "relative w-[212px] h-[212px] sm:w-[244px] sm:h-[244px] rounded-full overflow-hidden bg-slate-100 ring-1 ring-slate-200/80 shadow-inner",
+												children: [
+													!stream && !cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "absolute inset-0 flex flex-col items-center justify-center text-slate-500 gap-2 bg-slate-50 z-20 px-4 text-center",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "animate-spin w-6 h-6 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "text-xs font-medium text-slate-700",
+															children: "Abriendo cámara..."
+														})]
+													}),
+													cameraError && !staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "absolute inset-0 flex flex-col items-center justify-center p-5 text-center gap-2.5 bg-slate-50 z-30",
 														children: [
-															"Rostro ",
-															(biometrics.precision_score * 100).toFixed(0),
-															"%"
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																className: `w-10 h-10 rounded-full border flex items-center justify-center ${isCameraPermissionDenied ? "bg-amber-50 border-amber-200 text-amber-600" : "bg-white border-slate-200 text-slate-600"}`,
+																children: isCameraPermissionDenied ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOff, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-5 h-5" })
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "text-xs font-semibold text-slate-900 leading-tight",
+																children: isCameraPermissionDenied ? "Cámara bloqueada" : "Sin cámara"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "text-[11px] text-slate-500 leading-snug max-w-[165px]",
+																children: "Subí una foto o permití la cámara."
+															})
+														]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+														ref: videoRef,
+														autoPlay: true,
+														playsInline: true,
+														muted: true,
+														className: `w-full h-full object-cover object-center ${staticImage ? "hidden" : "block"}`
+													}),
+													currentDisplayImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "w-full h-full relative",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																src: currentDisplayImage,
+																alt: "Foto de la mascota a identificar",
+																crossOrigin: "anonymous",
+																className: "w-full h-full object-cover object-center block"
+															}),
+															analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+																initial: {
+																	opacity: .15,
+																	scale: .92
+																},
+																animate: {
+																	opacity: [
+																		.18,
+																		.36,
+																		.18
+																	],
+																	scale: [
+																		.96,
+																		1.03,
+																		.96
+																	]
+																},
+																transition: {
+																	repeat: Infinity,
+																	duration: 1.5,
+																	ease: "easeInOut"
+																},
+																className: "absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.28)_0%,rgba(16,185,129,0.06)_55%,transparent_78%)] pointer-events-none"
+															}),
+															biometrics?.is_animal && biometrics.landmarks && showMesh && !analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "absolute inset-0 z-10 pointer-events-none",
+																children: [
+																	biometrics.landmarks.left_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																		className: "absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-emerald-500 shadow-sm",
+																		style: {
+																			left: `${biometrics.landmarks.left_eye.x}%`,
+																			top: `${biometrics.landmarks.left_eye.y}%`
+																		}
+																	}),
+																	biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																		className: "absolute -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-emerald-500 shadow-sm",
+																		style: {
+																			left: `${biometrics.landmarks.right_eye.x}%`,
+																			top: `${biometrics.landmarks.right_eye.y}%`
+																		}
+																	}),
+																	biometrics.landmarks.nose_tip && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																		className: "absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-emerald-500/90 ring-2 ring-white shadow-sm",
+																		style: {
+																			left: `${biometrics.landmarks.nose_tip.x}%`,
+																			top: `${biometrics.landmarks.nose_tip.y}%`
+																		}
+																	})
+																]
+															})
 														]
 													})
-												}),
-												biometrics.landmarks.left_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
-													style: {
-														left: `${biometrics.landmarks.left_eye.x}%`,
-														top: `${biometrics.landmarks.left_eye.y}%`
-													},
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-sky-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-sky-300" })]
-												}),
-												biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
-													style: {
-														left: `${biometrics.landmarks.right_eye.x}%`,
-														top: `${biometrics.landmarks.right_eye.y}%`
-													},
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3.5 h-3.5 rounded-full border border-sky-300/90" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute w-1.5 h-1.5 rounded-full bg-sky-300" })]
-												}),
-												biometrics.landmarks.left_eye && biometrics.landmarks.right_eye && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-													className: "absolute inset-0 w-full h-full pointer-events-none",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-														x1: `${biometrics.landmarks.left_eye.x}%`,
-														y1: `${biometrics.landmarks.left_eye.y}%`,
-														x2: `${biometrics.landmarks.right_eye.x}%`,
-														y2: `${biometrics.landmarks.right_eye.y}%`,
-														stroke: "#7dd3fc",
-														strokeWidth: "1.25",
-														strokeDasharray: "3 3"
-													})
-												}),
-												biometrics.landmarks.nose_tip && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center",
-													style: {
-														left: `${biometrics.landmarks.nose_tip.x}%`,
-														top: `${biometrics.landmarks.nose_tip.y}%`
-													},
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-3 h-3 rounded-full border-2 border-emerald-400 bg-emerald-400/30" })
-												})
-											]
-										})]
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "absolute inset-0 pointer-events-none p-3.5",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "w-full h-full relative",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400/80 rounded-tl-sm" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400/80 rounded-tr-sm" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400/80 rounded-bl-sm" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400/80 rounded-br-sm" }),
-											analyzing && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-												initial: { top: "6%" },
-												animate: { top: "92%" },
-												transition: {
-													repeat: Infinity,
-													duration: 1.1,
-													ease: "easeInOut",
-													repeatType: "reverse"
+												]
+											}),
+											staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => startCamera(true),
+												"aria-label": "Usar cámara en vivo",
+												title: "Usar cámara en vivo",
+												className: "absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 w-11 h-11 rounded-full bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-700 border border-slate-200 shadow-md flex items-center justify-center transition-colors cursor-pointer",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "w-5 h-5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, { children: ringState === "success" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+												initial: {
+													scale: .6,
+													opacity: 0
 												},
-												className: "absolute left-0 right-0 z-20 flex flex-col items-center",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "w-full h-[2px] bg-emerald-400 flex items-center justify-center",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "text-[11px] font-semibold text-white bg-emerald-700/95 px-2.5 py-0.5 rounded-full -translate-y-4 shadow",
-														children: analysisStatus || "Analizando..."
-													})
-												})
-											})
+												animate: {
+													scale: 1,
+													opacity: 1
+												},
+												exit: {
+													scale: .6,
+													opacity: 0
+												},
+												transition: { duration: .22 },
+												className: "absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-30 w-10 h-10 rounded-full bg-emerald-600 text-white border-2 border-white shadow-md flex items-center justify-center pointer-events-none",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-5 h-5 stroke-[2.75]" })
+											}) })
 										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: `text-sm font-medium text-center px-2 ${ringState === "scanning" ? "text-emerald-700" : ringState === "success" ? "text-emerald-700" : ringState === "warning" ? "text-amber-700" : "text-slate-600"}`,
+										children: statusLine
+									}),
+									showEnhancedView && staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] font-medium text-emerald-700",
+										children: "Vista con contraste mejorado"
 									})
-								}),
-								staticImage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute top-3 right-3 z-20 flex items-center gap-1.5",
-									children: [showEnhancedView && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-semibold bg-emerald-600 text-white px-2 py-1 rounded-md",
-										children: "Contrastada"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => startCamera(true),
-										className: "min-h-[34px] bg-white/95 hover:bg-white text-slate-900 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm cursor-pointer flex items-center gap-1.5 transition-colors",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "w-3.5 h-3.5 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cámara" })]
-									})]
-								})
-							]
-						}),
+								]
+							});
+						})(),
 						scanError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-start gap-2.5 text-xs",
+							className: "bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-start gap-2.5 text-xs",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-rose-600 shrink-0 mt-0.5" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -58242,13 +58612,13 @@ function VisionView({ onNavigateTab }) {
 									type: "button",
 									onClick: () => analyzeBiometrics(),
 									disabled: analyzing || !stream && !staticImage,
-									className: "flex-1 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-sm",
-									children: analyzing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: analysisStatus || "Analizando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escanear ahora" })] })
+									className: "flex-1 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-full font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-sm",
+									children: analyzing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Escaneando..." })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: biometrics ? "Volver a escanear" : "Escanear ahora" })] })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => fileInputRef.current?.click(),
-									className: "min-h-[48px] px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap",
+									className: "min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors whitespace-nowrap",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4 text-emerald-600" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Subir foto" })]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -58421,29 +58791,32 @@ function VisionView({ onNavigateTab }) {
 							})
 						}) }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-4 border-t border-slate-200 space-y-2.5",
+							className: "pt-4 border-t border-slate-200 space-y-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs text-slate-500 block",
+								className: "text-xs text-slate-500 block text-center sm:text-left",
 								children: "Probá con una foto de ejemplo:"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "grid grid-cols-5 gap-2",
-								children: SAMPLE_SUBJECTS.map((sample, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => selectSample(sample),
-									className: `relative aspect-square rounded-xl overflow-hidden border transition-all cursor-pointer group ${staticImage === sample.url ? "border-emerald-600 ring-2 ring-emerald-200" : "border-slate-200 hover:border-slate-400"}`,
-									title: sample.description,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: sample.url,
-										alt: sample.name,
-										className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent flex items-end p-1.5 text-left",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[10px] text-white font-medium truncate",
+								children: SAMPLE_SUBJECTS.map((sample, i) => {
+									const isSelected = staticImage === sample.url;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => selectSample(sample),
+										className: "flex flex-col items-center gap-1.5 cursor-pointer group min-w-0",
+										title: sample.description,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: `w-13 h-13 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 transition-all ${isSelected ? "border-emerald-600 ring-2 ring-emerald-100 scale-105" : "border-slate-200 group-hover:border-slate-400"}`,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: sample.url,
+												alt: sample.name,
+												className: "w-full h-full object-cover object-center"
+											})
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `text-[11px] truncate max-w-full leading-tight ${isSelected ? "text-emerald-700 font-semibold" : "text-slate-600"}`,
 											children: sample.name
-										})
-									})]
-								}, i))
+										})]
+									}, i);
+								})
 							})]
 						})
 					]
@@ -58452,7 +58825,7 @@ function VisionView({ onNavigateTab }) {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnimatePresence, {
 						mode: "wait",
 						children: biometrics ? biometrics.is_animal === false ? (() => {
-							const isFilteredByConfidence = Boolean(biometrics.detection_status?.toLowerCase().includes("umbral") || biometrics.detection_status?.toLowerCase().includes("confianza") || biometrics.breed?.toLowerCase().includes("falso positivo"));
+							const isFilteredByConfidence = Boolean(biometrics.detection_status?.toLowerCase().includes("umbral") || biometrics.detection_status?.toLowerCase().includes("confianza") || biometrics.breed?.toLowerCase().includes("falso positivo") || biometrics.breed?.toLowerCase().includes("no pudimos identificar"));
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 								initial: {
 									opacity: 0,
@@ -59241,6 +59614,45 @@ function VisionView({ onNavigateTab }) {
 				})
 			}) })
 		]
+	});
+}
+function FaceIdRing({ state, activeTicks }) {
+	const totalTicks = 60;
+	const cx = 160;
+	const cy = 160;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		viewBox: "0 0 320 320",
+		className: "absolute inset-0 w-full h-full pointer-events-none select-none",
+		"aria-hidden": "true",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			cx,
+			cy,
+			r: 133,
+			fill: "none",
+			stroke: state === "success" ? "#A7F3D0" : state === "warning" ? "#FDE68A" : state === "scanning" ? "#D1FAE5" : "#E2E8F0",
+			strokeWidth: "1.5",
+			className: "transition-colors duration-300"
+		}), Array.from({ length: totalTicks }).map((_, i) => {
+			const rad = (i * 360 / totalTicks - 90) * Math.PI / 180;
+			const isFilled = state === "success" || state === "warning" || state === "scanning" && i < activeTicks;
+			const isMajor = i % 5 === 0;
+			const rInner = isFilled ? 140 : 142;
+			const rOuter = isFilled ? isMajor ? 156 : 153 : isMajor ? 151 : 149;
+			const x1 = cx + rInner * Math.cos(rad);
+			const y1 = cy + rInner * Math.sin(rad);
+			const x2 = cx + rOuter * Math.cos(rad);
+			const y2 = cy + rOuter * Math.sin(rad);
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+				x1,
+				y1,
+				x2,
+				y2,
+				stroke: state === "success" ? "#059669" : state === "warning" ? "#F59E0B" : state === "scanning" && isFilled ? "#10B981" : "#CBD5E1",
+				strokeWidth: isFilled ? 3.2 : 2.2,
+				strokeLinecap: "round",
+				style: { transition: "stroke 180ms ease, stroke-width 180ms ease" }
+			}, i);
+		})]
 	});
 }
 function MetricRow({ label, value }) {

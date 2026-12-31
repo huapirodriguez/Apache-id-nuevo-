@@ -1,6 +1,7 @@
 import { AnimalBiometricsResult, ImageQualityMetrics, BiometricLandmarks } from '../types.ts';
 import { preprocessBiometricImage, PreprocessedImageResult } from './imagePreprocessingService.ts';
 import { getBreedReference } from '../utils/breedImages.ts';
+import { normalizeBreedName } from '../utils/breedNames.ts';
 import { apiUrl } from '../config/api.ts';
 
 export interface ScanOptions {
@@ -162,12 +163,18 @@ export async function scanAnimalBiometrics(
   // Step 3: Normalize and enrich response
   const landmarks = data.is_animal ? ensureBiometricLandmarks(data.landmarks) : undefined;
 
-  // Auto-enrich any lineage breakdown item with photos and descriptions
+  // Auto-enrich any lineage breakdown item with normalized names, photos and descriptions
+  const isMixed = Boolean(data.is_mixed_breed);
+  const normalizedMainBreed = data.is_animal === false
+    ? normalizeBreedName(data.breed || 'No detectamos una mascota')
+    : normalizeBreedName(data.breed || 'Raza por confirmar', { isMixed });
+
   const rawBreakdown = Array.isArray(data.lineage_breakdown) ? data.lineage_breakdown : undefined;
   const enrichedLineage = rawBreakdown?.map((item: any) => {
-    const ref = getBreedReference(item.breed);
+    const cleanItemBreed = normalizeBreedName(item.breed || '', { forBreakdown: true });
+    const ref = getBreedReference(cleanItemBreed);
     return {
-      breed: item.breed || ref.name,
+      breed: cleanItemBreed === 'Mestizo' ? 'Otra raza no definida' : cleanItemBreed,
       percentage: typeof item.percentage === 'number' ? item.percentage : 50,
       observable_traits: item.observable_traits || ref.typicalTraits,
       photoUrl: item.photoUrl || ref.photoUrl,
@@ -177,10 +184,10 @@ export async function scanAnimalBiometrics(
 
   const result: AnimalBiometricsResult = {
     is_animal: data.is_animal ?? true,
-    detection_status: data.detection_status || (data.is_animal ? 'Firma biométrica registrada con éxito.' : 'Sujeto no animal.'),
-    breed: data.breed || 'Especie no identificada',
+    detection_status: data.detection_status || (data.is_animal ? 'Análisis listo.' : 'No pudimos detectar una mascota.'),
+    breed: normalizedMainBreed,
     animal_type: data.animal_type,
-    is_mixed_breed: Boolean(data.is_mixed_breed),
+    is_mixed_breed: isMixed,
     lineage_breakdown: enrichedLineage,
     lineage_summary: data.lineage_summary,
     coat_pattern: data.coat_pattern,
